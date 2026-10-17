@@ -1,8 +1,42 @@
-.venv/
+# Python bytecode and packaging output
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+
+# Secrets and local configuration (the example file is committed)
 .env
+.env.*
+!.env.example
+
+# Tool caches and coverage output
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Downloaded embedding models and cached LLM responses from evaluation runs
+# (eval/reports/ is deliberately NOT ignored: reports are committed)
+.cache/
+eval/cache/
+
+# Local databases, dumps and logs
 *.db
 *.sqlite3
+*.dump
+*.log
+
+# Editor, OS and assistant-local files
+.vscode/
+.idea/
 .DS_Store
-.cache/
+Thumbs.db
+.claude/settings.local.json
