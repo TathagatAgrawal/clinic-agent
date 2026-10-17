@@ -52,7 +52,7 @@ from clinic_agent.matching.specialty import (
     choose_specialties,
     score_specialties,
 )
-from clinic_agent.scheduling.offers import OfferDraft, persist_offers
+from clinic_agent.scheduling.offers import OfferDraft, live_offers, persist_offers
 from clinic_agent.scheduling.slots import Slot, SlotService
 
 log = structlog.get_logger(__name__)
@@ -216,6 +216,7 @@ class MatchingService:
         exclude: set[tuple[uuid.UUID, datetime]],
         *,
         widen: bool,
+        patient_id: uuid.UUID,
     ) -> dict[uuid.UUID, list[Slot]]:
         """Find slots over the initial window, widening to the full horizon if too few exist.
 
@@ -226,6 +227,7 @@ class MatchingService:
             now: The current instant.
             exclude: ``(doctor_id, start)`` pairs not to offer (already shown).
             widen: Search the full horizon immediately.
+            patient_id: The patient, so times clashing with their own visits are never offered.
 
         Returns:
             Slots per doctor id.
@@ -242,7 +244,13 @@ class MatchingService:
                 Slots per doctor id.
             """
             found = self.slots.find_slots(
-                db, doctor_ids, appointment_type, now, now + timedelta(days=days), now
+                db,
+                doctor_ids,
+                appointment_type,
+                now,
+                now + timedelta(days=days),
+                now,
+                patient_id=patient_id,
             )
             return {
                 doctor_id: [s for s in slots if (doctor_id, s.start_at) not in exclude]
@@ -365,7 +373,15 @@ class MatchingService:
                         max((score.boosted for score in doctor_specialties), default=0.0),
                     )
 
-        found = self._find_slots(db, list(pool), appointment_type, now, exclude, widen=widen)
+        found = self._find_slots(
+            db,
+            list(pool),
+            appointment_type,
+            now,
+            exclude,
+            widen=widen,
+            patient_id=intake.patient_id,
+        )
         with_slots = {d: pool[d] for d in pool if found.get(d)}
         if preferred_id is not None and preferred_id not in with_slots:
             reason_codes.append("PREFERRED_DOCTOR_NO_SLOTS")
@@ -550,6 +566,9 @@ class MatchingService:
     ) -> bool:
         """Regenerate offers when none of the open offers is still valid.
 
+        An offer is invalid if it expired, was used, or now clashes with another of the patient's
+        confirmed visits.
+
         Args:
             db: Database session.
             actor: The acting patient.
@@ -560,15 +579,7 @@ class MatchingService:
             True if offers were regenerated.
         """
         now = now or utcnow()
-        live = db.scalar(
-            select(func.count())
-            .select_from(SlotOffer)
-            .where(
-                SlotOffer.intake_id == intake.id,
-                SlotOffer.status == "open",
-                SlotOffer.expires_at > now,
-            )
-        )
+        live = live_offers(db, patient_id=intake.patient_id, intake_id=intake.id, now=now)
         if live:
             return False
         self.match(db, actor, intake, now=now)

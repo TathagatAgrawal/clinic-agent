@@ -11,10 +11,11 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import or_, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
-from clinic_agent.db.models import SlotOffer
+from clinic_agent.db.models import AppointmentType, SlotOffer
+from clinic_agent.scheduling.conflicts import patient_has_conflict
 
 
 @dataclass(frozen=True)
@@ -96,3 +97,43 @@ def persist_offers(
     db.add_all(offers)
     db.flush()
     return offers
+
+
+def live_offers(
+    db: Session, *, patient_id: uuid.UUID, intake_id: uuid.UUID, now: datetime
+) -> list[SlotOffer]:
+    """List an intake's offers that can still be accepted, in rank order.
+
+    An offer is live if it is open, unexpired and does not clash with another confirmed visit the
+    patient has acquired since the offer was made (for example through a second browser tab or a
+    booking by reception).
+
+    Args:
+        db: Database session.
+        patient_id: The patient the offers belong to.
+        intake_id: The intake the offers were made for.
+        now: The current instant.
+
+    Returns:
+        The offers that are still valid.
+    """
+    offers = db.scalars(
+        select(SlotOffer)
+        .where(
+            SlotOffer.intake_id == intake_id,
+            SlotOffer.status == "open",
+            SlotOffer.expires_at > now,
+        )
+        .order_by(SlotOffer.rank)
+    ).all()
+    minutes = {t.id: t.duration_minutes for t in db.scalars(select(AppointmentType))}
+    return [
+        offer
+        for offer in offers
+        if not patient_has_conflict(
+            db,
+            patient_id,
+            offer.start_at,
+            offer.start_at + timedelta(minutes=minutes[offer.appointment_type_id]),
+        )
+    ]

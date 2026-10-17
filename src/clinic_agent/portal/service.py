@@ -290,6 +290,7 @@ def create_reschedule_offers(
         now + horizon,
         now,
         exclude_appointment_ids={appointment.id},
+        patient_id=appointment.patient_id,
     )[appointment.doctor_id]
     chosen: list[OfferDraft] = []
     seen_days = set()

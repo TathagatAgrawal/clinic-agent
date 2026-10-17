@@ -12,7 +12,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from clinic_agent.auth.deps import PatientActor
-from clinic_agent.booking.errors import NotFound, OfferExpired, PolicyViolation, SlotUnavailable
+from clinic_agent.booking.errors import (
+    NotFound,
+    OfferExpired,
+    PatientOverlap,
+    PolicyViolation,
+    SlotUnavailable,
+)
 from clinic_agent.booking.service import BookingService
 from clinic_agent.clock import utcnow
 from clinic_agent.config import get_clinic_config, get_copy
@@ -32,6 +38,7 @@ from clinic_agent.intake.errors import IntakeError
 from clinic_agent.intake.service import IntakeService, parse_symptoms
 from clinic_agent.matching.service import MatchingService
 from clinic_agent.safety.engine import get_safety_engine
+from clinic_agent.scheduling.offers import live_offers
 from clinic_agent.scheduling.policy import cutoff_message
 from clinic_agent.web.templating import render
 
@@ -317,6 +324,12 @@ def submit(
     return RedirectResponse(f"/book/{intake.id}", status_code=303)
 
 
+OFFER_NOTICES = {
+    "slot_taken": "That time was just taken. Here are fresh options.",
+    "clash": "That time now overlaps another appointment you have. Here are fresh options.",
+}
+
+
 def _offer_views(db: Session, intake: Intake) -> list[dict[str, Any]]:
     """Load the intake's open, unexpired offers with doctor and specialty names.
 
@@ -327,15 +340,7 @@ def _offer_views(db: Session, intake: Intake) -> list[dict[str, Any]]:
     Returns:
         One dictionary per offer with ``offer``, ``doctor`` and ``specialties`` keys, in rank order.
     """
-    offers = db.scalars(
-        select(SlotOffer)
-        .where(
-            SlotOffer.intake_id == intake.id,
-            SlotOffer.status == "open",
-            SlotOffer.expires_at > utcnow(),
-        )
-        .order_by(SlotOffer.rank)
-    ).all()
+    offers = live_offers(db, patient_id=intake.patient_id, intake_id=intake.id, now=utcnow())
     views = []
     for offer in offers:
         doctor = db.get(Doctor, offer.doctor_id)
@@ -410,7 +415,7 @@ def view(
         db: Request-scoped database session.
         actor: The signed-in patient.
         intake_id: The intake id.
-        msg: Optional notice key (``slot_taken``) shown above the offers.
+        msg: Optional notice key (``slot_taken`` or ``clash``) shown above the offers.
 
     Returns:
         The clarification, summary, escalation, offers or finished page.
@@ -434,7 +439,7 @@ def view(
                 intake=intake,
                 offers=_offer_views(db, intake),
                 notices=_routing_notices(db, intake),
-                taken=msg == "slot_taken",
+                notice_text=OFFER_NOTICES.get(msg or ""),
                 parent=parent,
                 max_offers=get_clinic_config().scheduling.max_offers,
             )
@@ -660,9 +665,10 @@ def book_offer(
             intake_id=intake.id,
             offer_id=offer.id,
         )
-    except (SlotUnavailable, OfferExpired):
+    except (SlotUnavailable, OfferExpired, PatientOverlap) as error:
         MatchingService().match(db, actor, intake)
-        return RedirectResponse(f"/book/{intake.id}?msg=slot_taken", status_code=303)
+        reason = "clash" if isinstance(error, PatientOverlap) else "slot_taken"
+        return RedirectResponse(f"/book/{intake.id}?msg={reason}", status_code=303)
     return RedirectResponse(f"/appointments/{appointment.id}?notice=booked", status_code=303)
 
 

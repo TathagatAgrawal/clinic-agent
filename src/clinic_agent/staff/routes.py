@@ -178,7 +178,9 @@ def new_appointment(
     appointment_type = _appointment_type(db, type_code)
     days = []
     if patient and doctor:
-        days = service.slots_by_day(db, doctor.id, appointment_type, include_soon=soon == "1")
+        days = service.slots_by_day(
+            db, doctor.id, appointment_type, include_soon=soon == "1", patient_id=patient.id
+        )
     return render(
         request,
         "staff_new_appointment.html",
@@ -344,6 +346,7 @@ def reschedule_form(
         appointment.appointment_type,
         include_soon=True,
         exclude_appointment_ids={appointment.id},
+        patient_id=appointment.patient_id,
     )
     return render(
         request,

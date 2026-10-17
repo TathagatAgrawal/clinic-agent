@@ -150,11 +150,13 @@ class SlotService:
         *,
         enforce_lead: bool = True,
         exclude_appointment_ids: set[uuid.UUID] | None = None,
+        patient_id: uuid.UUID | None = None,
     ) -> dict[uuid.UUID, list[Slot]]:
         """Find bookable slots for doctors within a window.
 
         The window is clamped to ``[now + min_lead, now + horizon]``. Only confirmed appointments
-        block time.
+        block time. When ``patient_id`` is given, times that would overlap one of that patient's own
+        confirmed visits (with any doctor) are left out, so they are never offered.
 
         Args:
             db: Database session.
@@ -165,10 +167,13 @@ class SlotService:
             now: The current instant.
             enforce_lead: If false, only past times are excluded (staff overrides).
             exclude_appointment_ids: Appointments to ignore, used when rescheduling.
+            patient_id: The patient the slots are for, to skip times that clash with their visits.
 
         Returns:
             Slots per requested doctor, sorted by start (empty lists where none exist).
         """
+        from clinic_agent.scheduling.conflicts import overlaps, patient_visit_intervals
+
         ids = list(dict.fromkeys(doctor_ids))
         result: dict[uuid.UUID, list[Slot]] = {doctor_id: [] for doctor_id in ids}
         lead = timedelta(minutes=self.policy.min_lead_minutes) if enforce_lead else timedelta(0)
@@ -209,6 +214,11 @@ class SlotService:
                 (appointment.start_at, appointment.blocked_until)
             )
 
+        patient_busy = (
+            patient_visit_intervals(db, patient_id, lo, load_hi, exclude_appointment_ids)
+            if patient_id is not None
+            else []
+        )
         first_day = lo.astimezone(self.tz).date()
         last_day = hi.astimezone(self.tz).date()
         grid = timedelta(minutes=self.policy.slot_grid_minutes)
@@ -229,7 +239,10 @@ class SlotService:
                     for free_start, free_end in subtract_intervals((span_start, span_end), busy):
                         start = self._ceil_to_grid(max(free_start, lo))
                         while start < hi and start + block <= free_end:
-                            found[start] = Slot(doctor_id, start, start + duration, start + block)
+                            if not overlaps(patient_busy, start, start + duration):
+                                found[start] = Slot(
+                                    doctor_id, start, start + duration, start + block
+                                )
                             start += grid
                 day += timedelta(days=1)
             result[doctor_id] = [found[start] for start in sorted(found)]

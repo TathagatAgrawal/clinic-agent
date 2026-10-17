@@ -2,6 +2,7 @@
 {% block title %}Reschedule · {{ clinic_name }}{% endblock %}
 {% block content %}
 <h1>Choose a new time</h1>
+{% if changed %}<p class="error" role="alert">That time is no longer available. Here are fresh options.</p>{% endif %}
 <p>Currently <strong>{{ appointment.start_at | localdt }}</strong> with {{ appointment.doctor.display_name }}.</p>
 {% if offers %}
 <ul class="cards">

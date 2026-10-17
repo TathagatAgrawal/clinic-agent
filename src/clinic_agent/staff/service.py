@@ -433,6 +433,7 @@ def slots_by_day(
     days: int = 14,
     include_soon: bool = False,
     exclude_appointment_ids: set[uuid.UUID] | None = None,
+    patient_id: uuid.UUID | None = None,
     now: datetime | None = None,
 ) -> list[tuple[date, list[Slot]]]:
     """List a doctor's bookable slots grouped by clinic-local day.
@@ -444,6 +445,7 @@ def slots_by_day(
         days: How many days ahead to search.
         include_soon: Include slots inside the minimum lead time (staff override).
         exclude_appointment_ids: Appointments to ignore when computing availability.
+        patient_id: The patient being booked, so times clashing with their own visits are hidden.
         now: Override for the current instant (tests).
 
     Returns:
@@ -461,6 +463,7 @@ def slots_by_day(
         now,
         enforce_lead=not include_soon,
         exclude_appointment_ids=exclude_appointment_ids,
+        patient_id=patient_id,
     )[doctor_id]
     grouped: dict[date, list[Slot]] = {}
     for slot in found:

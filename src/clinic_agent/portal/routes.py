@@ -9,6 +9,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from clinic_agent.auth.deps import PatientActor
+from clinic_agent.booking.errors import OfferExpired, PatientOverlap, SlotUnavailable
 from clinic_agent.booking.service import BookingService
 from clinic_agent.config import get_clinic_config
 from clinic_agent.db.session import SessionDep
@@ -138,7 +139,11 @@ def start_followup(db: SessionDep, actor: PatientActor, appointment_id: uuid.UUI
 
 @router.get("/appointments/{appointment_id}/reschedule", response_class=HTMLResponse)
 def reschedule_options(
-    request: Request, db: SessionDep, actor: PatientActor, appointment_id: uuid.UUID
+    request: Request,
+    db: SessionDep,
+    actor: PatientActor,
+    appointment_id: uuid.UUID,
+    msg: str | None = None,
 ) -> Response:
     """Show stored reschedule options with the same doctor.
 
@@ -147,6 +152,7 @@ def reschedule_options(
         db: Request-scoped database session.
         actor: The signed-in patient.
         appointment_id: The appointment to move.
+        msg: ``changed`` when a chosen time stopped being available.
 
     Returns:
         The page listing the offered times.
@@ -157,6 +163,7 @@ def reschedule_options(
         "reschedule_options.html",
         appointment=appointment,
         offers=offers,
+        changed=msg == "changed",
         policy=cutoff_message(get_clinic_config().booking_policy),
     )
 
@@ -206,16 +213,21 @@ def reschedule(
     Returns:
         A redirect to the new appointment's page with a confirmation banner.
     """
-    _, offer = service.get_reschedule_offer(db, actor, appointment_id, offer_id)
-    new = BookingService().reschedule(
-        db,
-        actor,
-        appointment_id,
-        new_doctor_id=offer.doctor_id,
-        new_start_at=offer.start_at,
-        idempotency_key=f"resched:{appointment_id}:{offer_id}",
-        offer_id=offer.id,
-    )
+    try:
+        _, offer = service.get_reschedule_offer(db, actor, appointment_id, offer_id)
+        new = BookingService().reschedule(
+            db,
+            actor,
+            appointment_id,
+            new_doctor_id=offer.doctor_id,
+            new_start_at=offer.start_at,
+            idempotency_key=f"resched:{appointment_id}:{offer_id}",
+            offer_id=offer.id,
+        )
+    except (SlotUnavailable, PatientOverlap, OfferExpired):
+        return RedirectResponse(
+            f"/appointments/{appointment_id}/reschedule?msg=changed", status_code=303
+        )
     return RedirectResponse(f"/appointments/{new.id}?notice=rescheduled", status_code=303)
 
 

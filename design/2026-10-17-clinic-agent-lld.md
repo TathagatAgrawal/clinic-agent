@@ -310,7 +310,8 @@ Embeddings are `real[]` (384 floats). On startup (and after `seed` or any profil
 3. Convert each rule's `[start_local, end_local)` on that date to UTC. DST handling: construct `datetime.combine(date, t, tzinfo=clinic_tz)`; a wall time that does not exist (spring-forward gap) is skipped; an ambiguous wall time (fall-back repeat) uses `fold=0` (first occurrence). The block is then expressed as a UTC interval.
 4. Subtract `availability_exception` intervals and `confirmed` appointment `[start_at, blocked_until)` intervals, loaded in two queries covering all requested doctors.
 5. In each remaining free interval, emit candidate starts on the grid (local minutes divisible by `slot_grid_minutes`) where `start + duration + buffer <= interval_end`.
-6. Return slots sorted by start. Each slot carries `doctor_id`, `start_at`, `end_at`, `blocked_until`.
+6. When a `patient_id` is given, also drop every candidate whose visit interval `[start, end)` overlaps one of that patient's own confirmed appointments with any doctor (the same half-open definition as the `no_patient_overlap` constraint; the doctor's buffer does not count against the patient). Appointments passed in `exclude_appointment_ids` are ignored for both doctor and patient, so a reschedule can move next to or over its own old slot. The matching engine, the portal reschedule offers and both staff slot pickers pass the patient, so a clashing time is never offered in the first place.
+7. Return slots sorted by start. Each slot carries `doctor_id`, `start_at`, `end_at`, `blocked_until`.
 
 `SlotService.is_bookable(session, doctor_id, appointment_type, start_at, now) -> bool` repeats steps 2 to 5 for the single start time and is used for revalidation inside the booking transaction (a slot is valid only if it falls on the grid, inside a rule, outside every exception, clear of other bookings, and within lead time and horizon).
 
@@ -332,6 +333,8 @@ Property-based tests (hypothesis): generated slots never overlap existing bookin
 ```
 
 Reschedule, cancel and status changes follow the same shape (lock the doctor row, check policy, mutate, audit, outbox). `reschedule(actor, appointment_id, new_doctor_id, new_start_at, idempotency_key, reason)` first validates the new slot while ignoring the appointment being moved, then, inside a savepoint, marks the old row `rescheduled`, inserts the new row and links the two. The old row must be released before the insert because a move to an adjacent or overlapping time with the same doctor or patient would otherwise violate the exclusion constraints; the savepoint rolls everything back on any failure, so the original stays untouched.
+
+Offers that were made earlier can go stale if the patient's calendar changes afterwards (a second browser tab, or a booking by reception). `live_offers` therefore treats an offer as usable only if it is open, unexpired and still clash-free; the offers page shows only live offers and regenerates when none are left, and if a clash is only detected at confirmation (`PatientOverlap` from the database constraint) the patient is shown fresh options with an explanatory message instead of an error page. The same recovery applies to portal reschedules.
 
 ### 6.3 Status transitions
 
