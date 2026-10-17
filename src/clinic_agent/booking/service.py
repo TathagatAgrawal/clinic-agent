@@ -243,9 +243,9 @@ class BookingService:
             booked_by=actor.user_id,
         )
 
-    def _validate_parent(
+    def validate_followup_parent(
         self, db: Session, parent_id: uuid.UUID, patient_id: uuid.UUID, now: datetime
-    ) -> None:
+    ) -> Appointment:
         """Check that a follow-up's parent is valid.
 
         Args:
@@ -253,6 +253,9 @@ class BookingService:
             parent_id: The proposed parent appointment.
             patient_id: The patient booking the follow-up.
             now: The current instant.
+
+        Returns:
+            The parent appointment.
 
         Raises:
             PolicyViolation: If the parent is missing, belongs to someone else, is not completed
@@ -271,6 +274,7 @@ class BookingService:
                 "A follow-up needs a completed earlier visit within the last "
                 f"{self.policy.followup_window_days} days.",
             )
+        return parent
 
     def _consume_offer(
         self, db: Session, offer_id: uuid.UUID, patient_id: uuid.UUID, now: datetime
@@ -421,7 +425,7 @@ class BookingService:
                     "upcoming appointments. Please cancel one or contact the clinic.",
                 )
         if parent_appointment_id is not None:
-            self._validate_parent(db, parent_appointment_id, patient_id, now)
+            self.validate_followup_parent(db, parent_appointment_id, patient_id, now)
 
         appointment = self._build(
             actor,

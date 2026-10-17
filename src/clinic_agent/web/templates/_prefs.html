@@ -16,7 +16,7 @@
   </div>
 </fieldset>
 {% endmacro %}
-{% macro choice_fields(values, doctors, languages, duration_labels, severity_labels) %}
+{% macro choice_fields(values, doctors, languages, duration_labels, severity_labels, doctor_blank="No preference – suggest one for me") %}
 <label>How long has this been going on? (optional)
   <select name="duration_bucket"><option value="">Select…</option>
     {% for code, label in duration_labels.items() %}<option value="{{ code }}" {% if values.get("duration_bucket") == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -28,7 +28,7 @@
   </select>
 </label>
 <label>Preferred doctor (optional)
-  <select name="doctor_id"><option value="">No preference – suggest one for me</option>
+  <select name="doctor_id"><option value="">{{ doctor_blank }}</option>
     {% for d in doctors %}<option value="{{ d.id }}" {% if values.get("doctor_id") == d.id | string %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
   </select>
 </label>

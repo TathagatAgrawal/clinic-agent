@@ -3,6 +3,7 @@
 {% block title %}Check your request · {{ clinic_name }}{% endblock %}
 {% block content %}
 <h1>Check your request</h1>
+{% if parent %}<p class="banner">Follow-up to your visit on {{ parent.start_at | localday }}.</p>{% endif %}
 <p class="muted">This is an automatic summary of what you told us. Please correct anything that is wrong. A member of our clinical team, not this software, makes any medical decision.</p>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <div class="card">

@@ -65,6 +65,7 @@ class AppointmentDetail:
         rescheduled_to: The appointment that replaced this one, if any.
         can_change: Whether the patient may cancel or reschedule online now.
         change_message: Why they cannot, or the policy text when they can.
+        can_followup: Whether a follow-up can be booked from this (completed) appointment.
     """
 
     appointment: Appointment
@@ -75,6 +76,7 @@ class AppointmentDetail:
     rescheduled_to: Appointment | None
     can_change: bool
     change_message: str
+    can_followup: bool
 
 
 @dataclass
@@ -244,6 +246,8 @@ def get_appointment_detail(
         rescheduled_to=related(appointment.rescheduled_to_id),
         can_change=can_change,
         change_message=message,
+        can_followup=appointment.status == "completed"
+        and now - appointment.start_at <= timedelta(days=policy.followup_window_days),
     )
 
 

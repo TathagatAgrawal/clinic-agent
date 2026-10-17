@@ -112,6 +112,30 @@ def cancel(
     return RedirectResponse(f"/appointments/{appointment_id}?notice=cancelled", status_code=303)
 
 
+@router.post("/appointments/{appointment_id}/followup")
+def start_followup(db: SessionDep, actor: PatientActor, appointment_id: uuid.UUID) -> Response:
+    """Start a follow-up request linked to a completed visit.
+
+    A visit that is not eligible (not completed, or older than the follow-up window) is handled as
+    a new booking instead, with an explanatory notice.
+
+    Args:
+        db: Request-scoped database session.
+        actor: The signed-in patient.
+        appointment_id: The completed appointment to follow up.
+
+    Returns:
+        A redirect to the booking form in follow-up mode, or to the normal form with a notice.
+
+    Raises:
+        NotFound: If the appointment is not the patient's.
+    """
+    detail = service.get_appointment_detail(db, actor, appointment_id)
+    if not detail.can_followup:
+        return RedirectResponse("/book?msg=followup_not_available", status_code=303)
+    return RedirectResponse(f"/book?followup_of={appointment_id}", status_code=303)
+
+
 @router.get("/appointments/{appointment_id}/reschedule", response_class=HTMLResponse)
 def reschedule_options(
     request: Request, db: SessionDep, actor: PatientActor, appointment_id: uuid.UUID

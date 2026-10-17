@@ -17,9 +17,10 @@ from clinic_agent.audit import actions
 from clinic_agent.audit.service import AuditService
 from clinic_agent.auth.actor import Actor
 from clinic_agent.booking.errors import InvalidTransition, NotAuthorized, NotFound, PolicyViolation
+from clinic_agent.booking.service import BookingService
 from clinic_agent.clock import age_years, utcnow
 from clinic_agent.config import ClinicConfig, get_clinic_config, get_copy
-from clinic_agent.db.models import Doctor, Intake, Patient, SlotOffer
+from clinic_agent.db.models import Appointment, Doctor, Intake, Patient, SlotOffer
 from clinic_agent.handoff.service import create_handoff
 from clinic_agent.intake.clarification import validate_question
 from clinic_agent.intake.enrichment import enrich_or_raw, raw_enrichment, truncate_at_sentence
@@ -116,6 +117,31 @@ class IntakeService:
             The context carrying the patient's age.
         """
         return SafetyContext(age_years=age_years(patient.date_of_birth, now.date()))
+
+    def followup_parent(
+        self, db: Session, actor: Actor, parent_id: uuid.UUID, now: datetime | None = None
+    ) -> Appointment:
+        """Load the earlier visit a follow-up would be linked to, checking eligibility.
+
+        Args:
+            db: Database session.
+            actor: The acting patient.
+            parent_id: The earlier appointment.
+            now: Override for the current time (tests).
+
+        Returns:
+            The parent appointment (own, completed, inside the follow-up window).
+
+        Raises:
+            NotFound: If the appointment does not exist or is not the patient's.
+            PolicyViolation: If it is not completed or is outside the follow-up window.
+        """
+        now = now or utcnow()
+        patient = self._patient(db, actor)
+        parent = db.get(Appointment, parent_id)
+        if parent is None or parent.patient_id != patient.id:
+            raise NotFound("Appointment not found.")
+        return BookingService().validate_followup_parent(db, parent_id, patient.id, now)
 
     def get(self, db: Session, actor: Actor, intake_id: uuid.UUID) -> Intake:
         """Load an intake that belongs to the acting patient.
@@ -316,6 +342,12 @@ class IntakeService:
                 "contact the clinic.",
             )
         self._ensure_notice(db, actor, patient, form.notice_ack, now)
+        if form.kind == "followup":
+            if form.parent_appointment_id is None:
+                raise IntakeError("Please start a follow-up from one of your completed visits.")
+            self.followup_parent(db, actor, form.parent_appointment_id, now)
+        else:
+            form = form.model_copy(update={"parent_appointment_id": None})
 
         concern = form.concern.strip()
         if len(concern) < policy.concern_min_chars:

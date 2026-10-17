@@ -89,11 +89,11 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 7: Follow-ups
 
-- [ ] "Book follow-up" action on completed appointments; parent ownership and 90-day window checks.
-- [ ] Follow-up form mode (what has changed, previous doctor preselected) and the follow-up appointment type.
-- [ ] Previous-doctor-first ranking; alternatives and handoff (`followup_no_slots`) when they have no slots.
-- [ ] Parent/child links shown in the patient and staff appointment views.
-- [ ] Smoke: complete an appointment as staff, then book a linked follow-up as the patient.
+- [x] "Book follow-up" action on completed appointments; parent ownership and 90-day window checks.
+- [x] Follow-up form mode (what has changed, previous doctor preselected) and the follow-up appointment type.
+- [x] Previous-doctor-first ranking; alternatives and handoff (`followup_no_slots`) when they have no slots.
+- [x] Parent/child links shown in the patient and staff appointment views.
+- [x] Smoke: complete an appointment as staff, then book a linked follow-up as the patient.
 
 ## Phase 8: Evaluation harnesses
 

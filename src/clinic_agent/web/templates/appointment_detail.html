@@ -21,6 +21,15 @@
 {% if detail.rescheduled_to %}<p>Moved to <a href="/appointments/{{ detail.rescheduled_to.id }}">{{ detail.rescheduled_to.start_at | localdt }}</a>.</p>{% endif %}
 {% for f in detail.followups %}<p>Follow-up booked: <a href="/appointments/{{ f.id }}">{{ f.start_at | localdt }}</a> ({{ f.status | status_label }}).</p>{% endfor %}
 
+{% if a.status == "completed" %}
+<h2>Need to see the doctor again?</h2>
+{% if detail.can_followup %}
+<form method="post" action="/appointments/{{ a.id }}/followup"><button type="submit">Book a follow-up</button></form>
+{% else %}
+<p class="muted">Follow-ups can be booked online for visits completed in the last 90 days. For anything else, please book a new visit.</p>
+{% endif %}
+{% endif %}
+
 {% if a.status == "confirmed" %}
 <h2>Change this appointment</h2>
 <p class="muted">{{ detail.change_message }}</p>

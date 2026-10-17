@@ -2,6 +2,7 @@
 {% block title %}Choose a time · {{ clinic_name }}{% endblock %}
 {% block content %}
 <h1>Choose a time</h1>
+{% if parent %}<p class="banner">Follow-up to your visit on {{ parent.start_at | localday }}.</p>{% endif %}
 {% if taken %}<p class="error" role="alert">That time was just taken. Here are fresh options.</p>{% endif %}
 {% for note in notices %}<p class="banner">{{ note }}</p>{% endfor %}
 <p class="muted">Based on: {{ intake.concern_summary }}</p>

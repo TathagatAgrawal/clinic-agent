@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from clinic_agent.auth.deps import PatientActor
-from clinic_agent.booking.errors import NotFound, OfferExpired, SlotUnavailable
+from clinic_agent.booking.errors import NotFound, OfferExpired, PolicyViolation, SlotUnavailable
 from clinic_agent.booking.service import BookingService
 from clinic_agent.clock import utcnow
 from clinic_agent.config import get_clinic_config, get_copy
@@ -145,6 +145,8 @@ def _form_page(
     values: dict[str, Any],
     error: str | None = None,
     status_code: int = 200,
+    parent: Appointment | None = None,
+    msg: str | None = None,
 ) -> Response:
     """Render the booking form.
 
@@ -155,17 +157,24 @@ def _form_page(
         values: Default values for the form fields.
         error: Optional error message.
         status_code: HTTP status for the response.
+        parent: The completed visit when the form is in follow-up mode.
+        msg: Optional notice key (``followup_not_available``).
 
     Returns:
         The form page.
     """
     clinic = get_clinic_config()
+    followup_window = clinic.booking_policy.followup_window_days
     return render(
         request,
         "book_form.html",
         status_code=status_code,
         values=values,
         error=error,
+        parent=parent,
+        parent_doctor=db.get(Doctor, parent.doctor_id) if parent else None,
+        followup_window=followup_window,
+        followup_unavailable=msg == "followup_not_available",
         notice_needed=_notice_needed(patient),
         ai_notice=get_copy().messages["ai_notice"],
         min_chars=clinic.intake.concern_min_chars,
@@ -191,7 +200,12 @@ def _patient(db: Session, actor: PatientActor) -> Patient:
 
 @router.get("", response_class=HTMLResponse)
 def form(
-    request: Request, db: SessionDep, actor: PatientActor, from_intake: str | None = None
+    request: Request,
+    db: SessionDep,
+    actor: PatientActor,
+    from_intake: str | None = None,
+    followup_of: str | None = None,
+    msg: str | None = None,
 ) -> Response:
     """Show the booking form, optionally pre-filled from an earlier request.
 
@@ -200,6 +214,8 @@ def form(
         db: Request-scoped database session.
         actor: The signed-in patient.
         from_intake: Id of an earlier intake to copy values from (for "edit my description").
+        followup_of: Id of a completed appointment to open the form in follow-up mode.
+        msg: Optional notice key (``followup_not_available``).
 
     Returns:
         The booking form page.
@@ -210,7 +226,18 @@ def form(
             earlier = IntakeService().get(db, actor, uuid.UUID(from_intake))
         except (ValueError, NotFound):  # unknown or foreign ids simply give an empty form
             earlier = None
-    return _form_page(request, db, _patient(db, actor), _prefill(earlier))
+    parent = None
+    if followup_of:
+        try:
+            parent = IntakeService().followup_parent(db, actor, uuid.UUID(followup_of))
+        except (ValueError, NotFound, PolicyViolation):
+            return RedirectResponse("/book?msg=followup_not_available", status_code=303)
+    elif earlier is not None and earlier.kind == "followup" and earlier.parent_appointment_id:
+        try:
+            parent = IntakeService().followup_parent(db, actor, earlier.parent_appointment_id)
+        except (NotFound, PolicyViolation):
+            parent = None
+    return _form_page(request, db, _patient(db, actor), _prefill(earlier), parent=parent, msg=msg)
 
 
 @router.post("")
@@ -226,6 +253,7 @@ def submit(
     language: Annotated[str, Form()] = "",
     doctor_id: Annotated[str, Form()] = "",
     notice_ack: Annotated[str, Form()] = "",
+    followup_of: Annotated[str, Form()] = "",
 ) -> Response:
     """Submit the booking form.
 
@@ -241,6 +269,7 @@ def submit(
         language: Preferred language code, or blank.
         doctor_id: Preferred doctor id, or blank.
         notice_ack: Non-blank if the AI notice box was ticked.
+        followup_of: Id of the completed visit when this is a follow-up, or blank.
 
     Returns:
         A redirect to the request's page, or the form again with an error (400).
@@ -255,8 +284,15 @@ def submit(
         "doctor_id": doctor_id,
     }
     patient = _patient(db, actor)
+    service = IntakeService()
+    parent: Appointment | None = None
     try:
+        parent_id = _uuid_or_none(followup_of)
+        if parent_id is not None:
+            parent = service.followup_parent(db, actor, parent_id)
         form_data = schemas.IntakeForm(
+            kind="followup" if parent else "new",
+            parent_appointment_id=parent.id if parent else None,
             concern=concern,
             duration_bucket=_none_if_blank(duration_bucket),  # type: ignore[arg-type]
             severity=_none_if_blank(severity),  # type: ignore[arg-type]
@@ -268,10 +304,16 @@ def submit(
             requested_doctor_id=_uuid_or_none(doctor_id),
             notice_ack=bool(notice_ack),
         )
-        intake = IntakeService().submit(db, actor, form_data)
-    except (ValidationError, IntakeError) as error:
-        message = str(error) if isinstance(error, IntakeError) else "Please check the form."
-        return _form_page(request, db, patient, values, error=message, status_code=400)
+        intake = service.submit(db, actor, form_data)
+    except (ValidationError, IntakeError, PolicyViolation) as error:
+        message = (
+            str(error)
+            if isinstance(error, IntakeError | PolicyViolation)
+            else "Please check the form."
+        )
+        return _form_page(
+            request, db, patient, values, error=message, status_code=400, parent=parent
+        )
     return RedirectResponse(f"/book/{intake.id}", status_code=303)
 
 
@@ -329,9 +371,20 @@ def _routing_notices(db: Session, intake: Intake) -> list[str]:
     codes = set(decision.reason_codes)
     notices = []
     if "PREFERRED_DOCTOR_NO_SLOTS" in codes:
-        doctor = db.get(Doctor, intake.requested_doctor_id) if intake.requested_doctor_id else None
+        doctor_id = intake.requested_doctor_id
+        previous = False
+        if doctor_id is None and intake.kind == "followup" and intake.parent_appointment_id:
+            parent = db.get(Appointment, intake.parent_appointment_id)
+            doctor_id, previous = (parent.doctor_id if parent else None), True
+        doctor = db.get(Doctor, doctor_id) if doctor_id else None
         who = doctor.display_name if doctor else "The doctor you asked for"
-        notices.append(f"{who} has no openings soon, so these are other options.")
+        if previous:
+            notices.append(
+                f"{who}, your previous doctor, has no openings soon. These are other doctors in "
+                "the same department. You can also ask a receptionist to help."
+            )
+        else:
+            notices.append(f"{who} has no openings soon, so these are other options.")
     if codes & {"LOW_CONFIDENCE_DEFAULT", "GENERALIST_PREFERRED", "MATCHING_UNAVAILABLE"}:
         notices.append(
             "We matched you with General Medicine, a good place to start. "
@@ -368,6 +421,9 @@ def view(
         booked = db.scalar(select(Appointment.id).where(Appointment.intake_id == intake.id))
         if booked:
             return RedirectResponse(f"/appointments/{booked}?notice=booked", status_code=303)
+    parent = (
+        db.get(Appointment, intake.parent_appointment_id) if intake.parent_appointment_id else None
+    )
     if intake.status == "offers_ready":
         MatchingService().refresh_if_expired(db, actor, intake)
         db.refresh(intake)
@@ -379,6 +435,7 @@ def view(
                 offers=_offer_views(db, intake),
                 notices=_routing_notices(db, intake),
                 taken=msg == "slot_taken",
+                parent=parent,
                 max_offers=get_clinic_config().scheduling.max_offers,
             )
     if intake.status == "needs_clarification":
@@ -389,6 +446,7 @@ def view(
             "book_summary.html",
             intake=intake,
             symptoms_text=", ".join(intake.symptoms),
+            parent=parent,
             prefs=intake.time_preferences or {},
             error=None,
             **_options(db),
@@ -495,6 +553,9 @@ def confirm(
             status_code=400,
             intake=intake,
             symptoms_text=symptoms,
+            parent=db.get(Appointment, intake.parent_appointment_id)
+            if intake.parent_appointment_id
+            else None,
             prefs={"days_of_week": days or [], "parts_of_day": parts or []},
             error=message,
             **_options(db),
