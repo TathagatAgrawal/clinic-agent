@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reschedule · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Choose a new time</h1>
+<p>Currently <strong>{{ appointment.start_at | localdt }}</strong> with {{ appointment.doctor.display_name }}.</p>
+{% if offers %}
+<ul class="cards">
+  {% for offer in offers %}
+  <li class="card">
+    <div class="row"><strong>{{ offer.start_at | localdt }}</strong></div>
+    <div class="muted">{{ offer.reason_text }}</div>
+    <a class="button" href="/appointments/{{ appointment.id }}/reschedule/{{ offer.id }}">Choose this time</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="error" role="alert">There are no other available times with this doctor right now. Please contact the clinic.</p>
+{% endif %}
+<p class="muted">{{ policy }}</p>
+<p><a href="/appointments/{{ appointment.id }}">Back</a></p>
+{% endblock %}

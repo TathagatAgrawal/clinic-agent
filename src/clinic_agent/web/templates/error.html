@@ -2,5 +2,6 @@
 {% block title %}{{ title }} · {{ clinic_name }}{% endblock %}
 {% block content %}
 <h1>{{ title }}</h1>
-<p><a href="/">Back to the home page</a></p>
+{% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
+<p><a href="javascript:history.back()">Go back</a> · <a href="/">Home</a></p>
 {% endblock %}

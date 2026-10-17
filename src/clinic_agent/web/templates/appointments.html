@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_appointment_rows.html" import rows %}
+{% block title %}My appointments · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>My appointments</h1>
+<h2>Upcoming</h2>
+{{ rows(groups.upcoming, "You have no upcoming appointments.") }}
+<h2>Past</h2>
+{{ rows(groups.past, "No past appointments yet.") }}
+<h2>Cancelled</h2>
+{{ rows(groups.cancelled, "No cancelled appointments.") }}
+<h2>Rescheduled</h2>
+{{ rows(groups.rescheduled, "No rescheduled appointments.") }}
+{% endblock %}

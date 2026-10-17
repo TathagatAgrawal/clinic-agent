@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}New appointment · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>New appointment</h1>
+
+<h2>1. Patient</h2>
+{% if patient %}
+<p><strong>{{ patient.full_name }}</strong> · {{ patient.phone }} · <a href="/staff/appointments/new">change</a></p>
+{% else %}
+<form method="get" action="/staff/appointments/new" class="filters">
+  <label>Search by name, phone or email <input type="search" name="q" value="{{ q }}" minlength="2" autofocus></label>
+  <button type="submit">Search</button>
+</form>
+{% if q %}
+  {% if patients %}
+  <ul class="cards">
+    {% for p, email in patients %}
+    <li class="card"><strong>{{ p.full_name }}</strong> · {{ p.phone }} · {{ email }}
+      <a class="button secondary" href="/staff/appointments/new?patient_id={{ p.id }}">Select</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No patients found.</p>{% endif %}
+{% endif %}
+{% endif %}
+
+{% if patient %}
+<h2>2. Doctor and type</h2>
+<form method="get" action="/staff/appointments/new" class="filters">
+  <input type="hidden" name="patient_id" value="{{ patient.id }}">
+  <label>Doctor
+    <select name="doctor_id" required>
+      <option value="">Choose…</option>
+      {% for d in doctors %}<option value="{{ d.id }}" {% if doctor and d.id == doctor.id %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Type
+    <select name="type_code">
+      {% for t in types %}<option value="{{ t.code }}" {% if t.code == appointment_type.code %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="soon" value="1" {% if soon %}checked{% endif %}> Include times inside the minimum lead time</label>
+  <button type="submit" class="secondary">Show times</button>
+</form>
+{% endif %}
+
+{% if patient and doctor %}
+<h2>3. Time</h2>
+{% if days %}
+<form method="post" action="/staff/appointments/new" class="stack">
+  <input type="hidden" name="patient_id" value="{{ patient.id }}">
+  <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+  <input type="hidden" name="type_code" value="{{ appointment_type.code }}">
+  <input type="hidden" name="key" value="{{ key }}">
+  {% if soon %}<label>Reason for booking inside the lead time (required) <input type="text" name="override_reason" required maxlength="200"></label>{% endif %}
+  {% for day, slots in days %}
+    <fieldset><legend>{{ day | localday }}</legend>
+      <div class="slot-grid">
+      {% for s in slots %}<button type="submit" name="start_at" value="{{ s.start_at.isoformat() }}" class="slot">{{ s.start_at | localtime }}</button>{% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+</form>
+{% else %}
+<p class="muted">No available times for {{ doctor.display_name }} in the next two weeks.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

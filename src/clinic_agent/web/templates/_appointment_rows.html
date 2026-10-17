@@ -1,0 +1,18 @@
+{% macro rows(items, empty, link_prefix="/appointments") %}
+{% if items %}
+<ul class="cards">
+  {% for a in items %}
+  <li class="card">
+    <div class="row">
+      <strong>{{ a.start_at | localdt }}</strong>
+      <span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>
+    </div>
+    <div>{{ a.doctor.display_name }} · {{ a.appointment_type.name }}{% if a.parent_appointment_id %} · follow-up{% endif %}</div>
+    <a href="{{ link_prefix }}/{{ a.id }}">View details</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">{{ empty }}</p>
+{% endif %}
+{% endmacro %}

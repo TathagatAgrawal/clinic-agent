@@ -10,6 +10,8 @@ from clinic_agent import __version__
 from clinic_agent.auth import routes as auth_routes
 from clinic_agent.config import get_settings
 from clinic_agent.logging_config import configure_logging
+from clinic_agent.portal import routes as portal_routes
+from clinic_agent.staff import routes as staff_routes
 from clinic_agent.web import health, pages
 from clinic_agent.web.errors import register_error_handlers
 from clinic_agent.web.middleware import request_context_middleware
@@ -34,6 +36,8 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(auth_routes.router)
     app.include_router(pages.router)
+    app.include_router(portal_routes.router)
+    app.include_router(staff_routes.router)
     log.info(
         "app.started",
         environment=settings.environment,

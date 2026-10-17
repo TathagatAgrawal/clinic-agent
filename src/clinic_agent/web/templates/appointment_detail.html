@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Appointment · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set a = detail.appointment %}
+{% if banner %}
+<p class="banner" role="status">{{ banner }}<br><span class="muted">{{ no_reminders_note }}</span></p>
+{% endif %}
+<h1>{{ a.start_at | localdt }}</h1>
+<p><span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span></p>
+<dl class="facts">
+  <dt>Doctor</dt><dd>{{ a.doctor.display_name }}{% if a.doctor.title %}, {{ a.doctor.title }}{% endif %}</dd>
+  <dt>Specialty</dt><dd>{{ detail.specialties | join(", ") }}</dd>
+  <dt>Type</dt><dd>{{ a.appointment_type.name }} ({{ a.appointment_type.duration_minutes }} minutes)</dd>
+  <dt>Visit</dt><dd>In person</dd>
+  {% if a.status == "confirmed" %}<dt>Arrival</dt><dd>{{ arrival }}</dd>{% endif %}
+  {% if a.status == "cancelled" and a.status_reason %}<dt>Cancellation reason</dt><dd>{{ a.status_reason }}</dd>{% endif %}
+</dl>
+
+{% if detail.parent %}<p>Follow-up to <a href="/appointments/{{ detail.parent.id }}">your visit on {{ detail.parent.start_at | localday }}</a>.</p>{% endif %}
+{% if detail.rescheduled_from %}<p>Moved from <a href="/appointments/{{ detail.rescheduled_from.id }}">{{ detail.rescheduled_from.start_at | localdt }}</a>.</p>{% endif %}
+{% if detail.rescheduled_to %}<p>Moved to <a href="/appointments/{{ detail.rescheduled_to.id }}">{{ detail.rescheduled_to.start_at | localdt }}</a>.</p>{% endif %}
+{% for f in detail.followups %}<p>Follow-up booked: <a href="/appointments/{{ f.id }}">{{ f.start_at | localdt }}</a> ({{ f.status | status_label }}).</p>{% endfor %}
+
+{% if a.status == "confirmed" %}
+<h2>Change this appointment</h2>
+<p class="muted">{{ detail.change_message }}</p>
+{% if detail.can_change %}
+<p class="actions">
+  <a class="button" href="/appointments/{{ a.id }}/reschedule">Reschedule</a>
+  <a class="button danger" href="/appointments/{{ a.id }}/cancel">Cancel appointment</a>
+</p>
+{% endif %}
+{% endif %}
+<p><a href="/appointments">Back to my appointments</a></p>
+{% endblock %}

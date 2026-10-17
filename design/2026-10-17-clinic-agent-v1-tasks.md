@@ -50,13 +50,13 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 3: Patient portal and staff dashboard
 
-- [ ] Patient: `/appointments` list (upcoming, past, cancelled, rescheduled), detail with policy text, cancel with confirmation, reschedule (offers for the same doctor and type, then confirm).
-- [ ] Patient: `/notices` page and the unread badge in the header; the confirmation screen note about no email/SMS reminders.
-- [ ] Staff: `/staff` dashboard (today, counts by status, upcoming, open handoffs placeholder).
-- [ ] Staff: `/staff/schedule` day/list view with filters (date, doctor, status, specialty, follow-up).
-- [ ] Staff: appointment detail (contact, links, audit history) and actions: cancel, reschedule, status/check-in, each with a reason field.
-- [ ] Staff: create appointment for a patient (patient search, doctor, type, slot picker).
-- [ ] Smoke: staff books for a patient; the patient sees it and cancels it.
+- [x] Patient: `/appointments` list (upcoming, past, cancelled, rescheduled), detail with policy text, cancel with confirmation, reschedule (offers for the same doctor and type, then confirm).
+- [x] Patient: `/notices` page and the unread badge in the header; the confirmation screen note about no email/SMS reminders.
+- [x] Staff: `/staff` dashboard (today, counts by status, upcoming, open handoffs placeholder).
+- [x] Staff: `/staff/schedule` day/list view with filters (date, doctor, status, specialty, follow-up).
+- [x] Staff: appointment detail (contact, links, audit history) and actions: cancel, reschedule, status/check-in, each with a reason field.
+- [x] Staff: create appointment for a patient (patient search, doctor, type, slot picker).
+- [x] Smoke: staff books for a patient; the patient sees it and cancels it.
 
 ## Phase 4: Safety and intake without the LLM
 

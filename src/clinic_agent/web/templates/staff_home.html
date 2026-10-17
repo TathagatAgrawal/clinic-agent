@@ -1,5 +1,36 @@
 {% extends "base.html" %}
+{% block title %}Dashboard · {{ clinic_name }}{% endblock %}
 {% block content %}
-<h1>Staff dashboard</h1>
-<p>You are signed in as <strong>{{ actor.role }}</strong>. The schedule and handoff queue arrive in the next phases.</p>
+<h1>Today · {{ data.today | localday }}</h1>
+<ul class="stats">
+  <li><strong>{{ data.status_counts.confirmed }}</strong> confirmed</li>
+  <li><strong>{{ data.status_counts.completed }}</strong> completed</li>
+  <li><strong>{{ data.status_counts.no_show }}</strong> no-show</li>
+  <li><strong>{{ data.status_counts.cancelled }}</strong> cancelled</li>
+  <li><strong>{{ data.upcoming_7_days }}</strong> confirmed in the next 7 days</li>
+  <li><strong>{{ data.open_handoffs }}</strong> open handoff requests</li>
+</ul>
+<h2>Today's appointments</h2>
+{% if data.today_appointments %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in data.today_appointments %}
+    <tr>
+      <td>{{ a.start_at | localtime }}</td>
+      <td>{{ a.patient.full_name }}</td>
+      <td>{{ a.doctor.display_name }}</td>
+      <td>{{ a.appointment_type.name }}</td>
+      <td><span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>{% if a.checked_in_at %} <span class="chip">arrived</span>{% endif %}</td>
+      <td><a href="/staff/appointments/{{ a.id }}">Open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">No appointments today.</p>
+{% endif %}
+<p class="actions"><a class="button" href="/staff/appointments/new">New appointment</a> <a href="/staff/schedule">Full schedule</a></p>
 {% endblock %}

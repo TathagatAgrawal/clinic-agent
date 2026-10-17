@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Patients · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Patients</h1>
+<form method="get" action="/staff/patients" class="filters">
+  <label>Search by name, phone or email <input type="search" name="q" value="{{ q }}" minlength="2" autofocus></label>
+  <button type="submit">Search</button>
+</form>
+{% if q %}
+  {% if results %}
+  <ul class="cards">
+    {% for p, email in results %}
+    <li class="card"><strong>{{ p.full_name }}</strong> · {{ p.phone }} · {{ email }}
+      <a class="button secondary" href="/staff/appointments/new?patient_id={{ p.id }}">Book appointment</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No patients found.</p>{% endif %}
+{% endif %}
+{% endblock %}

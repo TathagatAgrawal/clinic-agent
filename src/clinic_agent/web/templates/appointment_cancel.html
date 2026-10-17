@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Cancel appointment · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set a = detail.appointment %}
+<h1>Cancel this appointment?</h1>
+<p><strong>{{ a.start_at | localdt }}</strong> with {{ a.doctor.display_name }}</p>
+<p class="muted">{{ detail.change_message }}</p>
+{% if detail.can_change %}
+<form method="post" action="/appointments/{{ a.id }}/cancel" class="stack">
+  <label>Reason (optional) <input type="text" name="reason" maxlength="200"></label>
+  <p class="actions">
+    <button type="submit" class="danger">Yes, cancel this appointment</button>
+    <a href="/appointments/{{ a.id }}">Keep it</a>
+  </p>
+</form>
+{% else %}
+<p><a href="/appointments/{{ a.id }}">Back</a></p>
+{% endif %}
+{% endblock %}

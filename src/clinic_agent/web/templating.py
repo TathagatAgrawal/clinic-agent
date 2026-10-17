@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -9,10 +10,74 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from clinic_agent.config import get_clinic_config
+from clinic_agent.clock import clinic_tz
+from clinic_agent.config import get_clinic_config, get_copy
 
 WEB_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=WEB_DIR / "templates")
+
+STATUS_LABELS = {
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "completed": "Completed",
+    "no_show": "No-show",
+    "rescheduled": "Rescheduled",
+}
+
+
+def localdt(value: datetime | None) -> str:
+    """Format an instant as clinic-local date and time with the zone abbreviation.
+
+    Args:
+        value: A timezone-aware instant, or None.
+
+    Returns:
+        For example ``Wed 21 Oct 2026, 09:00 IST``, or an empty string for None.
+    """
+    return value.astimezone(clinic_tz()).strftime("%a %d %b %Y, %H:%M %Z") if value else ""
+
+
+def localtime(value: datetime | None) -> str:
+    """Format an instant as clinic-local time of day.
+
+    Args:
+        value: A timezone-aware instant, or None.
+
+    Returns:
+        For example ``09:00``, or an empty string for None.
+    """
+    return value.astimezone(clinic_tz()).strftime("%H:%M") if value else ""
+
+
+def localday(value: datetime | Any) -> str:
+    """Format an instant or date as a clinic-local calendar day.
+
+    Args:
+        value: A timezone-aware datetime or a plain date.
+
+    Returns:
+        For example ``Wed 21 Oct 2026``.
+    """
+    if isinstance(value, datetime):
+        value = value.astimezone(clinic_tz())
+    return value.strftime("%a %d %b %Y")
+
+
+def status_label(status: str) -> str:
+    """Return the display label of an appointment status.
+
+    Args:
+        status: The stored status value.
+
+    Returns:
+        A human-readable label.
+    """
+    return STATUS_LABELS.get(status, status)
+
+
+templates.env.filters.update(
+    localdt=localdt, localtime=localtime, localday=localday, status_label=status_label
+)
 
 
 def render(
@@ -32,6 +97,8 @@ def render(
     base = {
         "actor": getattr(request.state, "actor", None),
         "clinic_name": get_clinic_config().clinic.name,
+        "unread_notices": getattr(request.state, "unread_notices", 0),
+        "no_reminders_note": get_copy().messages["no_reminders_note"],
     }
     return templates.TemplateResponse(
         request, template, {**base, **context}, status_code=status_code

@@ -9,6 +9,7 @@ from fastapi.responses import RedirectResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from clinic_agent.auth.deps import Forbidden, LoginRequired
+from clinic_agent.booking.errors import BookingError, NotAuthorized, NotFound, PolicyViolation
 from clinic_agent.web.templating import render
 
 ERROR_TITLES = {
@@ -52,7 +53,35 @@ def register_error_handlers(app: FastAPI) -> None:
         Returns:
             A 403 HTML response.
         """
-        return render(request, "error.html", status_code=403, title=ERROR_TITLES[403])
+        return render(request, "error.html", status_code=403, title=ERROR_TITLES[403], message=None)
+
+    @app.exception_handler(BookingError)
+    async def booking_error_handler(request: Request, exc: BookingError) -> Response:
+        """Render booking errors with their user-facing message.
+
+        Args:
+            request: The failed request.
+            exc: The booking error.
+
+        Returns:
+            An HTML error page: 404 for missing entities, 403 for forbidden actions, 400 for
+            policy violations and 409 for conflicts such as an unavailable slot.
+        """
+        if isinstance(exc, NotFound):
+            status = 404
+        elif isinstance(exc, NotAuthorized):
+            status = 403
+        elif isinstance(exc, PolicyViolation):
+            status = 400
+        else:
+            status = 409
+        return render(
+            request,
+            "error.html",
+            status_code=status,
+            title="That did not work",
+            message=str(exc),
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> Response:
@@ -66,4 +95,4 @@ def register_error_handlers(app: FastAPI) -> None:
             An HTML error response with the exception's status code.
         """
         title = ERROR_TITLES.get(exc.status_code, "Something went wrong")
-        return render(request, "error.html", status_code=exc.status_code, title=title)
+        return render(request, "error.html", status_code=exc.status_code, title=title, message=None)

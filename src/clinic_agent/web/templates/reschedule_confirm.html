@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Confirm new time · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Confirm your new time</h1>
+<dl class="facts">
+  <dt>Current</dt><dd>{{ appointment.start_at | localdt }}</dd>
+  <dt>New</dt><dd><strong>{{ offer.start_at | localdt }}</strong></dd>
+  <dt>Doctor</dt><dd>{{ appointment.doctor.display_name }}</dd>
+</dl>
+<p class="muted">{{ policy }}</p>
+<form method="post" action="/appointments/{{ appointment.id }}/reschedule/{{ offer.id }}" class="actions">
+  <button type="submit">Confirm new time</button>
+  <a href="/appointments/{{ appointment.id }}/reschedule">Choose a different time</a>
+</form>
+{% endblock %}

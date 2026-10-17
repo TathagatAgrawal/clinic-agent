@@ -11,6 +11,15 @@
   <header class="site-header">
     <a class="brand" href="/">{{ clinic_name }}</a>
     <nav aria-label="Main">
+      {% if actor and actor.is_patient %}
+        <a href="/appointments">My appointments</a>
+        <a href="/notices">Notices{% if unread_notices %} <span class="badge" aria-label="{{ unread_notices }} unread">{{ unread_notices }}</span>{% endif %}</a>
+      {% elif actor and actor.is_staff %}
+        <a href="/staff">Dashboard</a>
+        <a href="/staff/schedule">Schedule</a>
+        <a href="/staff/appointments/new">New appointment</a>
+        <a href="/staff/patients">Patients</a>
+      {% endif %}
       {% if actor %}
         <span class="who">{{ actor.email }}</span>
         <form method="post" action="/logout" class="inline"><button type="submit" class="link">Sign out</button></form>

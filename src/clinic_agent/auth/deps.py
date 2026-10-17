@@ -6,9 +6,11 @@ from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
+from sqlalchemy import func, select
 
 from clinic_agent.auth.actor import Actor
 from clinic_agent.auth.sessions import COOKIE_NAME, resolve_session
+from clinic_agent.db.models import Notification
 from clinic_agent.db.session import SessionDep
 
 
@@ -34,6 +36,18 @@ def get_optional_actor(request: Request, db: SessionDep) -> Actor | None:
     """
     actor = resolve_session(db, request.cookies.get(COOKIE_NAME))
     request.state.actor = actor
+    request.state.unread_notices = 0
+    if actor is not None and actor.patient_id is not None:
+        request.state.unread_notices = (
+            db.scalar(
+                select(func.count())
+                .select_from(Notification)
+                .where(
+                    Notification.patient_id == actor.patient_id, Notification.status == "pending"
+                )
+            )
+            or 0
+        )
     return actor
 
 

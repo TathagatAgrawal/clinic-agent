@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Schedule · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Schedule</h1>
+<p class="actions">
+  <a href="/staff/schedule?start={{ today }}&end={{ today }}">Today</a>
+  <a href="/staff/schedule?start={{ tomorrow }}&end={{ tomorrow }}">Tomorrow</a>
+  <a href="/staff/schedule?start={{ today }}&end={{ week_end }}">Next 7 days</a>
+</p>
+<form method="get" action="/staff/schedule" class="filters">
+  <label>From <input type="date" name="start" value="{{ filters.start }}"></label>
+  <label>To <input type="date" name="end" value="{{ filters.end }}"></label>
+  <label>Doctor
+    <select name="doctor"><option value="">All</option>
+      {% for d in doctors %}<option value="{{ d.id }}" {% if filters.doctor_id == d.id %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status"><option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s | status_label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Specialty
+    <select name="specialty"><option value="">All</option>
+      {% for sp in specialties %}<option value="{{ sp.id }}" {% if filters.specialty_id == sp.id %}selected{% endif %}>{{ sp.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Follow-ups
+    <select name="followup">
+      <option value="" {% if not followup %}selected{% endif %}>All</option>
+      <option value="yes" {% if followup == "yes" %}selected{% endif %}>Follow-ups only</option>
+      <option value="no" {% if followup == "no" %}selected{% endif %}>Not follow-ups</option>
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+</form>
+{% if appointments %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>When</th><th>Patient</th><th>Doctor</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for a in appointments %}
+    <tr>
+      <td>{{ a.start_at | localdt }}</td>
+      <td>{{ a.patient.full_name }}</td>
+      <td>{{ a.doctor.display_name }}</td>
+      <td>{{ a.appointment_type.name }}{% if a.parent_appointment_id %} · follow-up{% endif %}</td>
+      <td><span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>{% if a.checked_in_at %} <span class="chip">arrived</span>{% endif %}</td>
+      <td><a href="/staff/appointments/{{ a.id }}">Open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">No appointments match these filters.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Reschedule · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set a = detail.appointment %}
+<h1>Reschedule</h1>
+<p>{{ detail.patient.full_name }} · currently <strong>{{ a.start_at | localdt }}</strong> with {{ a.doctor.display_name }}.</p>
+<form method="get" action="/staff/appointments/{{ a.id }}/reschedule" class="filters">
+  <label>Doctor
+    <select name="doctor_id">
+      {% for d in doctors %}<option value="{{ d.id }}" {% if d.id == chosen_doctor_id %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="secondary">Show times</button>
+</form>
+{% if days %}
+<form method="post" action="/staff/appointments/{{ a.id }}/reschedule" class="stack">
+  <input type="hidden" name="doctor_id" value="{{ chosen_doctor_id }}">
+  <input type="hidden" name="version" value="{{ a.version }}">
+  <input type="hidden" name="key" value="{{ key }}">
+  <label>Reason (required if inside the patient cancellation window) <input type="text" name="reason" maxlength="200"></label>
+  {% for day, slots in days %}
+    <fieldset><legend>{{ day | localday }}</legend>
+      <div class="slot-grid">
+      {% for s in slots %}<button type="submit" name="start_at" value="{{ s.start_at.isoformat() }}" class="slot">{{ s.start_at | localtime }}</button>{% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+</form>
+{% else %}
+<p class="muted">No available times for this doctor in the next two weeks.</p>
+{% endif %}
+<p><a href="/staff/appointments/{{ a.id }}">Back to appointment</a></p>
+{% endblock %}

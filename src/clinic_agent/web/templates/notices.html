@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Notices · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Notices</h1>
+<p class="muted">{{ no_reminders_note }}</p>
+{% if notices %}
+<ul class="cards">
+  {% for n in notices %}
+  <li class="card">
+    <div>{{ n.text }}{% if n.was_unread %} <span class="badge">new</span>{% endif %}</div>
+    <div class="muted">{{ n.created_at | localdt }}{% if n.appointment_id %} · <a href="/appointments/{{ n.appointment_id }}">View</a>{% endif %}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No notices yet.</p>
+{% endif %}
+{% endblock %}

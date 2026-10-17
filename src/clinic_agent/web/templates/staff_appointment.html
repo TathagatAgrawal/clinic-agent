@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Appointment · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set a = detail.appointment %}
+<h1>{{ a.start_at | localdt }}</h1>
+<p><span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>{% if a.checked_in_at %} <span class="chip">arrived {{ a.checked_in_at | localtime }}</span>{% endif %}</p>
+<dl class="facts">
+  <dt>Patient</dt><dd>{{ detail.patient.full_name }} (born {{ detail.patient.date_of_birth }})</dd>
+  <dt>Contact</dt><dd>{{ detail.patient.phone }} · {{ detail.patient_email }}</dd>
+  <dt>Doctor</dt><dd>{{ a.doctor.display_name }} · {{ detail.specialties | join(", ") }}</dd>
+  <dt>Type</dt><dd>{{ a.appointment_type.name }} ({{ a.appointment_type.duration_minutes }} minutes)</dd>
+  {% if a.status_reason %}<dt>Note</dt><dd>{{ a.status_reason }}</dd>{% endif %}
+  {% if detail.intake %}
+  <dt>Intake summary</dt><dd>{{ detail.intake.concern_summary }}{% if detail.intake.safety_disposition != "routine" %} <span class="chip chip-cancelled">{{ detail.intake.safety_disposition }} flag</span>{% endif %}</dd>
+  {% endif %}
+</dl>
+{% if detail.parent %}<p>Follow-up to <a href="/staff/appointments/{{ detail.parent.id }}">{{ detail.parent.start_at | localdt }}</a>.</p>{% endif %}
+{% if detail.rescheduled_from %}<p>Moved from <a href="/staff/appointments/{{ detail.rescheduled_from.id }}">{{ detail.rescheduled_from.start_at | localdt }}</a>.</p>{% endif %}
+{% if detail.rescheduled_to %}<p>Moved to <a href="/staff/appointments/{{ detail.rescheduled_to.id }}">{{ detail.rescheduled_to.start_at | localdt }}</a>.</p>{% endif %}
+{% for f in detail.followups %}<p>Follow-up: <a href="/staff/appointments/{{ f.id }}">{{ f.start_at | localdt }}</a> ({{ f.status | status_label }}).</p>{% endfor %}
+
+{% if a.status == "confirmed" %}
+<h2>Actions</h2>
+<form method="post" action="/staff/appointments/{{ a.id }}/status" class="stack card">
+  <input type="hidden" name="version" value="{{ a.version }}">
+  <label>Note (optional) <input type="text" name="reason" maxlength="200"></label>
+  <p class="actions">
+    {% if not a.checked_in_at %}<button type="submit" name="action" value="check_in" class="secondary">Mark arrived</button>{% endif %}
+    <button type="submit" name="action" value="completed">Mark completed</button>
+    <button type="submit" name="action" value="no_show" class="secondary">Mark no-show</button>
+  </p>
+</form>
+<p class="actions"><a class="button secondary" href="/staff/appointments/{{ a.id }}/reschedule">Reschedule</a></p>
+<form method="post" action="/staff/appointments/{{ a.id }}/cancel" class="stack card">
+  <input type="hidden" name="version" value="{{ a.version }}">
+  <label>Reason for cancelling <input type="text" name="reason" maxlength="200"></label>
+  <p class="muted">A reason is required when the visit is inside the patient cancellation window.</p>
+  <button type="submit" class="danger">Cancel appointment</button>
+</form>
+{% endif %}
+
+<h2>Audit history</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for e in detail.audit_events %}
+    <tr><td>{{ e.occurred_at | localdt }}</td><td>{{ e.actor_role }}</td><td>{{ e.action }}</td><td>{{ e.reason or "" }}</td></tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">No events.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
