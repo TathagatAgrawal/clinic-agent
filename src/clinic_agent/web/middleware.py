@@ -9,6 +9,8 @@ from collections.abc import Awaitable, Callable
 import structlog
 from fastapi import Request, Response
 
+from clinic_agent.config import get_settings
+
 log = structlog.get_logger(__name__)
 
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -50,3 +52,47 @@ async def request_context_middleware(
     )
     response.headers[REQUEST_ID_HEADER] = request_id
     return response
+
+
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+    "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+)
+
+
+def apply_security_headers(response: Response) -> Response:
+    """Add the standard security headers to a response.
+
+    Args:
+        response: The response to modify.
+
+    Returns:
+        The same response. HTML pages are also marked ``no-store`` because they can contain health
+        information, and HSTS is added in production.
+    """
+    headers = response.headers
+    headers["X-Content-Type-Options"] = "nosniff"
+    headers["X-Frame-Options"] = "DENY"
+    headers["Referrer-Policy"] = "same-origin"
+    headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+    headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+    if headers.get("content-type", "").startswith("text/html"):
+        headers["Cache-Control"] = "no-store"
+    if get_settings().environment == "prod":
+        headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+
+async def security_headers_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Attach security headers to every response.
+
+    Args:
+        request: The incoming request.
+        call_next: The next ASGI handler.
+
+    Returns:
+        The downstream response with security headers applied.
+    """
+    return apply_security_headers(await call_next(request))

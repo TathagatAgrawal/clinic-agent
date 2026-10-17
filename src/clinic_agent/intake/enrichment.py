@@ -151,6 +151,10 @@ def enrich_or_raw(
         log.warning("llm.fallback", reason=error.reason)
         raw.llm_calls = 1 if error.attempted else 0
         return raw
+    except Exception:  # the LLM is optional: nothing it does may break the intake
+        log.exception("llm.unexpected_error")
+        raw.llm_calls = 1
+        return raw
     result = output.value
     if not summary_is_acceptable(result.concern_summary):
         log.warning("llm.fallback", reason="unacceptable_summary")

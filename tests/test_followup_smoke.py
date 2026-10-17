@@ -6,7 +6,6 @@ import re
 import uuid
 from datetime import timedelta
 
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,12 +15,13 @@ from clinic_agent.db.models import Appointment, AppointmentType, Doctor, Handoff
 from clinic_agent.scheduling.leave import add_leave
 from clinic_agent.seed import seed_all
 from clinic_agent.staff.service import today_local
+from tests.helpers import CsrfClient
 
 PASSWORD = "a-long-enough-password"
 OFFER_LINK = re.compile(r"/book/[0-9a-f-]{36}/offers/[0-9a-f-]{36}")
 
 
-def _setup(client: TestClient, db: Session) -> tuple[Patient, Doctor]:
+def _setup(client: CsrfClient, db: Session) -> tuple[Patient, Doctor]:
     """Seed data and register a patient.
 
     Args:
@@ -84,7 +84,7 @@ def _past_visit(
     return appointment
 
 
-def _start_followup(client: TestClient, parent: Appointment, text: str) -> str:
+def _start_followup(client: CsrfClient, parent: Appointment, text: str) -> str:
     """Open the follow-up form from the appointment page, submit it and confirm the summary.
 
     Args:
@@ -104,7 +104,7 @@ def _start_followup(client: TestClient, parent: Appointment, text: str) -> str:
     return path
 
 
-def test_linked_followup_with_previous_doctor(client: TestClient, db: Session) -> None:
+def test_linked_followup_with_previous_doctor(client: CsrfClient, db: Session) -> None:
     """A completed visit leads to a follow-up with the same doctor, linked to the parent."""
     patient, doctor = _setup(client, db)
     parent = _past_visit(db, patient, doctor, days_ago=5, status="completed")
@@ -134,7 +134,7 @@ def test_linked_followup_with_previous_doctor(client: TestClient, db: Session) -
     assert "Follow-up booked" in client.get(f"/appointments/{parent.id}").text
 
 
-def test_ineligible_followups_are_refused(client: TestClient, db: Session) -> None:
+def test_ineligible_followups_are_refused(client: CsrfClient, db: Session) -> None:
     """Old, unfinished or foreign visits cannot be followed up."""
     patient, doctor = _setup(client, db)
     old = _past_visit(db, patient, doctor, days_ago=120, status="completed")
@@ -176,7 +176,7 @@ def test_ineligible_followups_are_refused(client: TestClient, db: Session) -> No
     assert stolen.status_code == 404
 
 
-def test_previous_doctor_unavailable_then_nobody(client: TestClient, db: Session) -> None:
+def test_previous_doctor_unavailable_then_nobody(client: CsrfClient, db: Session) -> None:
     """Without the previous doctor the patient sees alternatives; with none, reception is told."""
     patient, doctor = _setup(client, db)
     parent = _past_visit(db, patient, doctor, days_ago=5, status="completed")

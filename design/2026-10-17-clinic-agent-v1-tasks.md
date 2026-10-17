@@ -104,11 +104,11 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 9: Edge-case testing and hardening
 
-- [ ] Implement the test plan in LLD §16: slot generation and DST property tests, booking concurrency, reschedule atomicity, policy boundaries, route-by-role authorization matrix and cross-patient access, safety corpus, LLM boundary with hostile outputs, zero-LLM path and call cap, intake status transitions, audit and outbox transactionality.
-- [ ] Security hardening: CSRF tokens, login lockout and rate limiting, per-user and global rate limits on form submissions, security headers, session expiry and rotation, template escaping checks.
-- [ ] `purge` CLI (abandon idle intakes, expire offers and sessions).
-- [ ] Error pages with request ids, retry on serialization failures, graceful messages for each failure mode in LLD §14.
-- [ ] README with setup, run, seed, evaluation and test instructions; update the design docs where the implementation differs.
+- [x] Implement the test plan in LLD §16: slot generation and DST property tests, booking concurrency, reschedule atomicity, policy boundaries, route-by-role authorization matrix and cross-patient access, safety corpus, LLM boundary with hostile outputs, zero-LLM path and call cap, intake status transitions, audit and outbox transactionality.
+- [x] Security hardening: CSRF tokens, login lockout and rate limiting, per-user and global rate limits on form submissions, security headers, session expiry and rotation, template escaping checks.
+- [x] `purge` CLI (abandon idle intakes, expire offers and sessions).
+- [x] Error pages with request ids, retry on serialization failures, graceful messages for each failure mode in LLD §14.
+- [x] README with setup, run, seed, evaluation and test instructions; update the design docs where the implementation differs.
 
 ## Definition of done for v1
 

@@ -12,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 
 from clinic_agent.clock import clinic_tz
 from clinic_agent.config import get_clinic_config, get_copy
+from clinic_agent.web.csrf import inject_csrf
 
 WEB_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=WEB_DIR / "templates")
@@ -100,7 +101,10 @@ def render(
         "unread_notices": getattr(request.state, "unread_notices", 0),
         "no_reminders_note": get_copy().messages["no_reminders_note"],
         "emergency_number": get_clinic_config().clinic.emergency_number,
+        "request_id": getattr(request.state, "request_id", None),
     }
-    return templates.TemplateResponse(
-        request, template, {**base, **context}, status_code=status_code
-    )
+    html = templates.get_template(template).render({**base, **context, "request": request})
+    cookie_value = getattr(request.state, "csrf_cookie", None)
+    if cookie_value:
+        html = inject_csrf(html, cookie_value)
+    return HTMLResponse(html, status_code=status_code)

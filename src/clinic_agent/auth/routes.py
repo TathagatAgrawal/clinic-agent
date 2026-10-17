@@ -22,6 +22,7 @@ from clinic_agent.auth.sessions import (
 from clinic_agent.config import get_settings
 from clinic_agent.db.models import UserAccount
 from clinic_agent.db.session import SessionDep
+from clinic_agent.web.ratelimit import limiter
 from clinic_agent.web.templating import render
 
 router = APIRouter()
@@ -83,6 +84,7 @@ def start_session_response(
     Returns:
         A 303 redirect with the HttpOnly session cookie set.
     """
+    delete_session(db, request.cookies.get(COOKIE_NAME))  # rotate: never reuse a session id
     token = create_session(
         db,
         user,
@@ -138,6 +140,8 @@ def login_submit(
     Returns:
         A redirect with the session cookie on success, or the login page with an error (400).
     """
+    limiter.check(f"login-ip:{client_ip(request) or 'unknown'}", 20, 600)
+    limiter.check(f"login-email:{email.strip().lower()}", 10, 900)
     user = authenticate(db, email, password)
     if user is None:
         return render(
@@ -190,6 +194,7 @@ def register_submit(
     Returns:
         A redirect to the home page with the session cookie, or the form with an error (400).
     """
+    limiter.check(f"register-ip:{client_ip(request) or 'unknown'}", 10, 3600)
     try:
         user, _ = register_patient(
             db,

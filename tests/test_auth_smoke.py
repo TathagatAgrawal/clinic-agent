@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from clinic_agent.auth.service import create_staff_user
+from tests.helpers import CsrfClient
 
 REGISTRATION = {
     "email": "pat@example.com",
@@ -16,7 +16,7 @@ REGISTRATION = {
 }
 
 
-def test_patient_register_login_and_role_gating(client: TestClient, db: Session) -> None:
+def test_patient_register_login_and_role_gating(client: CsrfClient, db: Session) -> None:
     """A patient can register and see the home page but not the staff dashboard; staff can."""
     assert client.get("/").status_code == 303  # not signed in -> login
 

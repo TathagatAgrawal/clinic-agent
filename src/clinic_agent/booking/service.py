@@ -38,6 +38,7 @@ from clinic_agent.db.models import (
     Intake,
     SlotOffer,
 )
+from clinic_agent.db.retry import retry_transaction
 from clinic_agent.notifications import outbox
 from clinic_agent.scheduling.policy import cutoff_message, within_patient_cutoff
 from clinic_agent.scheduling.slots import SlotService
@@ -335,6 +336,7 @@ class BookingService:
 
     # -- operations ----------------------------------------------------------------------
 
+    @retry_transaction()
     def book(
         self,
         db: Session,
@@ -390,6 +392,10 @@ class BookingService:
             raise NotAuthorized
 
         doctor = self._lock_doctors(db, [doctor_id])[doctor_id]
+        # A concurrent request with the same key may have committed while we waited for the lock.
+        existing = self._existing_by_key(db, idempotency_key)
+        if existing is not None:
+            return self._replay(existing, patient_id, doctor_id, start_at)
         if not doctor.is_active:
             raise SlotUnavailable("This doctor is not available for booking.")
         appointment_type = db.get(AppointmentType, appointment_type_id)
@@ -511,6 +517,7 @@ class BookingService:
             raise IdempotencyConflict
         return existing
 
+    @retry_transaction()
     def cancel(
         self,
         db: Session,
@@ -575,6 +582,7 @@ class BookingService:
         self._notify(db, "cancelled", appointment, doctor)
         return appointment
 
+    @retry_transaction()
     def reschedule(
         self,
         db: Session,
@@ -633,6 +641,9 @@ class BookingService:
         override = self._check_change_allowed(actor, old, now, reason)
 
         doctors = self._lock_doctors(db, [old.doctor_id, new_doctor_id])
+        existing = self._existing_by_key(db, idempotency_key)
+        if existing is not None:
+            return self._replay(existing, existing.patient_id, new_doctor_id, new_start_at)
         new_doctor = doctors[new_doctor_id]
         if not new_doctor.is_active:
             raise SlotUnavailable("This doctor is not available for booking.")
@@ -698,6 +709,7 @@ class BookingService:
         self._notify(db, "rescheduled", new, new_doctor, previous_start_at=old.start_at.isoformat())
         return new
 
+    @retry_transaction()
     def set_status(
         self,
         db: Session,
@@ -760,6 +772,7 @@ class BookingService:
         self._notify(db, "status_changed", appointment, doctor, status=new_status)
         return appointment
 
+    @retry_transaction()
     def check_in(
         self, db: Session, actor: Actor, appointment_id: uuid.UUID, *, now: datetime | None = None
     ) -> Appointment:

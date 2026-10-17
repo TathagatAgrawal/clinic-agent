@@ -6,7 +6,6 @@ import re
 import uuid
 from datetime import datetime, timedelta
 
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,13 +15,14 @@ from clinic_agent.scheduling.conflicts import overlaps
 from clinic_agent.scheduling.slots import SlotService
 from clinic_agent.seed import seed_all
 from clinic_agent.staff.service import today_local
+from tests.helpers import CsrfClient
 
 PASSWORD = "a-long-enough-password"
 OFFER_LINK = re.compile(r"/book/[0-9a-f-]{36}/offers/[0-9a-f-]{36}")
 CONCERN = "A dry cough for the last week that is worse at night"
 
 
-def _setup(client: TestClient, db: Session) -> tuple[Patient, AppointmentType]:
+def _setup(client: CsrfClient, db: Session) -> tuple[Patient, AppointmentType]:
     """Seed data and register a patient.
 
     Args:
@@ -82,7 +82,7 @@ def _visit(db: Session, patient: Patient, doctor_name: str, start: datetime) -> 
     return appointment
 
 
-def test_clashing_slots_are_never_offered(client: TestClient, db: Session) -> None:
+def test_clashing_slots_are_never_offered(client: CsrfClient, db: Session) -> None:
     """The slot search and the matching offers skip times overlapping the patient's own visit."""
     patient, consult = _setup(client, db)
     rao = db.scalar(select(Doctor).where(Doctor.display_name == "Dr. Anita Rao"))
@@ -131,7 +131,7 @@ def test_clashing_slots_are_never_offered(client: TestClient, db: Session) -> No
         )
 
 
-def test_stale_offer_recovers_instead_of_failing(client: TestClient, db: Session) -> None:
+def test_stale_offer_recovers_instead_of_failing(client: CsrfClient, db: Session) -> None:
     """An offer that starts clashing after it was shown is replaced, not reported as an error."""
     patient, _ = _setup(client, db)
     path = client.post("/book", data={"concern": CONCERN, "notice_ack": "1"}).headers["location"]

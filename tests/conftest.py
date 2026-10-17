@@ -13,15 +13,15 @@ from collections.abc import Iterator  # noqa: E402
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from clinic_agent.config import REPO_ROOT  # noqa: E402
 from clinic_agent.db.engine import get_engine, get_session_factory  # noqa: E402
 from clinic_agent.llm import reset_llm_client, set_llm_client  # noqa: E402
-from clinic_agent.main import create_app  # noqa: E402
 from clinic_agent.matching.index import invalidate_index  # noqa: E402
+from clinic_agent.web.ratelimit import limiter  # noqa: E402
+from tests.helpers import CsrfClient, new_client  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -41,6 +41,7 @@ def clean_database(migrated_database: None) -> Iterator[None]:
         Control to the test.
     """
     set_llm_client(None)  # the zero-LLM path is the default in tests
+    limiter.reset()
     yield
     reset_llm_client()
     invalidate_index()
@@ -55,13 +56,13 @@ def clean_database(migrated_database: None) -> Iterator[None]:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def client() -> Iterator[CsrfClient]:
     """Provide an HTTP client for the application.
 
     Yields:
         A Starlette test client that keeps cookies between requests.
     """
-    with TestClient(create_app(), follow_redirects=False) as test_client:
+    with new_client() as test_client:
         yield test_client
 
 

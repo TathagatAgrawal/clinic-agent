@@ -4,22 +4,21 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from clinic_agent.auth.service import create_staff_user
 from clinic_agent.clock import utcnow
 from clinic_agent.db.models import Appointment, AppointmentType, Doctor, Patient
-from clinic_agent.main import create_app
 from clinic_agent.scheduling.slots import SlotService
 from clinic_agent.seed import seed_all
 from clinic_agent.staff.service import today_local
+from tests.helpers import CsrfClient, new_client
 
 PASSWORD = "a-long-enough-password"
 
 
-def test_staff_books_patient_sees_reschedules_and_cancels(client: TestClient, db: Session) -> None:
+def test_staff_books_patient_sees_reschedules_and_cancels(client: CsrfClient, db: Session) -> None:
     """Staff book a visit for a patient; the patient views it, moves it, and cancels it."""
     seed_all(db, today=today_local(), demo_users=False)
     create_staff_user(db, email="desk@example.com", password=PASSWORD, role="staff")
@@ -49,7 +48,7 @@ def test_staff_books_patient_sees_reschedules_and_cancels(client: TestClient, db
     )[doctor.id]
     assert len(later) > 3
 
-    with TestClient(create_app(), follow_redirects=False) as staff:
+    with new_client() as staff:
         login = staff.post("/login", data={"email": "desk@example.com", "password": PASSWORD})
         assert login.headers["location"] == "/staff"
         assert staff.get("/staff").status_code == 200

@@ -306,7 +306,7 @@ Two deterministic tiers, evaluated on the concern text, the clarification answer
 
 ## 10. Security and privacy
 
-- Passwords hashed with Argon2id; opaque server-side sessions in an HttpOnly, SameSite=Lax, Secure cookie; CSRF token on every state-changing request; account lockout and login rate limiting.
+- Passwords hashed with Argon2id; opaque server-side sessions in an HttpOnly, SameSite=Lax, Secure cookie that are replaced at every login; an HMAC-bound CSRF token on every state-changing request, including login; account lockout after repeated failures and rate limits on login and registration; a strict content security policy, no-store caching of pages and other hardening headers; and a refusal to start in production with a weak session secret.
 - RBAC enforced in server dependencies; patient-scoped queries always filter by the authenticated patient's id, and another patient's resource returns 404, not 403.
 - Secrets only in environment variables or an untracked `.env`; HTTPS terminates at the deployment edge; encryption at rest is provided by the database volume or managed service in deployment (application-level column encryption is deferred).
 - Audit events never contain symptoms or free text; they reference entities by id. Staff views show the intake summary by default; the patient's original wording is behind an explicit, audited expand.

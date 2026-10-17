@@ -2,20 +2,19 @@
 
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from clinic_agent.auth.service import create_staff_user
 from clinic_agent.db.models import HandoffRequest, Intake
-from clinic_agent.main import create_app
 from clinic_agent.seed import seed_all
 from clinic_agent.staff.service import today_local
+from tests.helpers import CsrfClient, new_client
 
 PASSWORD = "a-long-enough-password"
 
 
-def _register(client: TestClient, email: str = "pat@example.com") -> None:
+def _register(client: CsrfClient, email: str = "pat@example.com") -> None:
     """Register and sign in a patient through the UI.
 
     Args:
@@ -34,7 +33,7 @@ def _register(client: TestClient, email: str = "pat@example.com") -> None:
     )
 
 
-def test_intake_flow_and_red_flag_handoff(client: TestClient, db: Session) -> None:
+def test_intake_flow_and_red_flag_handoff(client: CsrfClient, db: Session) -> None:
     """A normal request reaches a confirmed summary; a red-flag request reaches the staff queue."""
     seed_all(db, today=today_local(), demo_users=False)
     create_staff_user(db, email="desk@example.com", password=PASSWORD, role="staff")
@@ -93,7 +92,7 @@ def test_intake_flow_and_red_flag_handoff(client: TestClient, db: Session) -> No
     assert handoff is not None and handoff.reason == "urgent_flag"
 
     # Staff can see and resolve it.
-    with TestClient(create_app(), follow_redirects=False) as staff:
+    with new_client() as staff:
         staff.post("/login", data={"email": "desk@example.com", "password": PASSWORD})
         assert "Pat Patient" in staff.get("/staff/handoffs").text
         detail = staff.get(f"/staff/handoffs/{handoff.id}")

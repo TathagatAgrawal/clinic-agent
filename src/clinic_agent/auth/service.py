@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -124,25 +124,52 @@ def create_staff_user(db: Session, *, email: str, password: str, role: str) -> U
     return user
 
 
-def authenticate(db: Session, email: str, password: str) -> UserAccount | None:
-    """Check credentials and record the outcome.
+MAX_FAILED_LOGINS = 5
+LOCKOUT = timedelta(minutes=15)
+
+
+def authenticate(
+    db: Session, email: str, password: str, now: datetime | None = None
+) -> UserAccount | None:
+    """Check credentials, locking the account after repeated failures.
+
+    Five consecutive wrong passwords lock the account for 15 minutes. While locked, even the
+    correct password is refused (the password hash is still checked, so timing does not reveal
+    whether the account exists or is locked).
 
     Args:
         db: Database session.
         email: Login email.
         password: Plaintext password.
+        now: Override for the current time (tests).
 
     Returns:
-        The user account if the credentials are valid and the account is active, else None.
+        The user account if the credentials are valid, the account is active and not locked,
+        otherwise None.
     """
+    now = now or utcnow()
     user = db.scalar(select(UserAccount).where(UserAccount.email == normalize_email(email)))
     valid = verify_password(user.password_hash if user else None, password)
-    if user is None or not valid or not user.is_active:
+    locked = user is not None and user.locked_until is not None and user.locked_until > now
+    if user is None or not user.is_active:
+        AuditService.record(db, Actor.anonymous(), actions.AUTH_LOGIN_FAILED, "user_account")
+        return None
+    if locked or not valid:
+        if not locked:
+            user.failed_login_count += 1
+            if user.failed_login_count >= MAX_FAILED_LOGINS:
+                user.locked_until = now + LOCKOUT
+                user.failed_login_count = 0
+                AuditService.record(
+                    db, Actor.anonymous(), actions.AUTH_LOCKED, "user_account", user.id
+                )
         AuditService.record(db, Actor.anonymous(), actions.AUTH_LOGIN_FAILED, "user_account")
         return None
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(password)
-    user.last_login_at = utcnow()
+    user.failed_login_count = 0
+    user.locked_until = None
+    user.last_login_at = now
     actor = Actor(user_id=user.id, role=user.role, email=user.email)
     AuditService.record(db, actor, actions.AUTH_LOGIN, "user_account", user.id)
     return user

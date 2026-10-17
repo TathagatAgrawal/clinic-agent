@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,12 +14,13 @@ from clinic_agent.booking.service import BookingService
 from clinic_agent.db.models import Appointment, RoutingDecision, SlotOffer
 from clinic_agent.seed import seed_all
 from clinic_agent.staff.service import today_local
+from tests.helpers import CsrfClient
 
 PASSWORD = "a-long-enough-password"
 OFFER_LINK = re.compile(r"/book/[0-9a-f-]{36}/offers/[0-9a-f-]{36}")
 
 
-def _submit_and_confirm(client: TestClient, concern: str) -> str:
+def _submit_and_confirm(client: CsrfClient, concern: str) -> str:
     """Submit the form, confirm the generated summary and return the intake's page path.
 
     Args:
@@ -38,7 +38,7 @@ def _submit_and_confirm(client: TestClient, concern: str) -> str:
     return path
 
 
-def test_form_to_confirmed_booking_and_slot_taken(client: TestClient, db: Session) -> None:
+def test_form_to_confirmed_booking_and_slot_taken(client: CsrfClient, db: Session) -> None:
     """A patient is matched to the right specialist, books an offer, and handles a lost slot."""
     seed_all(db, today=today_local(), demo_users=False)
     db.commit()

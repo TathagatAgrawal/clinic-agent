@@ -81,7 +81,7 @@ HTMX is vendored as a static file so the page needs no third-party CDN.
 | Variable | Meaning | Default |
 |----------|---------|---------|
 | `DATABASE_URL` | Postgres DSN | none (required) |
-| `SESSION_SECRET` | HMAC key for CSRF token derivation | none (required) |
+| `SESSION_SECRET` | HMAC key for CSRF tokens; in `prod` the app refuses to start unless it is a random value of at least 32 characters | dev-only default |
 | `ENVIRONMENT` | `dev`, `test`, `prod` (controls Secure cookies, debug) | `dev` |
 | `CLINIC_TIMEZONE` | IANA zone for scheduling and display | `Asia/Kolkata` (placeholder, confirm) |
 | `LLM_ENABLED` | Master switch; false means the zero-LLM path everywhere | `true` when a key is present |
@@ -357,7 +357,10 @@ Checked-in is a timestamp (`checked_in_at`), not a status. A `version` column gi
 - Registration (patients only): email, password (minimum 10 characters, checked against a short common-password list), full name, date of birth, phone. Argon2id via `argon2-cffi` with library defaults and `check_needs_rehash` on login.
 - Login: constant-time verification path even for unknown emails; 5 consecutive failures lock the account for 15 minutes (`failed_login_count`, `locked_until`) and each failure is rate limited per IP and per email.
 - Session: 32 random bytes in an HttpOnly cookie (`SameSite=Lax`, `Secure` outside dev); only the SHA-256 is stored. Idle timeout 30 minutes for staff and admin, 8 hours for patients; absolute lifetime 24 hours; rotated on login; deleted on logout.
-- CSRF: per-session token derived as `HMAC(SESSION_SECRET, session_id)`, required as a hidden field (HTMX adds it as a header) on every non-GET request.
+- CSRF: an HMAC-bound double-submit cookie rather than a per-session token, so login and registration are protected before any session exists. Every browser receives a random `clinic_csrf` cookie (HttpOnly, SameSite=Lax, Secure in production); forms carry `HMAC(SESSION_SECRET, cookie value)`. A global dependency requires that token in the `csrf_token` form field or the `X-CSRF-Token` header on every non-safe request. The token is inserted into every `method="post"` form centrally by `render()`, so a new form cannot forget it, and a test asserts that each rendered POST form carries one.
+- Rate limits and lockout: an in-process sliding-window limiter allows 20 login attempts per IP per 10 minutes, 10 per email per 15 minutes and 10 registrations per IP per hour (HTTP 429 with `Retry-After`); five consecutive wrong passwords lock the account for 15 minutes (the lock is checked after the password hash, so timing does not reveal it). State is per process, which is adequate for a single-clinic deployment; behind a reverse proxy run uvicorn with `--proxy-headers` so the client address is the real one.
+- Browser hardening: every response carries `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and a strict `Content-Security-Policy` (no inline scripts or styles, which is why the templates contain none); HTML responses are `Cache-Control: no-store` because they can contain health information; HSTS is added in production; API documentation endpoints exist only when `ENVIRONMENT=dev`.
+- Sessions are never reused: logging in deletes the presented session and issues a new one.
 - RBAC: FastAPI dependencies `require_patient`, `require_staff` (staff or admin), `require_admin`. Object-level checks live in the services: every patient-facing query takes `patient_id` from the actor, never from the request, and a mismatch is indistinguishable from a missing row (404).
 - Staff reads of patient detail and of `patient_wording` write `patient.viewed` and `intake.wording_viewed` audit events.
 
@@ -718,7 +721,7 @@ v1 sends nothing outside the application: no email, SMS or reminders, and no pro
 | `seed` | Load specialties, appointment types, doctors, hours and exemplars from `config/` and compute embeddings (idempotent upsert by code) |
 | `create-user --role staff|admin --email ...` | Create staff accounts (prompts for password) |
 | `add-leave --doctor ... --from ... --to ... --note ...` | Insert an exception, lock the doctor row, and print conflicting confirmed appointments (never auto-cancels) |
-| `purge` | Mark idle intakes `abandoned`, expire stale offers, delete expired sessions |
+| `purge` | Mark idle intakes `abandoned`, expire stale offers, delete sessions that expired or were idle beyond any role's limit; safe to run repeatedly (for example from cron) |
 | `eval-routing [--rerank]` | Section 10.6 |
 | `eval-prompts --prompt NAME --versions v1,v2` | Section 10.7; compares prompt versions on the enrichment set and downstream routing |
 | `prompts-check [--record-new]` | Validates every prompt file (parses, placeholders, schema reference) and verifies released files against `prompts/HASHES.txt` |
@@ -733,8 +736,10 @@ v1 sends nothing outside the application: no email, SMS or reminders, and no pro
 | Re-rank error or invalid output | Embedding-only selection stands |
 | Offer expired or slot taken at confirmation | `SlotUnavailable` or `OfferExpired` leads to a friendly message and freshly generated offers |
 | Double-click or retried POST | Idempotency key returns the already-created appointment; duplicate form submissions supersede the earlier intake |
-| DB serialization or deadlock | Retry the transaction up to 2 times, then show a generic retry message |
-| Unhandled exception | Generic error page with request id; full details only in logs |
+| DB serialization or deadlock | Booking operations run inside `retry_transaction`: each attempt is a savepoint, retried up to 3 times with jitter on SQLSTATE 40001 and 40P01, so a failed attempt leaves no audit or outbox rows behind. A conflict that persists, or a database outage, shows a 503 "we are busy, please try again" page |
+| Unhandled exception | Generic 500 page that says nothing was changed and shows the request id (the same id is on every log line and audit event); details only in the logs |
+| Missing or wrong CSRF token | 403 page asking the user to reload and try again |
+| Too many login or registration attempts | 429 page with a `Retry-After` header |
 
 ## 15. Observability
 
@@ -756,7 +761,7 @@ v1 sends nothing outside the application: no email, SMS or reminders, and no pro
 | Matching | Specialty gating on synthetic cases, override behavior, age rules, diversity of offers, fewer than three slots, determinism with fixed inputs; re-rank stage with a fake LLM (valid ordering, ids outside the shortlist, low confidence, failure); the evaluation harness floor test | Routing quality |
 | Audit | Each booking-affecting action writes exactly one audit event in the same transaction; rollback removes it; the UPDATE/DELETE trigger rejects mutation; no form text in metadata (scan test over fixtures) | Auditability |
 | Notifications | Outbox row created with the booking; simulated delivery failure leaves the appointment untouched | Notification independence |
-| Security | CSRF required on all POSTs; lockout; session expiry and rotation; HTML escaping of hostile patient text in every template; scrubber cases | Security |
+| Security | CSRF required on all POSTs and present in every rendered POST form; lockout and unlock; rate limiter and HTTP 429; hardening headers and hidden API docs; session expiry, rotation and logout; HTML escaping of hostile text on patient and staff pages; generic error pages with request ids; production secret check; scrubber cases | Security |
 | Prompt registry | Every prompt file loads; placeholders match request fields; released-file hashes match `prompts/HASHES.txt`; the active version in `config/prompts.yaml` exists; provenance (`enrich@v1`, hash, model) is stored on the intake and the routing decision | Traceability |
 | Live smoke | Optional `@pytest.mark.live` test against the real Gemini free tier, excluded from default runs and CI | Integration |
 

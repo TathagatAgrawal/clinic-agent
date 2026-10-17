@@ -3,5 +3,6 @@
 {% block content %}
 <h1>{{ title }}</h1>
 {% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
-<p><a href="javascript:history.back()">Go back</a> · <a href="/">Home</a></p>
+<p><a href="/">Back to the home page</a></p>
+{% if request_id %}<p class="muted">Reference: {{ request_id }}</p>{% endif %}
 {% endblock %}

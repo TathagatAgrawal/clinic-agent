@@ -76,6 +76,24 @@ class Settings(BaseSettings):
         return self.llm_enabled and bool(self.gemini_api_key)
 
 
+def validate_for_environment(settings: Settings) -> None:
+    """Refuse unsafe configuration in production.
+
+    Args:
+        settings: The settings to check.
+
+    Raises:
+        RuntimeError: If ``ENVIRONMENT=prod`` is used with a missing, default or short session
+            secret.
+    """
+    if settings.environment == "prod" and (
+        settings.session_secret == "dev-only-insecure-secret" or len(settings.session_secret) < 32
+    ):
+        raise RuntimeError(
+            "SESSION_SECRET must be set to a random value of at least 32 characters in production"
+        )
+
+
 @lru_cache
 def get_settings() -> Settings:
     """Return the process-wide settings instance.

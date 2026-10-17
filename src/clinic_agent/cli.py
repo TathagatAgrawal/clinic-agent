@@ -160,6 +160,28 @@ def _add_leave(args: argparse.Namespace) -> int:
     return 0
 
 
+def _purge(_: argparse.Namespace) -> int:
+    """Close idle intakes, expire stale offers and delete dead sessions.
+
+    Args:
+        _: Parsed arguments (unused).
+
+    Returns:
+        Process exit code ``0``.
+    """
+    from clinic_agent.maintenance import purge
+
+    structlog.contextvars.bind_contextvars(request_id="cli")
+    with get_session_factory()() as db:
+        summary = purge(db)
+        db.commit()
+    print(
+        f"Abandoned {summary.intakes_abandoned} idle intakes, expired {summary.offers_expired} "
+        f"offers, deleted {summary.sessions_deleted} sessions."
+    )
+    return 0
+
+
 def _configure_eval_routing(parser: argparse.ArgumentParser) -> None:
     """Add the arguments of ``eval-routing``.
 
@@ -279,6 +301,7 @@ COMMANDS: list[Command] = [
         _eval_prompts,
         _configure_eval_prompts,
     ),
+    Command("purge", "Close idle intakes, expire offers, delete dead sessions", _purge),
     Command("seed", "Load specialties, doctors and hours from config/", _seed),
     Command(
         "add-leave",

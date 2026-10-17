@@ -15,6 +15,9 @@ rules:
       - "crushing (pain|weight)"
       - "pain.{0,20}(left arm|jaw)"
       - "heart attack"
+      - "(sitting|pressing|squeezing|crushing) (down )?on my chest"
+      - "chest (is |feels )?(heavy|squeez)"
+      - "(tight|heavy|squeez[a-z]*) (band )?(across|in|around|on) (my )?chest"
   - id: breathing
     disposition: urgent
     patterns:
@@ -24,19 +27,24 @@ rules:
       - "choking"
       - "not breathing"
       - "stopped breathing"
+      - "catch (my|his|her|their) breath"
+      - "(turn|turns|turned|turning|going|gone) blue"
+      - "blue (lips|around the (lips|mouth))"
   - id: stroke
     disposition: urgent
     patterns:
       - "face (is )?(drooping|droopy|numb)"
       - "slurred speech"
-      - "sudden(ly)? (weak|numb|weakness|numbness).{0,30}(one side|arm|leg|face)"
+      - "sudden(ly)? (weak|numb|weakness|numbness).{0,30}(one side|left side|right side|arm|leg|face)"
       - "sudden(ly)? confus"
+      - "sudden(ly)? (trouble|difficulty|problems?) (speaking|talking|walking|understanding)"
       - "can'?t (speak|move my (arm|leg))"
   - id: self_harm
     disposition: urgent
     guidance: self_harm
     patterns:
-      - "(kill|hurt|harm) (myself|my self)"
+      - "(kill|killing|hurt|hurting|harm|harming) (myself|my self)"
+      - "end it all"
       - "suicid"
       - "end (my|it all|my own) life"
       - "don'?t want to (live|be alive)"
@@ -48,6 +56,8 @@ rules:
       - "(heavy|severe|uncontrolled|nonstop|a lot of) bleeding"
       - "bleeding (heavily|a lot|badly|won'?t stop|will not stop)"
       - "blood (won'?t|will not) stop"
+      - "blood (is )?(pouring|gushing|spurting)"
+      - "bleeding profusely"
   - id: seizure_or_fainting
     disposition: urgent
     patterns:
@@ -58,11 +68,14 @@ rules:
       - "lost consciousness"
       - "unconscious"
       - "blacked out"
+      - "unresponsive"
+      - "(not responding|won'?t wake up|can'?t wake)"
   - id: anaphylaxis
     disposition: urgent
     patterns:
       - "anaphyla"
-      - "(face|lips|tongue|throat) (is |are )?swell"
+      - "(face|lips|tongue|throat) (is |are |feels? )?(swell|swollen|swelling)"
+      - "severe allergic reaction"
       - "swelling of (my )?(face|lips|tongue|throat)"
       - "throat (is )?clos"
   - id: thunderclap_headache
@@ -90,18 +103,28 @@ rules:
     patterns:
       - "overdos"
       - "poison"
-      - "swallowed (a lot of|too many|bleach|a battery|pills)"
+      - "swallowed .{0,20}(pills|tablets|bleach|batter|detergent|medicine|medication|poison)"
+      - "drank (some )?(bleach|petrol|kerosene|turpentine|cleaning|antifreeze)"
       - "took too many (pills|tablets)"
   - id: pregnancy_emergency
     disposition: urgent
     patterns:
-      - "pregnan.{0,60}(bleeding|severe pain|cramp)"
-      - "(bleeding|severe pain).{0,60}pregnan"
+      - "pregnan.{0,60}(bleeding|severe .{0,15}pain|cramp)"
+      - "(bleeding|severe .{0,15}pain).{0,60}pregnan"
   - id: fever_stiff_neck
     disposition: urgent
     patterns:
       - "stiff neck.{0,60}fever"
       - "fever.{0,60}stiff neck"
+  - id: newborn_fever_text
+    disposition: urgent
+    patterns:
+      - "(newborn|(^|[^0-9])[0-3] months? old|(one|two|three) months? old|[0-9]+ (days?|weeks?) old).{0,80}(fever|temperature|feels hot|burning up)"
+      - "(fever|temperature|feels hot|burning up).{0,80}(newborn|(^|[^0-9])[0-3] months? old|(one|two|three) months? old|[0-9]+ (days?|weeks?) old)"
+  - id: infant_mentioned
+    disposition: review
+    patterns:
+      - "(newborn|infant|baby|(^|[^0-9])([0-9]|1[01]) months? old|[0-9]+ (days?|weeks?) old)"
   - id: infant_fever
     disposition: urgent
     context: {age_max_years: 0.25}
@@ -128,7 +151,7 @@ rules:
     patterns:
       - "getting (much |a lot |rapidly |so )?worse"
       - "rapidly (worsening|spreading|progress)"
-      - "spreading fast"
+      - "spreading (very |so |really )?(fast|quickly)"
       - "worsening quickly"
   - id: post_procedure
     disposition: review

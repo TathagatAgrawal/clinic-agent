@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -18,11 +17,12 @@ from clinic_agent.llm.schemas import EnrichRequest, EnrichResult
 from clinic_agent.llm.scrubber import scrub
 from clinic_agent.seed import seed_all
 from clinic_agent.staff.service import today_local
+from tests.helpers import CsrfClient
 
 PASSWORD = "a-long-enough-password"
 
 
-def _setup(client: TestClient, db: Session) -> None:
+def _setup(client: CsrfClient, db: Session) -> None:
     """Seed reference data and register and sign in a patient.
 
     Args:
@@ -58,7 +58,7 @@ def _latest_intake(db: Session) -> Intake:
     return intake
 
 
-def test_llm_summary_provenance_and_scrubbing(client: TestClient, db: Session) -> None:
+def test_llm_summary_provenance_and_scrubbing(client: CsrfClient, db: Session) -> None:
     """A clear request uses one LLM call, stores prompt provenance and never sends identifiers."""
     fake = FakeLLMClient(
         enrich=lambda request: EnrichResult(
@@ -85,7 +85,7 @@ def test_llm_summary_provenance_and_scrubbing(client: TestClient, db: Session) -
     assert "98765" not in sent and "a@b.com" not in sent and "[phone]" in sent and "[email]" in sent
 
 
-def test_llm_clarification_question_and_second_call(client: TestClient, db: Session) -> None:
+def test_llm_clarification_question_and_second_call(client: CsrfClient, db: Session) -> None:
     """A vague request gets a validated LLM question; the answer triggers exactly one more call."""
 
     def handler(request: EnrichRequest) -> EnrichResult:
@@ -126,7 +126,7 @@ def test_llm_clarification_question_and_second_call(client: TestClient, db: Sess
     assert len(fake.enrich_calls) == 2 and fake.enrich_calls[1].allow_clarification is False
 
 
-def test_bad_question_outage_and_hint_fall_back_safely(client: TestClient, db: Session) -> None:
+def test_bad_question_outage_and_hint_fall_back_safely(client: CsrfClient, db: Session) -> None:
     """Advice-like questions are replaced, outages use raw text, and a red-flag hint escalates."""
     assert validate_question("You should take some rest, does it hurt?") is None
     assert validate_question("Does it hurt when you breathe in? Tell me more.") is None
