@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest a new capability or an improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the need in plain words, from the point of view of the person who has it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is it for?
+      multiple: true
+      options:
+        - Patients
+        - Reception staff
+        - Clinic administrators
+        - Doctors
+        - The people who run the system
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other ways to solve it
+      description: Anything you considered, or what people do today instead.
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety or privacy concerns
+      description: Could this affect patient safety, health information, or who can see what? Say so here, even if you are not sure.

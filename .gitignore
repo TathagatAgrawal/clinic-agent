@@ -40,3 +40,6 @@ eval/cache/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# Personal to-do list (not part of the project)
+TODO.md

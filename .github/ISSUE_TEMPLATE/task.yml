@@ -1,0 +1,32 @@
+name: Task
+description: A piece of work that is not a bug or a new feature (a decision, a review, a clean-up, setup work).
+title: "[Task]: "
+labels: ["task"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs doing?
+      description: Explain the task in plain words so someone new could pick it up.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How will we know it is done?
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Where in the code or docs to look, links, or who needs to be involved.

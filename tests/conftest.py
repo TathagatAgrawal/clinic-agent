@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import os
 
-os.environ["DATABASE_URL"] = "postgresql+psycopg://localhost/clinic_agent_test"
+# Tests always run against their own database, never against DATABASE_URL, so a stray setting can
+# never point them (and their table clean-up) at real data. CI supplies TEST_DATABASE_URL.
+os.environ["DATABASE_URL"] = os.environ.get(
+    "TEST_DATABASE_URL", "postgresql+psycopg://localhost/clinic_agent_test"
+)
 os.environ["ENVIRONMENT"] = "test"
 os.environ["GEMINI_API_KEY"] = ""
 

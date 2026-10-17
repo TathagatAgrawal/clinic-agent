@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How the code works
+    url: https://github.com/TathagatAgrawal/clinic-agent/blob/main/docs/README.md
+    about: Module-by-module explanations with diagrams. Worth a read before reporting a bug or proposing a change.

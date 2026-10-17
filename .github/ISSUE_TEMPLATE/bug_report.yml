@@ -1,0 +1,65 @@
+name: Bug report
+description: Something does not work the way it should.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. **Please do not include real patient information** (names, phone numbers, symptoms, appointment details). Describe the problem with made-up examples instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you click or type, in order? Which account type were you using (patient, staff, admin)?
+      placeholder: |
+        1. Sign in as a patient
+        2. Open "Book a visit"
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Patient pages (booking, appointments, notices)
+        - Staff pages (dashboard, schedule, handoffs)
+        - Sign-in and accounts
+        - AI summary or clarification question
+        - Choosing a department, doctor or times
+        - Emergency-wording detection
+        - Command line tools
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Reference number (if an error page showed one)
+      description: 'Error pages show a line starting with Reference followed by a long code. It lets us find the matching log lines.'
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots with no personal details, browser, or how often it happens.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report contains no real patient information or secrets.
+          required: true
