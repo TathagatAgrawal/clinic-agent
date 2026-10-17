@@ -40,13 +40,13 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 2: Scheduling and booking core
 
-- [ ] YAML content: `specialties.yaml` (with exemplar phrases), `doctors.seed.yaml` (synthetic doctors, focus text, hours, one leave block).
-- [ ] CLI `seed`: upsert appointment types, specialties, doctors, availability rules and exceptions (embeddings come in Phase 5).
-- [ ] Scheduling: clinic-zone date expansion with DST handling, exception and booking subtraction, grid alignment, `find_slots` and `is_bookable` (LLD §6.1).
-- [ ] Booking service: `book`, `cancel`, `reschedule`, `set_status`, with doctor-row lock, revalidation, policy checks, idempotency, audit event and outbox row in the same transaction (LLD §6.2 to 6.4).
-- [ ] Notification outbox service (`enqueue`).
-- [ ] CLI `add-leave` (prints conflicting appointments).
-- [ ] Smoke: seed, find slots, book, cancel, reschedule in a test using the service layer.
+- [x] YAML content: `specialties.yaml` (with exemplar phrases), `doctors.seed.yaml` (synthetic doctors, focus text, hours, one leave block).
+- [x] CLI `seed`: upsert appointment types, specialties, doctors, availability rules and exceptions (embeddings come in Phase 5).
+- [x] Scheduling: clinic-zone date expansion with DST handling, exception and booking subtraction, grid alignment, `find_slots` and `is_bookable` (LLD §6.1).
+- [x] Booking service: `book`, `cancel`, `reschedule`, `set_status`, with doctor-row lock, revalidation, policy checks, idempotency, audit event and outbox row in the same transaction (LLD §6.2 to 6.4).
+- [x] Notification outbox service (`enqueue`).
+- [x] CLI `add-leave` (prints conflicting appointments).
+- [x] Smoke: seed, find slots, book, cancel, reschedule in a test using the service layer.
 
 ## Phase 3: Patient portal and staff dashboard
 

@@ -127,6 +127,16 @@ class NoticeVersions(BaseModel):
     ai_intake_notice: str
 
 
+class AppointmentTypeConfig(BaseModel):
+    """An appointment type definition seeded into the database."""
+
+    code: str
+    name: str
+    duration_minutes: int = Field(gt=0)
+    buffer_minutes: int = Field(ge=0)
+    is_followup: bool = False
+
+
 class ClinicConfig(BaseModel):
     """Contents of ``config/clinic.yaml``."""
 
@@ -135,6 +145,7 @@ class ClinicConfig(BaseModel):
     booking_policy: BookingPolicy
     intake: IntakePolicy
     notice_versions: NoticeVersions
+    appointment_types: list[AppointmentTypeConfig]
 
 
 class SpecialtyThresholds(BaseModel):

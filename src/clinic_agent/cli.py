@@ -7,12 +7,18 @@ import getpass
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import UTC, date, datetime, time, timedelta
 
 import structlog
 
 from clinic_agent import __version__
+from clinic_agent.auth.actor import Actor
 from clinic_agent.auth.service import RegistrationError, create_staff_user
+from clinic_agent.clock import clinic_tz
 from clinic_agent.db.engine import get_session_factory
+from clinic_agent.db.models import Doctor
+from clinic_agent.scheduling.leave import add_leave
+from clinic_agent.seed import DEMO_PASSWORD, seed_all
 
 
 @dataclass(frozen=True)
@@ -80,6 +86,80 @@ def _create_user(args: argparse.Namespace) -> int:
     return 0
 
 
+def _seed(_: argparse.Namespace) -> int:
+    """Load specialties, doctors, hours and (in dev) demo accounts.
+
+    Args:
+        _: Parsed arguments (unused).
+
+    Returns:
+        Process exit code ``0``.
+    """
+    structlog.contextvars.bind_contextvars(request_id="cli")
+    with get_session_factory()() as db:
+        summary = seed_all(db)
+        db.commit()
+    print(
+        f"Seeded {summary.appointment_types} appointment types, {summary.specialties} specialties "
+        f"and {summary.doctors} doctors."
+    )
+    if summary.demo_users:
+        print(f"Created demo accounts {', '.join(summary.demo_users)} (password: {DEMO_PASSWORD})")
+    return 0
+
+
+def _configure_add_leave(parser: argparse.ArgumentParser) -> None:
+    """Add the arguments of ``add-leave``.
+
+    Args:
+        parser: The subparser to extend.
+    """
+    parser.add_argument("--doctor", required=True, help="Doctor name (case-insensitive substring)")
+    parser.add_argument("--from", dest="from_date", required=True, type=date.fromisoformat)
+    parser.add_argument("--to", dest="to_date", required=True, type=date.fromisoformat)
+    parser.add_argument("--note", default=None)
+    parser.add_argument("--kind", choices=["leave", "blocked"], default="leave")
+
+
+def _add_leave(args: argparse.Namespace) -> int:
+    """Block a doctor's time between two clinic-local dates (inclusive) and list conflicts.
+
+    Args:
+        args: Parsed arguments.
+
+    Returns:
+        ``0`` on success, ``1`` if the doctor is not found or the name is ambiguous.
+    """
+    structlog.contextvars.bind_contextvars(request_id="cli")
+    tz = clinic_tz()
+    start_at = datetime.combine(args.from_date, time.min, tzinfo=tz).astimezone(UTC)
+    end_at = datetime.combine(args.to_date + timedelta(days=1), time.min, tzinfo=tz).astimezone(UTC)
+    with get_session_factory()() as db:
+        matches = [
+            doctor
+            for doctor in db.query(Doctor).all()
+            if args.doctor.lower() in doctor.display_name.lower()
+        ]
+        if len(matches) != 1:
+            print(f"Expected exactly one doctor matching '{args.doctor}', found {len(matches)}.")
+            return 1
+        conflicts = add_leave(
+            db,
+            Actor.system(),
+            doctor_id=matches[0].id,
+            start_at=start_at,
+            end_at=end_at,
+            kind=args.kind,
+            note=args.note,
+        )
+        db.commit()
+    print(f"Blocked {matches[0].display_name} from {args.from_date} to {args.to_date}.")
+    for appointment in conflicts:
+        local = appointment.start_at.astimezone(tz)
+        print(f"  CONFLICT: appointment {appointment.id} at {local:%Y-%m-%d %H:%M} needs handling")
+    return 0
+
+
 COMMANDS: list[Command] = [
     Command("version", "Print the application version", _version),
     Command(
@@ -87,6 +167,13 @@ COMMANDS: list[Command] = [
         "Create a staff or admin account",
         _create_user,
         _configure_create_user,
+    ),
+    Command("seed", "Load specialties, doctors and hours from config/", _seed),
+    Command(
+        "add-leave",
+        "Block a doctor's time and list conflicting appointments",
+        _add_leave,
+        _configure_add_leave,
     ),
 ]
 

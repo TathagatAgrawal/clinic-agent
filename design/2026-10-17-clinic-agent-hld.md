@@ -196,7 +196,7 @@ Staff sign in to a dashboard showing today's schedule, upcoming appointments, co
 
 ### 5.4 Reschedule and cancel (patient)
 
-Cancellation and rescheduling are self-service until the cutoff (12 hours before the start, configurable). The policy is shown on the confirmation screen. Inside the cutoff the patient is directed to the receptionist, who can override with a recorded reason. A reschedule is one transaction: the new appointment is inserted first (the exclusion constraint enforces availability), then the old one is marked `rescheduled` and pointed at its successor; if the insert fails nothing changes.
+Cancellation and rescheduling are self-service until the cutoff (12 hours before the start, configurable). The policy is shown on the confirmation screen. Inside the cutoff the patient is directed to the receptionist, who can override with a recorded reason. A reschedule is one transaction: the new slot is validated first, then the old appointment is marked `rescheduled` and the new one inserted (the exclusion constraints enforce availability) inside a savepoint; if anything fails nothing changes.
 
 ## 6. LLM strategy
 

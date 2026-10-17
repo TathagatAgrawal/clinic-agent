@@ -1,0 +1,105 @@
+# Specialties and patient-language example phrases used for semantic matching.
+# Exemplars describe symptoms and reasons to visit, never diagnoses. Needs clinician review.
+specialties:
+  - code: general_medicine
+    name: "General Medicine"
+    description: "Primary care for adults and children: common illnesses, chronic condition follow-up, health checks and anything that does not clearly need a specialist."
+    min_age: 0
+    max_age: 120
+    is_default: true
+    exemplars:
+      - "fever and body aches"
+      - "cough and cold for several days"
+      - "sore throat and tiredness"
+      - "feeling tired all the time"
+      - "high blood pressure check"
+      - "diabetes follow-up and sugar check"
+      - "stomach ache and nausea"
+      - "diarrhoea or vomiting"
+      - "headache that keeps coming back"
+      - "feeling dizzy"
+      - "general health check-up"
+      - "need a medical certificate"
+      - "back pain"
+      - "burning when passing urine"
+      - "losing weight without trying"
+  - code: pediatrics
+    name: "Pediatrics"
+    description: "Care for babies, children and teenagers: illness, growth, development and vaccinations."
+    min_age: 0
+    max_age: 17
+    preferred_min_age: 0
+    preferred_max_age: 17
+    exemplars:
+      - "my child has a fever"
+      - "baby is not feeding well"
+      - "child with a cough and runny nose"
+      - "child vomiting and has loose stools"
+      - "vaccination for my child"
+      - "child has a rash"
+      - "toddler keeps pulling at her ear"
+      - "child is not growing as expected"
+      - "infant crying a lot"
+      - "child complains of stomach pain"
+      - "growth and development check for my son"
+      - "child has a sore throat"
+      - "newborn check-up"
+      - "my daughter is not eating well"
+      - "child is not sleeping well"
+  - code: dermatology
+    name: "Dermatology"
+    description: "Skin, hair and nail problems."
+    exemplars:
+      - "itchy skin rash"
+      - "acne that is not getting better"
+      - "dry flaky skin"
+      - "losing a lot of hair"
+      - "a mole that has changed"
+      - "fungal infection between my toes"
+      - "red patches on my skin"
+      - "eczema flare-up"
+      - "warts on my hand"
+      - "hives after eating something"
+      - "nail infection"
+      - "dandruff and itchy scalp"
+      - "dark spots on my face"
+      - "skin peeling and burning"
+      - "painful boil on my skin"
+  - code: ent
+    name: "ENT"
+    description: "Ear, nose and throat problems."
+    exemplars:
+      - "ear pain"
+      - "blocked nose for weeks"
+      - "sinus pressure and headache"
+      - "trouble hearing"
+      - "ringing in my ears"
+      - "tonsils keep getting swollen"
+      - "hoarse voice for weeks"
+      - "frequent nosebleeds"
+      - "snoring and poor sleep"
+      - "difficulty swallowing"
+      - "feeling of fullness in my ear"
+      - "ear wax blockage"
+      - "lost my sense of smell"
+      - "sore throat that will not go away"
+      - "fluid or discharge from the ear"
+  - code: orthopedics
+    name: "Orthopedics"
+    description: "Bone, joint, muscle and injury problems."
+    exemplars:
+      - "knee pain when walking"
+      - "twisted my ankle"
+      - "shoulder pain and stiffness"
+      - "lower back pain after lifting"
+      - "wrist pain"
+      - "neck pain and stiffness"
+      - "swollen painful joints"
+      - "follow-up after a fracture"
+      - "heel pain in the morning"
+      - "hip pain"
+      - "pain on the outside of my elbow"
+      - "sports injury"
+      - "numbness in my hand"
+      - "leg pain when standing for long"
+      - "arthritis pain in my fingers"

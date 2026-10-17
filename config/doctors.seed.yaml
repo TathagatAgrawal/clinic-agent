@@ -1,0 +1,68 @@
+# Synthetic doctors for development and demos only. Weekdays: 0 = Monday ... 6 = Sunday.
+doctors:
+  - display_name: "Dr. Anita Rao"
+    title: "MBBS, MD"
+    specialties: [general_medicine]
+    languages: [en, hi]
+    years_experience: 14
+    focus_text: "Adult primary care: coughs and colds, fever, high blood pressure and diabetes follow-up, fatigue, and general health concerns."
+    bio_text: "Dr. Rao has practised family medicine for over a decade."
+    hours:
+      - weekdays: [0, 1, 2, 3, 4]
+        blocks: ["09:00-13:00", "14:00-17:00"]
+  - display_name: "Dr. Rahul Mehta"
+    title: "MBBS"
+    specialties: [general_medicine]
+    languages: [en, hi, gu]
+    years_experience: 8
+    focus_text: "Family medicine: chronic conditions, stomach and digestive complaints, recurring headaches, minor injuries and health check-ups."
+    bio_text: "Dr. Mehta sees patients of all ages."
+    hours:
+      - weekdays: [0, 2, 4]
+        blocks: ["09:00-13:00"]
+      - weekdays: [1, 3]
+        blocks: ["14:00-18:00"]
+  - display_name: "Dr. Priya Nair"
+    title: "MBBS, DCH"
+    specialties: [pediatrics]
+    languages: [en, ml]
+    years_experience: 11
+    focus_text: "Children and adolescents: childhood fevers, coughs and infections, vaccinations, feeding and growth, and developmental check-ups."
+    bio_text: "Dr. Nair is a paediatrician."
+    hours:
+      - weekdays: [0, 1, 2, 3, 4]
+        blocks: ["09:00-13:00", "14:00-17:00"]
+  - display_name: "Dr. Sameer Khan"
+    title: "MD (Dermatology)"
+    specialties: [dermatology]
+    languages: [en, hi]
+    years_experience: 9
+    focus_text: "Skin conditions: rashes, acne, eczema, fungal infections, hair loss, and checks of moles and skin changes."
+    bio_text: "Dr. Khan treats skin, hair and nail problems."
+    hours:
+      - weekdays: [0, 1, 2, 3, 4]
+        blocks: ["10:00-13:00", "14:00-17:00"]
+    leave:
+      - starts_in_days: 2
+        days: 3
+        note: "seed: conference leave"
+  - display_name: "Dr. Neha Kapoor"
+    title: "MS (ENT)"
+    specialties: [ent]
+    languages: [en, hi]
+    years_experience: 12
+    focus_text: "Ear, nose and throat: ear pain and hearing problems, sinus and nasal blockage, tonsils, throat and voice problems."
+    bio_text: "Dr. Kapoor is an ENT surgeon."
+    hours:
+      - weekdays: [0, 1, 2, 3, 4]
+        blocks: ["09:00-13:00", "14:00-17:00"]
+  - display_name: "Dr. Arjun Singh"
+    title: "MS (Orthopaedics)"
+    specialties: [orthopedics]
+    languages: [en, hi, pa]
+    years_experience: 15
+    focus_text: "Bones, joints and muscles: knee, shoulder, back and neck pain, sports and fall injuries, fracture follow-up and arthritis."
+    bio_text: "Dr. Singh is an orthopaedic surgeon."
+    hours:
+      - weekdays: [0, 1, 2, 3, 4]
+        blocks: ["09:00-13:00", "14:00-17:00"]

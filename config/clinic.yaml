@@ -25,3 +25,14 @@ intake:
   submissions_per_hour: 10
 notice_versions:
   ai_intake_notice: "2026-10-v1"
+appointment_types:
+  - code: consultation
+    name: "Consultation"
+    duration_minutes: 30
+    buffer_minutes: 0
+    is_followup: false
+  - code: followup
+    name: "Follow-up"
+    duration_minutes: 15
+    buffer_minutes: 0
+    is_followup: true

@@ -329,7 +329,7 @@ Property-based tests (hypothesis): generated slots never overlap existing bookin
 8. Return (caller's request-level transaction commits)
 ```
 
-Reschedule, cancel and status changes follow the same shape (lock the doctor row, check policy, mutate, audit, outbox). `reschedule(actor, appointment_id, new_doctor_id, new_start_at, idempotency_key, reason)` inserts the new row first, then updates the old row to `rescheduled`, and both happen in one transaction, so any failure leaves the original untouched.
+Reschedule, cancel and status changes follow the same shape (lock the doctor row, check policy, mutate, audit, outbox). `reschedule(actor, appointment_id, new_doctor_id, new_start_at, idempotency_key, reason)` first validates the new slot while ignoring the appointment being moved, then, inside a savepoint, marks the old row `rescheduled`, inserts the new row and links the two. The old row must be released before the insert because a move to an adjacent or overlapping time with the same doctor or patient would otherwise violate the exclusion constraints; the savepoint rolls everything back on any failure, so the original stays untouched.
 
 ### 6.3 Status transitions
 
