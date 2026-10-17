@@ -21,7 +21,8 @@ from clinic_agent.clock import age_years, utcnow
 from clinic_agent.config import ClinicConfig, get_clinic_config, get_copy
 from clinic_agent.db.models import Doctor, Intake, Patient, SlotOffer
 from clinic_agent.handoff.service import create_handoff
-from clinic_agent.intake.enrichment import enrich_or_raw
+from clinic_agent.intake.clarification import validate_question
+from clinic_agent.intake.enrichment import enrich_or_raw, raw_enrichment, truncate_at_sentence
 from clinic_agent.intake.errors import IntakeError
 from clinic_agent.intake.schemas import IntakeForm, SummaryEdits
 from clinic_agent.matching.service import MatchingService
@@ -330,10 +331,31 @@ class IntakeService:
         self._supersede_open(db, patient.id)
         result = self.safety.evaluate(concern, self._context(patient, now))
         escalated = result.disposition != "routine"
-        enrichment = enrich_or_raw(concern)  # TODO(phase 6): skipped when escalated
-        wants_question = (
-            (not escalated) and form.kind == "new" and self._wants_clarification(concern)
-        )
+        if escalated:
+            enrichment = raw_enrichment(concern)  # red-flag text is never sent to the LLM
+        else:
+            enrichment = enrich_or_raw(concern, allow_clarification=form.kind == "new")
+            if enrichment.red_flag_hint:
+                result = combine(
+                    result,
+                    SafetyResult(
+                        disposition="review", rule_ids=["llm_hint"], guidance_key="review_default"
+                    ),
+                )
+                escalated = True
+        question, question_source = None, None
+        if not escalated and form.kind == "new":
+            llm_question = (
+                validate_question(enrichment.clarification_question)
+                if enrichment.needs_clarification
+                else None
+            )
+            if llm_question:
+                question, question_source = llm_question, "llm"
+            elif enrichment.needs_clarification or self._wants_clarification(concern):
+                question = get_copy().messages["clarification_fixed_question"]
+                question_source = "fixed"
+        wants_question = question is not None
 
         intake = Intake(
             id=uuid.uuid4(),
@@ -357,11 +379,12 @@ class IntakeService:
             enrichment_model=enrichment.model,
             safety_disposition=result.disposition,
             safety_rule_ids=result.rule_ids,
+            llm_red_flag_hint=enrichment.red_flag_hint,
             last_activity_at=now,
         )
         if wants_question:
-            intake.clarification_question = get_copy().messages["clarification_fixed_question"]
-            intake.clarification_source = "fixed"
+            intake.clarification_question = question
+            intake.clarification_source = question_source
         db.add(intake)
         db.flush()
         AuditService.record(
@@ -423,10 +446,34 @@ class IntakeService:
         AuditService.record(db, actor, actions.INTAKE_CLARIFIED, "intake", intake.id)
         if result.disposition != "routine":
             return self.escalate(db, actor, intake, result, now=now)
-        enrichment = enrich_or_raw(intake.patient_wording, text)
-        intake.concern_summary = enrichment.summary
-        intake.symptoms = enrichment.symptoms or intake.symptoms
+        enrichment = enrich_or_raw(
+            intake.patient_wording,
+            clarification_question=intake.clarification_question,
+            clarification_answer=text,
+            allow_clarification=False,
+        )
         intake.llm_calls += enrichment.llm_calls
+        if enrichment.red_flag_hint:
+            intake.llm_red_flag_hint = True
+            hint = SafetyResult(
+                disposition="review", rule_ids=["llm_hint"], guidance_key="review_default"
+            )
+            return self.escalate(db, actor, intake, hint, now=now)
+        if enrichment.source == "llm":
+            intake.concern_summary = enrichment.summary
+            intake.symptoms = enrichment.symptoms or intake.symptoms
+            intake.enrichment_source = "llm"
+            intake.extraction_confidence = enrichment.confidence
+            intake.enrichment_prompt = enrichment.prompt_ref
+            intake.enrichment_prompt_hash = enrichment.prompt_hash
+            intake.enrichment_model = enrichment.model
+        elif intake.enrichment_source == "llm":
+            # The second call failed: keep the first-pass summary and append the answer.
+            intake.concern_summary = truncate_at_sentence(
+                f"{intake.concern_summary.rstrip('. ')}. {text}"
+            )
+        else:
+            intake.concern_summary = enrichment.summary
         intake.status = "awaiting_confirm"
         return intake
 

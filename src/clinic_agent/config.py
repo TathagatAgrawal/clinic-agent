@@ -39,6 +39,7 @@ class Settings(BaseSettings):
         llm_timeout_seconds: Per-call LLM timeout.
         embedding_model: fastembed model identifier used for semantic matching.
         embedding_cache_dir: Where downloaded embedding model files are cached.
+        prompts_dir: Directory of versioned prompt files.
         log_level: Root log level.
     """
 
@@ -52,14 +53,15 @@ class Settings(BaseSettings):
 
     llm_enabled: bool = True
     gemini_api_key: str = ""
-    llm_model: str = "gemini-2.5-flash"
-    llm_fallback_model: str = "gemini-2.5-flash-lite"
+    llm_model: str = "gemini-3.5-flash-lite"
+    llm_fallback_model: str = "gemini-3.1-flash-lite"
     llm_rpm_limit: int = 8
     llm_rpd_limit: int = 200
     llm_timeout_seconds: float = 15.0
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_cache_dir: Path = REPO_ROOT / ".cache" / "fastembed"
+    prompts_dir: Path = REPO_ROOT / "prompts"
     log_level: str = "INFO"
 
     @property

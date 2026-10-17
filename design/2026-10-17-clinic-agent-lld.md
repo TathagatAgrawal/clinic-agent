@@ -85,7 +85,7 @@ HTMX is vendored as a static file so the page needs no third-party CDN.
 | `CLINIC_TIMEZONE` | IANA zone for scheduling and display | `Asia/Kolkata` (placeholder, confirm) |
 | `LLM_ENABLED` | Master switch; false means the zero-LLM path everywhere | `true` when a key is present |
 | `GEMINI_API_KEY` | Gemini key; absent means the zero-LLM path | none |
-| `LLM_MODEL` / `LLM_FALLBACK_MODEL` | Model names | `gemini-2.5-flash` / `gemini-2.5-flash-lite` (verify) |
+| `LLM_MODEL` / `LLM_FALLBACK_MODEL` | Model names | `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` (pinned names, re-check when Google retires models) |
 | `LLM_RPM_LIMIT` / `LLM_RPD_LIMIT` | In-process budget guard values | set below the provider's current free limits |
 | `LLM_TIMEOUT_SECONDS` | Per-call timeout | 15 |
 | `EMBEDDING_MODEL` | fastembed model id | `BAAI/bge-small-en-v1.5` |
@@ -716,7 +716,7 @@ v1 sends nothing outside the application: no email, SMS or reminders, and no pro
 | `purge` | Mark idle intakes `abandoned`, expire stale offers, delete expired sessions |
 | `eval-routing [--rerank]` | Section 10.6 |
 | `eval-prompts --prompt NAME --versions v1,v2` | Section 10.7; compares prompt versions on the enrichment set and downstream routing |
-| `prompts check` | Validates every prompt file (parses, placeholders, schema reference) and verifies released files against `prompts/HASHES.txt` |
+| `prompts-check [--record-new]` | Validates every prompt file (parses, placeholders, schema reference) and verifies released files against `prompts/HASHES.txt` |
 
 ## 14. Error handling and degradation
 

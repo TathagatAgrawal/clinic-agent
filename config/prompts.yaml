@@ -1,0 +1,5 @@
+# Active prompt version per prompt name. Released prompt files are immutable: to change a prompt,
+# add a new version file under prompts/<name>/ and point to it here after evaluating it.
+active:
+  enrich: v1
+  rerank: v1

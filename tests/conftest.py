@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from clinic_agent.config import REPO_ROOT  # noqa: E402
 from clinic_agent.db.engine import get_engine, get_session_factory  # noqa: E402
+from clinic_agent.llm import reset_llm_client, set_llm_client  # noqa: E402
 from clinic_agent.main import create_app  # noqa: E402
 from clinic_agent.matching.index import invalidate_index  # noqa: E402
 
@@ -39,7 +40,9 @@ def clean_database(migrated_database: None) -> Iterator[None]:
     Yields:
         Control to the test.
     """
+    set_llm_client(None)  # the zero-LLM path is the default in tests
     yield
+    reset_llm_client()
     invalidate_index()
     with get_engine().begin() as connection:
         tables = connection.execute(

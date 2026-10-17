@@ -80,12 +80,12 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 6: LLM enrichment and clarification
 
-- [ ] `LLMClient` protocol, `FakeLLMClient`, `GeminiClient` (structured output, timeout, one retry), `LLMBudget`, and the scrubber.
-- [ ] Prompt registry (`prompts/enrich/v1.yaml`, `prompts/rerank/v1.yaml`, `config/prompts.yaml`, `HASHES.txt`, `prompts check` CLI) (LLD §9.4).
-- [ ] `enrich_or_raw`: LLM call with fallback to the raw-text path; store prompt name, hash and model on the intake.
-- [ ] Clarification: LLM-proposed question with `validate_question` and the fixed-question fallback; the second (re-extraction) call after an answer; two-call cap; red-flag hint merged as escalate-only.
-- [ ] Use enrichment output (summary and symptoms) in the matching query.
-- [ ] Smoke: the flow works with the fake LLM, and with a real Gemini key a live run completes.
+- [x] `LLMClient` protocol, `FakeLLMClient`, `GeminiClient` (structured output, timeout, one retry), `LLMBudget`, and the scrubber.
+- [x] Prompt registry (`prompts/enrich/v1.yaml`, `prompts/rerank/v1.yaml`, `config/prompts.yaml`, `HASHES.txt`, `prompts-check` CLI) (LLD §9.4).
+- [x] `enrich_or_raw`: LLM call with fallback to the raw-text path; store prompt name, hash and model on the intake.
+- [x] Clarification: LLM-proposed question with `validate_question` and the fixed-question fallback; the second (re-extraction) call after an answer; two-call cap; red-flag hint merged as escalate-only.
+- [x] Use enrichment output (summary and symptoms) in the matching query.
+- [x] Smoke: the flow works with the fake LLM, and with a real Gemini key a live run completes.
 
 ## Phase 7: Follow-ups
 

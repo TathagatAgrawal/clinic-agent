@@ -160,6 +160,42 @@ def _add_leave(args: argparse.Namespace) -> int:
     return 0
 
 
+def _configure_prompts_check(parser: argparse.ArgumentParser) -> None:
+    """Add the arguments of ``prompts-check``.
+
+    Args:
+        parser: The subparser to extend.
+    """
+    parser.add_argument(
+        "--record-new", action="store_true", help="Record hashes for newly added prompt versions"
+    )
+
+
+def _prompts_check(args: argparse.Namespace) -> int:
+    """Validate prompt files and their recorded hashes.
+
+    Args:
+        args: Parsed arguments.
+
+    Returns:
+        ``0`` if everything is consistent, ``1`` otherwise.
+    """
+    from clinic_agent.config import get_settings
+    from clinic_agent.llm.prompts import PromptRegistry, check_prompts
+
+    problems = check_prompts(get_settings().prompts_dir, record_new=args.record_new)
+    registry = PromptRegistry()
+    for name in registry.active:
+        try:
+            registry.get(name)
+        except ValueError as error:
+            problems.append(str(error))
+    for problem in problems:
+        print(problem)
+    print("Prompts OK" if not problems else f"{len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
 COMMANDS: list[Command] = [
     Command("version", "Print the application version", _version),
     Command(
@@ -167,6 +203,12 @@ COMMANDS: list[Command] = [
         "Create a staff or admin account",
         _create_user,
         _configure_create_user,
+    ),
+    Command(
+        "prompts-check",
+        "Validate prompt files and released hashes",
+        _prompts_check,
+        _configure_prompts_check,
     ),
     Command("seed", "Load specialties, doctors and hours from config/", _seed),
     Command(
