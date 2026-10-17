@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Register · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Create your account</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/register" class="stack">
+  <label>Full name <input type="text" name="full_name" autocomplete="name" value="{{ form.get('full_name', '') }}" required></label>
+  <label>Date of birth <input type="date" name="date_of_birth" autocomplete="bday" value="{{ form.get('date_of_birth', '') }}" required></label>
+  <label>Phone <input type="tel" name="phone" autocomplete="tel" value="{{ form.get('phone', '') }}" required></label>
+  <label>Email <input type="email" name="email" autocomplete="email" value="{{ form.get('email', '') }}" required></label>
+  <label>Password (at least 10 characters) <input type="password" name="password" autocomplete="new-password" minlength="10" required></label>
+  <button type="submit">Create account</button>
+</form>
+<p>Already registered? <a href="/login">Sign in</a>.</p>
+{% endblock %}

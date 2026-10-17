@@ -30,13 +30,13 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 1: Auth and base UI
 
-- [ ] Password hashing (Argon2id), session creation/lookup (hashed token, cookie), logout.
-- [ ] Register (patients), login, logout routes and templates.
-- [ ] RBAC dependencies: `require_patient`, `require_staff`, `require_admin`; an `Actor` object passed to services.
-- [ ] Base Jinja2 layout (mobile-first), vendored HTMX, role-aware nav.
-- [ ] Audit service (`AuditService.record`) and the audit action names used so far.
-- [ ] CLI: `create-user --role staff|admin`.
-- [ ] Smoke: register, log in and reach a role-gated page.
+- [x] Password hashing (Argon2id), session creation/lookup (hashed token, cookie), logout.
+- [x] Register (patients), login, logout routes and templates.
+- [x] RBAC dependencies: `require_patient`, `require_staff`, `require_admin`; an `Actor` object passed to services.
+- [x] Base Jinja2 layout (mobile-first), vendored HTMX, role-aware nav.
+- [x] Audit service (`AuditService.record`) and the audit action names used so far.
+- [x] CLI: `create-user --role staff|admin`.
+- [x] Smoke: register, log in and reach a role-gated page.
 
 ## Phase 2: Scheduling and booking core
 

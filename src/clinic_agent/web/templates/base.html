@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ clinic_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">{{ clinic_name }}</a>
+    <nav aria-label="Main">
+      {% if actor %}
+        <span class="who">{{ actor.email }}</span>
+        <form method="post" action="/logout" class="inline"><button type="submit" class="link">Sign out</button></form>
+      {% else %}
+        <a href="/login">Sign in</a>
+        <a href="/register">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
