@@ -2,7 +2,7 @@
 
 A clinic appointment scheduler for a general clinic. Signed-in patients describe why they want a visit in a short form, get up to three real appointment options with a suitable doctor, and book one; reception staff manage the schedule from a dashboard. AI assists with intake and routing (summaries, an optional clarification question, semantic matching of the concern to a specialty) but never diagnoses, never chooses a clinical outcome, and never writes to the database: deterministic code owns safety checks, availability and booking. The whole flow works with the LLM switched off.
 
-The design lives in [design/](design/): the [project spec](design/2026-10-17-clinic-agent-project-spec.md) (requirements), the [high-level design](design/2026-10-17-clinic-agent-hld.md), the [low-level design](design/2026-10-17-clinic-agent-lld.md) (schemas, algorithms, interfaces) and the [task list](design/2026-10-17-clinic-agent-v1-tasks.md).
+How the code works, module by module (each with a plain-English summary and diagrams), is explained in [docs/](docs/README.md). The design lives in [design/](design/): the [project spec](design/2026-10-17-clinic-agent-project-spec.md) (requirements), the [high-level design](design/2026-10-17-clinic-agent-hld.md), the [low-level design](design/2026-10-17-clinic-agent-lld.md) (schemas, algorithms, interfaces) and the [task list](design/2026-10-17-clinic-agent-v1-tasks.md).
 
 ## Requirements
 
