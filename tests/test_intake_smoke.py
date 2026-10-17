@@ -75,7 +75,7 @@ def test_intake_flow_and_red_flag_handoff(client: TestClient, db: Session) -> No
     assert confirmed.status_code == 303
     intake = db.scalar(select(Intake).order_by(Intake.created_at))
     db.refresh(intake)
-    assert intake.status == "confirmed" and intake.symptoms == ["dry cough", "worse at night"]
+    assert intake.status == "offers_ready" and intake.symptoms == ["dry cough", "worse at night"]
 
     # A very short description triggers the fixed clarification question, which can be skipped.
     short = client.post("/book", data={"concern": "stomach pain"})

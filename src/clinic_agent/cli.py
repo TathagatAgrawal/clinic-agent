@@ -97,7 +97,7 @@ def _seed(_: argparse.Namespace) -> int:
     """
     structlog.contextvars.bind_contextvars(request_id="cli")
     with get_session_factory()() as db:
-        summary = seed_all(db)
+        summary = seed_all(db, compute_embeddings=True)
         db.commit()
     print(
         f"Seeded {summary.appointment_types} appointment types, {summary.specialties} specialties "

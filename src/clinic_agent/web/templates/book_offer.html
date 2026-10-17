@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Confirm your booking · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set o = view.offer %}
+<h1>Confirm your booking</h1>
+<dl class="facts">
+  <dt>When</dt><dd><strong>{{ o.start_at | localdt }}</strong></dd>
+  <dt>Doctor</dt><dd>{{ view.doctor.display_name }}{% if view.doctor.title %}, {{ view.doctor.title }}{% endif %}</dd>
+  <dt>Specialty</dt><dd>{{ view.specialties | join(", ") }}</dd>
+  <dt>Visit</dt><dd>In person</dd>
+  <dt>Why this option</dt><dd>{{ o.reason_text }}</dd>
+  <dt>Arrival</dt><dd>{{ arrival }}</dd>
+</dl>
+<p class="muted">{{ policy }}</p>
+<form method="post" action="/book/{{ intake.id }}/offers/{{ o.id }}/book" class="actions">
+  <button type="submit">Confirm booking</button>
+  <a href="/book/{{ intake.id }}">Choose a different time</a>
+</form>
+{% endblock %}

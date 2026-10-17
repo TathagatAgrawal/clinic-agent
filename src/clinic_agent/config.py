@@ -38,6 +38,7 @@ class Settings(BaseSettings):
         llm_rpd_limit: In-process requests-per-day guard for LLM calls.
         llm_timeout_seconds: Per-call LLM timeout.
         embedding_model: fastembed model identifier used for semantic matching.
+        embedding_cache_dir: Where downloaded embedding model files are cached.
         log_level: Root log level.
     """
 
@@ -58,6 +59,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 15.0
 
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_cache_dir: Path = REPO_ROOT / ".cache" / "fastembed"
     log_level: str = "INFO"
 
     @property

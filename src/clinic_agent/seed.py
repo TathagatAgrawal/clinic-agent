@@ -312,7 +312,11 @@ def seed_demo_users(db: Session) -> list[str]:
 
 
 def seed_all(
-    db: Session, *, today: date | None = None, demo_users: bool | None = None
+    db: Session,
+    *,
+    today: date | None = None,
+    demo_users: bool | None = None,
+    compute_embeddings: bool = False,
 ) -> SeedSummary:
     """Load all reference data; safe to run repeatedly.
 
@@ -320,6 +324,7 @@ def seed_all(
         db: Database session (the caller commits).
         today: Clinic-local date for rule effective dates; defaults to today in the clinic zone.
         demo_users: Whether to create demo accounts; defaults to true only in ``dev``.
+        compute_embeddings: Whether to compute and store embeddings for new or changed text.
 
     Returns:
         A summary of what was ensured.
@@ -331,6 +336,12 @@ def seed_all(
     specialties = seed_specialties(db, settings.config_dir)
     summary.specialties = len(specialties)
     summary.doctors = seed_doctors(db, settings.config_dir, specialties, today)
+    if compute_embeddings:
+        from clinic_agent.matching.embeddings import get_embedder
+        from clinic_agent.matching.index import ensure_embeddings, invalidate_index
+
+        ensure_embeddings(db, get_embedder())
+        invalidate_index()
     if demo_users if demo_users is not None else settings.environment == "dev":
         summary.demo_users = seed_demo_users(db)
     return summary

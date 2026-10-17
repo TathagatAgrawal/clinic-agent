@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from clinic_agent.config import REPO_ROOT  # noqa: E402
 from clinic_agent.db.engine import get_engine, get_session_factory  # noqa: E402
 from clinic_agent.main import create_app  # noqa: E402
+from clinic_agent.matching.index import invalidate_index  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -39,6 +40,7 @@ def clean_database(migrated_database: None) -> Iterator[None]:
         Control to the test.
     """
     yield
+    invalidate_index()
     with get_engine().begin() as connection:
         tables = connection.execute(
             text(

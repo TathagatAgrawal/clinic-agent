@@ -70,13 +70,13 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 5: Matching and the end-to-end happy path
 
-- [ ] Local embedding model wrapper (`fastembed`, bge-small) and `EmbeddingIndex` (compute on `seed`, load into NumPy at startup, hash-based recompute).
-- [ ] Specialty scoring, confidence gating and General Medicine fallback (LLD §10.2 steps 1 to 4).
-- [ ] Doctor scoring and overrides (requested doctor) (steps 5 and 6).
-- [ ] Slot candidates and diverse top-3 offer selection; reason codes and reason text (steps 7 to 9).
-- [ ] Persist `routing_decision` and `slot_offer`; offers page, offer review with policy, book from offer (offer id as idempotency basis), "more times" and slot-taken fallback to fresh offers.
-- [ ] Booking confirmation screen and the link into the patient's appointment list.
-- [ ] Smoke: the full patient flow from form to a confirmed booking with the LLM disabled.
+- [x] Local embedding model wrapper (`fastembed`, bge-small) and `EmbeddingIndex` (compute on `seed`, load into NumPy at startup, hash-based recompute).
+- [x] Specialty scoring, confidence gating and General Medicine fallback (LLD §10.2 steps 1 to 4).
+- [x] Doctor scoring and overrides (requested doctor) (steps 5 and 6).
+- [x] Slot candidates and diverse top-3 offer selection; reason codes and reason text (steps 7 to 9).
+- [x] Persist `routing_decision` and `slot_offer`; offers page, offer review with policy, book from offer (offer id as idempotency basis), "more times" and slot-taken fallback to fresh offers.
+- [x] Booking confirmation screen and the link into the patient's appointment list.
+- [x] Smoke: the full patient flow from form to a confirmed booking with the LLM disabled.
 
 ## Phase 6: LLM enrichment and clarification
 

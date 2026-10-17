@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Choose a time · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Choose a time</h1>
+{% if taken %}<p class="error" role="alert">That time was just taken. Here are fresh options.</p>{% endif %}
+{% for note in notices %}<p class="banner">{{ note }}</p>{% endfor %}
+<p class="muted">Based on: {{ intake.concern_summary }}</p>
+<ul class="cards">
+  {% for v in offers %}
+  <li class="card">
+    <div class="row"><strong>{{ v.offer.start_at | localdt }}</strong></div>
+    <div>{{ v.doctor.display_name }}{% if v.doctor.title %}, {{ v.doctor.title }}{% endif %} · {{ v.specialties | join(", ") }}</div>
+    <div class="muted">{{ v.offer.reason_text }}</div>
+    <a class="button" href="/book/{{ intake.id }}/offers/{{ v.offer.id }}">Choose this time</a>
+  </li>
+  {% endfor %}
+</ul>
+{% if offers | length < max_offers %}
+<p class="muted">These are the only openings we found. You can look for different times, or ask a receptionist to help.</p>
+{% endif %}
+<p class="muted">An option is not reserved until you confirm it on the next screen.</p>
+<div class="actions">
+  <form method="post" action="/book/{{ intake.id }}/more-times"><button type="submit" class="secondary">Show different times</button></form>
+  <form method="post" action="/book/{{ intake.id }}/handoff"><button type="submit" class="link">Ask a receptionist to help</button></form>
+</div>
+{% endblock %}

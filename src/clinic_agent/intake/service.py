@@ -7,7 +7,7 @@ patient was. The safety engine runs on every piece of patient text before anythi
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any, cast
 
 from sqlalchemy import CursorResult, func, select, update
@@ -17,13 +17,14 @@ from clinic_agent.audit import actions
 from clinic_agent.audit.service import AuditService
 from clinic_agent.auth.actor import Actor
 from clinic_agent.booking.errors import InvalidTransition, NotAuthorized, NotFound, PolicyViolation
-from clinic_agent.clock import utcnow
+from clinic_agent.clock import age_years, utcnow
 from clinic_agent.config import ClinicConfig, get_clinic_config, get_copy
 from clinic_agent.db.models import Doctor, Intake, Patient, SlotOffer
 from clinic_agent.handoff.service import create_handoff
 from clinic_agent.intake.enrichment import enrich_or_raw
 from clinic_agent.intake.errors import IntakeError
 from clinic_agent.intake.schemas import IntakeForm, SummaryEdits
+from clinic_agent.matching.service import MatchingService
 from clinic_agent.safety.engine import (
     SafetyContext,
     SafetyEngine,
@@ -36,19 +37,6 @@ ACTIVE_STATUSES = ("needs_clarification", "awaiting_confirm", "confirmed", "offe
 MAX_SYMPTOMS = 8
 MAX_SYMPTOM_CHARS = 60
 MAX_SUMMARY_CHARS = 300
-
-
-def age_years(date_of_birth: date, today: date) -> float:
-    """Compute a person's age in fractional years.
-
-    Args:
-        date_of_birth: Date of birth.
-        today: The reference date.
-
-    Returns:
-        Age in years (365.25-day years).
-    """
-    return (today - date_of_birth).days / 365.25
 
 
 def parse_symptoms(raw: str) -> list[str]:
@@ -68,18 +56,33 @@ class IntakeService:
     """Runs the intake workflow for a signed-in patient."""
 
     def __init__(
-        self, safety: SafetyEngine | None = None, config: ClinicConfig | None = None
+        self,
+        safety: SafetyEngine | None = None,
+        config: ClinicConfig | None = None,
+        matcher: MatchingService | None = None,
     ) -> None:
         """Create the service.
 
         Args:
             safety: Safety engine; defaults to the shared one.
             config: Clinic configuration; defaults to the loaded one.
+            matcher: Matching service; created on first use when omitted.
         """
+        self.matcher = matcher
         self.safety = safety or get_safety_engine()
         self.config = config or get_clinic_config()
 
     # -- helpers -------------------------------------------------------------------------
+
+    def _matcher(self) -> MatchingService:
+        """Return the matching service, creating it on first use.
+
+        Returns:
+            The matching service.
+        """
+        if self.matcher is None:
+            self.matcher = MatchingService()
+        return self.matcher
 
     def _patient(self, db: Session, actor: Actor) -> Patient:
         """Load the acting patient.
@@ -485,6 +488,7 @@ class IntakeService:
         intake.status = "confirmed"
         intake.confirmed_at = now
         AuditService.record(db, actor, actions.INTAKE_CONFIRMED, "intake", intake.id)
+        self._matcher().match(db, actor, intake, now=now)
         return intake
 
     def request_human(
