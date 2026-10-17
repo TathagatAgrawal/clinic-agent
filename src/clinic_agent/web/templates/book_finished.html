@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Request closed · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>This request is closed</h1>
+<p class="muted">It was replaced by a newer request, or timed out. You can start again at any time.</p>
+<p class="actions"><a class="button" href="/book">Book a visit</a></p>
+{% endblock %}

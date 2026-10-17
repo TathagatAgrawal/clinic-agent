@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}We are on it · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% if urgent %}
+<h1>Please get urgent help</h1>
+<p class="alert-box" role="alert">{{ guidance }}</p>
+{% elif guidance %}
+<h1>A team member will help you</h1>
+<p class="banner">{{ guidance }}</p>
+{% else %}
+<h1>A receptionist will contact you</h1>
+<p class="banner">Thank you. A member of our team will contact you on {{ patient.phone }} to arrange your visit.</p>
+{% endif %}
+<p><a href="/appointments">My appointments</a></p>
+{% endblock %}

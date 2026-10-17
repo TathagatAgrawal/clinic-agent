@@ -554,7 +554,7 @@ If the patient wants to change the original wording at the summary stage, "Edit 
 
 ### 9.8 `enrich_or_raw`
 
-Returns an `EnrichResult`-compatible object plus a source flag. When the LLM is disabled, over budget, errors, times out or returns invalid output, it returns the raw result: `concern_summary` = the patient's text truncated at a sentence boundary to at most 200 characters, `symptoms` = `[]`, `red_flag_suspected` = false, `confidence` = null, source = `raw`. The embedding query then uses the summary text alone. This path is covered by the same tests as the LLM path and is the default test configuration.
+Returns an `EnrichResult`-compatible object plus a source flag. When the LLM is disabled, over budget, errors, times out or returns invalid output, it returns the raw result: `concern_summary` = the patient's text truncated at a sentence boundary to at most 200 characters, `symptoms` = `[]`, `red_flag_suspected` = false, `confidence` = null, source = `raw`. The embedding query then uses the summary text alone. This path is covered by the same tests as the LLM path and is the default test configuration. On this path the summary is the patient's own words (truncated to 300 characters, not 200, so that little routing signal is lost), so staff see those words by default; the audited "original wording" expand only adds the full untruncated text and the clarification answer.
 
 ### 9.9 Summary editor
 

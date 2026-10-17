@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_prefs.html" import prefs_fields, choice_fields %}
+{% block title %}Check your request · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Check your request</h1>
+<p class="muted">This is an automatic summary of what you told us. Please correct anything that is wrong. A member of our clinical team, not this software, makes any medical decision.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="card">
+  <strong>What you wrote</strong>
+  <div>{{ intake.patient_wording }}</div>
+  {% if intake.clarification_answer %}<div class="muted">You added: {{ intake.clarification_answer }}</div>{% endif %}
+</div>
+<form method="post" action="/book/{{ intake.id }}/confirm" class="stack">
+  <label>Summary
+    <textarea name="concern_summary" rows="3" required maxlength="300">{{ intake.concern_summary }}</textarea>
+  </label>
+  <label>Main symptoms (separate with commas)
+    <input type="text" name="symptoms" value="{{ symptoms_text }}">
+  </label>
+  {{ choice_fields({"duration_bucket": intake.duration_bucket, "severity": intake.severity, "doctor_id": (intake.requested_doctor_id or "") | string, "language": intake.language_preference}, doctors, languages, duration_labels, severity_labels) }}
+  {{ prefs_fields(prefs.get("days_of_week", []), prefs.get("parts_of_day", []), day_labels, part_labels) }}
+  <p class="actions">
+    <button type="submit">Looks right, continue</button>
+    <a href="/book?from_intake={{ intake.id }}">Edit my description</a>
+  </p>
+</form>
+<form method="post" action="/book/{{ intake.id }}/handoff"><button type="submit" class="link">I would rather talk to a receptionist</button></form>
+{% endblock %}

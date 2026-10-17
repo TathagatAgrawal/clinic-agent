@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Request confirmed · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Thank you</h1>
+<p class="banner" role="status">Your request is confirmed. Suggested doctors and appointment times will appear here in an upcoming update.</p>
+<p><strong>Summary:</strong> {{ intake.concern_summary }}</p>
+<form method="post" action="/book/{{ intake.id }}/handoff"><button type="submit" class="secondary">Ask a receptionist to book this for me</button></form>
+{% endblock %}

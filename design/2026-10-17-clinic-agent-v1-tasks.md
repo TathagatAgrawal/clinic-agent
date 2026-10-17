@@ -60,13 +60,13 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 4: Safety and intake without the LLM
 
-- [ ] Safety engine and `red_flags.v1.yaml` (normalization, rules, contextual age rules, guidance templates) (LLD §8).
-- [ ] Intake schemas and `IntakeForm` validation; the form page with the AI notice acknowledgement.
-- [ ] Intake service: submit (safety first, raw-text enrichment, deterministic vague-text clarification), answer or skip clarification, confirm summary (re-run safety), status machine and superseding of older intakes (LLD §9.6 to 9.9).
-- [ ] Summary editor page, clarification page, "Talk to a receptionist" action.
-- [ ] Handoff requests: creation from escalations and patient requests; staff queue page (list, assign, update, resolve).
-- [ ] `copy.yaml` with the fixed clarification question and messages.
-- [ ] Smoke: submit the form, reach the confirmed summary; a red-flag text escalates and creates a handoff.
+- [x] Safety engine and `red_flags.v1.yaml` (normalization, rules, contextual age rules, guidance templates) (LLD §8).
+- [x] Intake schemas and `IntakeForm` validation; the form page with the AI notice acknowledgement.
+- [x] Intake service: submit (safety first, raw-text enrichment, deterministic vague-text clarification), answer or skip clarification, confirm summary (re-run safety), status machine and superseding of older intakes (LLD §9.6 to 9.9).
+- [x] Summary editor page, clarification page, "Talk to a receptionist" action.
+- [x] Handoff requests: creation from escalations and patient requests; staff queue page (list, assign, update, resolve).
+- [x] `copy.yaml` with the fixed clarification question and messages.
+- [x] Smoke: submit the form, reach the confirmed summary; a red-flag text escalates and creates a handoff.
 
 ## Phase 5: Matching and the end-to-end happy path
 

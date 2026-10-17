@@ -99,6 +99,7 @@ def render(
         "clinic_name": get_clinic_config().clinic.name,
         "unread_notices": getattr(request.state, "unread_notices", 0),
         "no_reminders_note": get_copy().messages["no_reminders_note"],
+        "emergency_number": get_clinic_config().clinic.emergency_number,
     }
     return templates.TemplateResponse(
         request, template, {**base, **context}, status_code=status_code

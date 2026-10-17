@@ -46,3 +46,6 @@ fieldset { border: 1px solid var(--line); border-radius: .5rem; background: var(
 .slot-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
 button.slot { background: #fff; color: var(--accent); border: 1px solid var(--accent); padding: .4rem .7rem; }
 main:has(table) { max-width: 70rem; }
+.alert-box { background: #fdecea; border: 2px solid var(--error); border-radius: .5rem; padding: 1rem; font-weight: 500; }
+.checks { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+textarea { resize: vertical; }

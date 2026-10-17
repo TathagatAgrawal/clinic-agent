@@ -8,7 +8,7 @@
   <li><strong>{{ data.status_counts.no_show }}</strong> no-show</li>
   <li><strong>{{ data.status_counts.cancelled }}</strong> cancelled</li>
   <li><strong>{{ data.upcoming_7_days }}</strong> confirmed in the next 7 days</li>
-  <li><strong>{{ data.open_handoffs }}</strong> open handoff requests</li>
+  <li><a href="/staff/handoffs"><strong>{{ data.open_handoffs }}</strong> open handoff requests</a></li>
 </ul>
 <h2>Today's appointments</h2>
 {% if data.today_appointments %}

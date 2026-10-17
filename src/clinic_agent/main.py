@@ -9,6 +9,8 @@ from fastapi.staticfiles import StaticFiles
 from clinic_agent import __version__
 from clinic_agent.auth import routes as auth_routes
 from clinic_agent.config import get_settings
+from clinic_agent.handoff import routes as handoff_routes
+from clinic_agent.intake import routes as intake_routes
 from clinic_agent.logging_config import configure_logging
 from clinic_agent.portal import routes as portal_routes
 from clinic_agent.staff import routes as staff_routes
@@ -37,6 +39,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_routes.router)
     app.include_router(pages.router)
     app.include_router(portal_routes.router)
+    app.include_router(intake_routes.router)
+    app.include_router(handoff_routes.router)
     app.include_router(staff_routes.router)
     log.info(
         "app.started",

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Handoff · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set h = view.handoff %}
+<h1>{{ reasons.get(h.reason, h.reason) }}</h1>
+<p><span class="chip">{{ h.status.replace("_", " ") }}</span> created {{ h.created_at | localdt }}</p>
+<dl class="facts">
+  <dt>Patient</dt><dd>{{ view.patient.full_name }} (born {{ view.patient.date_of_birth }})</dd>
+  <dt>Contact</dt><dd>{{ view.patient.phone }} · {{ view.patient_email }}</dd>
+  {% if view.intake %}
+  <dt>Summary</dt><dd>{{ view.intake.concern_summary }}</dd>
+  {% if view.intake.symptoms %}<dt>Symptoms</dt><dd>{{ view.intake.symptoms | join(", ") }}</dd>{% endif %}
+  <dt>Safety flag</dt><dd>{{ view.intake.safety_disposition }}{% if view.intake.safety_rule_ids %} ({{ view.intake.safety_rule_ids | join(", ") }}){% endif %}</dd>
+  {% endif %}
+  {% if h.assigned_to %}<dt>Assigned to</dt><dd>{{ view.assignee_email }}</dd>{% endif %}
+  {% if h.resolution_note %}<dt>Outcome</dt><dd>{{ h.resolution_note }}</dd>{% endif %}
+</dl>
+{% if view.intake %}
+  {% if show_wording %}
+  <div class="card"><strong>Patient's own words</strong><div>{{ view.intake.patient_wording }}</div>
+    {% if view.intake.clarification_answer %}<div>Answer: {{ view.intake.clarification_answer }}</div>{% endif %}
+  </div>
+  {% else %}
+  <p><a href="/staff/handoffs/{{ h.id }}?wording=1">Show the patient's original wording</a> <span class="muted">(this is recorded in the audit log)</span></p>
+  {% endif %}
+{% endif %}
+
+{% if h.status != "resolved" %}
+<form method="post" action="/staff/handoffs/{{ h.id }}" class="stack card">
+  <label>Outcome note (required to resolve) <input type="text" name="note" maxlength="300"></label>
+  <p class="actions">
+    <button type="submit" name="action" value="assign_me" class="secondary">Assign to me</button>
+    <button type="submit" name="action" value="resolve">Mark resolved</button>
+  </p>
+</form>
+{% else %}
+<form method="post" action="/staff/handoffs/{{ h.id }}"><button type="submit" name="action" value="reopen" class="secondary">Reopen</button></form>
+{% endif %}
+<p class="actions"><a class="button secondary" href="/staff/appointments/new?patient_id={{ h.patient_id }}">Book an appointment for this patient</a> <a href="/staff/handoffs">Back to the queue</a></p>
+{% endblock %}

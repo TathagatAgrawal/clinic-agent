@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}One more question · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>One more question</h1>
+<p>So we can suggest the right doctor, could you tell us a little more?</p>
+<p><strong>{{ intake.clarification_question }}</strong></p>
+<form method="post" action="/book/{{ intake.id }}/clarify" class="stack">
+  <label>Your answer <textarea name="answer" rows="4" maxlength="500"></textarea></label>
+  <p class="actions">
+    <button type="submit" name="action" value="answer">Continue</button>
+    <button type="submit" name="action" value="skip" class="secondary">Skip this question</button>
+  </p>
+</form>
+<form method="post" action="/book/{{ intake.id }}/handoff"><button type="submit" class="link">I would rather talk to a receptionist</button></form>
+{% endblock %}

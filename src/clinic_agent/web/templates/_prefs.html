@@ -1,0 +1,40 @@
+{% macro prefs_fields(days, parts, day_labels, part_labels) %}
+<fieldset>
+  <legend>Days that suit you (optional)</legend>
+  <div class="checks">
+    {% for code, label in day_labels.items() %}
+      <label class="check"><input type="checkbox" name="days" value="{{ code }}" {% if code in days %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </div>
+</fieldset>
+<fieldset>
+  <legend>Time of day (optional)</legend>
+  <div class="checks">
+    {% for code, label in part_labels.items() %}
+      <label class="check"><input type="checkbox" name="parts" value="{{ code }}" {% if code in parts %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endmacro %}
+{% macro choice_fields(values, doctors, languages, duration_labels, severity_labels) %}
+<label>How long has this been going on? (optional)
+  <select name="duration_bucket"><option value="">Select…</option>
+    {% for code, label in duration_labels.items() %}<option value="{{ code }}" {% if values.get("duration_bucket") == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+</label>
+<label>How bad does it feel? (optional)
+  <select name="severity"><option value="">Select…</option>
+    {% for code, label in severity_labels.items() %}<option value="{{ code }}" {% if values.get("severity") == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+</label>
+<label>Preferred doctor (optional)
+  <select name="doctor_id"><option value="">No preference – suggest one for me</option>
+    {% for d in doctors %}<option value="{{ d.id }}" {% if values.get("doctor_id") == d.id | string %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+  </select>
+</label>
+<label>Preferred language (optional)
+  <select name="language"><option value="">No preference</option>
+    {% for code, name in languages %}<option value="{{ code }}" {% if values.get("language") == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}

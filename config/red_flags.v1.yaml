@@ -1,0 +1,146 @@
+# Deterministic safety rules. This is a conservative starting point and MUST be reviewed and
+# approved by a clinician before any real patient use. Patterns are regular expressions matched
+# against normalized text (lowercased, punctuation removed except apostrophes).
+version: "red_flags.v1"
+guidance:
+  urgent_default: "Your message mentions symptoms that may need urgent care. Please call {emergency_number} or go to the nearest emergency department now. This service cannot arrange emergency care. Your request has also been passed to the clinic team."
+  self_harm: "I'm really sorry you're going through this. Please contact {emergency_number} or a local crisis line right now. You do not have to face this alone. Your request has also been passed to the clinic team."
+  review_default: "Thanks. A member of our team needs to look at your request before it can be booked. Someone will contact you using the phone number on your account. If your symptoms get worse or you feel unsafe, call {emergency_number}."
+rules:
+  - id: cardiac_chest
+    disposition: urgent
+    patterns:
+      - "chest (pain|pressure|tightness|discomfort|hurts|is hurting|feels tight|is tight)"
+      - "pain in (my )?chest"
+      - "crushing (pain|weight)"
+      - "pain.{0,20}(left arm|jaw)"
+      - "heart attack"
+  - id: breathing
+    disposition: urgent
+    patterns:
+      - "(can'?t|cannot|unable to|hard to|trouble|difficulty|struggling to|struggling for) breath"
+      - "short(ness)? of breath"
+      - "gasping"
+      - "choking"
+      - "not breathing"
+      - "stopped breathing"
+  - id: stroke
+    disposition: urgent
+    patterns:
+      - "face (is )?(drooping|droopy|numb)"
+      - "slurred speech"
+      - "sudden(ly)? (weak|numb|weakness|numbness).{0,30}(one side|arm|leg|face)"
+      - "sudden(ly)? confus"
+      - "can'?t (speak|move my (arm|leg))"
+  - id: self_harm
+    disposition: urgent
+    guidance: self_harm
+    patterns:
+      - "(kill|hurt|harm) (myself|my self)"
+      - "suicid"
+      - "end (my|it all|my own) life"
+      - "don'?t want to (live|be alive)"
+      - "want to die"
+      - "better off dead"
+  - id: severe_bleeding
+    disposition: urgent
+    patterns:
+      - "(heavy|severe|uncontrolled|nonstop|a lot of) bleeding"
+      - "bleeding (heavily|a lot|badly|won'?t stop|will not stop)"
+      - "blood (won'?t|will not) stop"
+  - id: seizure_or_fainting
+    disposition: urgent
+    patterns:
+      - "seizure"
+      - "convuls"
+      - "passed out"
+      - "fainted"
+      - "lost consciousness"
+      - "unconscious"
+      - "blacked out"
+  - id: anaphylaxis
+    disposition: urgent
+    patterns:
+      - "anaphyla"
+      - "(face|lips|tongue|throat) (is |are )?swell"
+      - "swelling of (my )?(face|lips|tongue|throat)"
+      - "throat (is )?clos"
+  - id: thunderclap_headache
+    disposition: urgent
+    patterns:
+      - "worst headache"
+      - "sudden (severe |terrible )?headache"
+      - "thunderclap"
+  - id: sudden_vision_loss
+    disposition: urgent
+    patterns:
+      - "sudden(ly)? (lost|loss of|can'?t see|blind)"
+      - "lost (my )?vision"
+      - "went blind"
+  - id: head_injury_confusion
+    disposition: urgent
+    patterns:
+      - "(head injury|hit my head|banged my head|head trauma).{0,60}(confus|vomit|drows|unconscious|passed out)"
+  - id: blood_vomit_cough
+    disposition: urgent
+    patterns:
+      - "(vomit|vomiting|vomited|throwing up|coughing|coughed|cough) (up )?blood"
+  - id: overdose_poisoning
+    disposition: urgent
+    patterns:
+      - "overdos"
+      - "poison"
+      - "swallowed (a lot of|too many|bleach|a battery|pills)"
+      - "took too many (pills|tablets)"
+  - id: pregnancy_emergency
+    disposition: urgent
+    patterns:
+      - "pregnan.{0,60}(bleeding|severe pain|cramp)"
+      - "(bleeding|severe pain).{0,60}pregnan"
+  - id: fever_stiff_neck
+    disposition: urgent
+    patterns:
+      - "stiff neck.{0,60}fever"
+      - "fever.{0,60}stiff neck"
+  - id: infant_fever
+    disposition: urgent
+    context: {age_max_years: 0.25}
+    patterns:
+      - "fever"
+      - "temperature"
+      - "feels hot"
+  - id: infant_any
+    disposition: review
+    context: {age_max_years: 1}
+    patterns:
+      - "."
+  - id: head_injury
+    disposition: review
+    patterns:
+      - "head injury|hit my head|banged my head|head trauma"
+  - id: severe_pain
+    disposition: review
+    patterns:
+      - "(severe|unbearable|excruciating|worst) pain"
+      - "pain (is )?(unbearable|10 out of 10|10/10)"
+  - id: worsening
+    disposition: review
+    patterns:
+      - "getting (much |a lot |rapidly |so )?worse"
+      - "rapidly (worsening|spreading|progress)"
+      - "spreading fast"
+      - "worsening quickly"
+  - id: post_procedure
+    disposition: review
+    patterns:
+      - "after (my |the |a )?(surgery|procedure|operation|biopsy)"
+      - "post[- ]?op"
+  - id: blood_in_stool_urine
+    disposition: review
+    patterns:
+      - "blood in (my )?(stool|urine|poo)"
+      - "black (stool|stools|tarry)"
+  - id: serious_burn
+    disposition: review
+    patterns:
+      - "(severe|bad|serious|deep) burn"

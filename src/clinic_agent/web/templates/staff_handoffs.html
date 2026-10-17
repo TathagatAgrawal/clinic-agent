@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Handoffs · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Handoff requests</h1>
+<p class="actions">
+  <a href="/staff/handoffs?status=open">Open</a>
+  <a href="/staff/handoffs?status=resolved">Resolved</a>
+  <a href="/staff/handoffs?status=all">All</a>
+</p>
+{% if items %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Created</th><th>Patient</th><th>Phone</th><th>Reason</th><th>Status</th><th>Assigned</th><th></th></tr></thead>
+  <tbody>
+  {% for v in items %}
+    <tr>
+      <td>{{ v.handoff.created_at | localdt }}</td>
+      <td>{{ v.patient.full_name }}</td>
+      <td>{{ v.patient.phone }}</td>
+      <td>{{ reasons.get(v.handoff.reason, v.handoff.reason) }}{% if v.intake and v.intake.safety_disposition == "urgent" %} <span class="chip chip-cancelled">urgent</span>{% endif %}</td>
+      <td>{{ v.handoff.status.replace("_", " ") }}</td>
+      <td>{{ v.assignee_email or "" }}</td>
+      <td><a href="/staff/handoffs/{{ v.handoff.id }}">Open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">Nothing here.</p>
+{% endif %}
+{% endblock %}
