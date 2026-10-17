@@ -160,6 +160,63 @@ def _add_leave(args: argparse.Namespace) -> int:
     return 0
 
 
+def _configure_eval_routing(parser: argparse.ArgumentParser) -> None:
+    """Add the arguments of ``eval-routing``.
+
+    Args:
+        parser: The subparser to extend.
+    """
+    parser.add_argument("--rerank", action="store_true", help="Also evaluate the LLM re-rank stage")
+    parser.add_argument("--sweep", action="store_true", help="Try a grid of threshold values")
+    parser.add_argument("--rpm", type=int, default=None, help="Live LLM calls per minute")
+    parser.add_argument("--model", default=None, help="Model override for --rerank")
+
+
+def _eval_routing(args: argparse.Namespace) -> int:
+    """Run the routing evaluation.
+
+    Args:
+        args: Parsed arguments.
+
+    Returns:
+        The exit code.
+    """
+    from clinic_agent.config import get_settings
+    from clinic_agent.evaluation.runner import run_routing_eval
+
+    args.rpm = args.rpm or get_settings().llm_rpm_limit
+    return run_routing_eval(args)
+
+
+def _configure_eval_prompts(parser: argparse.ArgumentParser) -> None:
+    """Add the arguments of ``eval-prompts``.
+
+    Args:
+        parser: The subparser to extend.
+    """
+    parser.add_argument("--prompt", default="enrich")
+    parser.add_argument("--versions", required=True, help="Comma-separated versions, e.g. v1,v2")
+    parser.add_argument("--model", default=None, help="Model to evaluate (default: LLM_MODEL)")
+    parser.add_argument("--rpm", type=int, default=None, help="Live LLM calls per minute")
+    parser.add_argument("--limit", type=int, default=None, help="Only run the first N cases")
+
+
+def _eval_prompts(args: argparse.Namespace) -> int:
+    """Run the prompt evaluation.
+
+    Args:
+        args: Parsed arguments.
+
+    Returns:
+        The exit code.
+    """
+    from clinic_agent.config import get_settings
+    from clinic_agent.evaluation.runner import run_prompt_eval
+
+    args.rpm = args.rpm or get_settings().llm_rpm_limit
+    return run_prompt_eval(args)
+
+
 def _configure_prompts_check(parser: argparse.ArgumentParser) -> None:
     """Add the arguments of ``prompts-check``.
 
@@ -209,6 +266,18 @@ COMMANDS: list[Command] = [
         "Validate prompt files and released hashes",
         _prompts_check,
         _configure_prompts_check,
+    ),
+    Command(
+        "eval-routing",
+        "Evaluate specialty routing on the labeled cases",
+        _eval_routing,
+        _configure_eval_routing,
+    ),
+    Command(
+        "eval-prompts",
+        "Compare prompt versions on the labeled cases (live LLM)",
+        _eval_prompts,
+        _configure_eval_prompts,
     ),
     Command("seed", "Load specialties, doctors and hours from config/", _seed),
     Command(

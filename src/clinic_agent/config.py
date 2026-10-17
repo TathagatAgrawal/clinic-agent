@@ -40,6 +40,7 @@ class Settings(BaseSettings):
         embedding_model: fastembed model identifier used for semantic matching.
         embedding_cache_dir: Where downloaded embedding model files are cached.
         prompts_dir: Directory of versioned prompt files.
+        routing_policy_file: Active routing policy file in ``config_dir`` (policies are versioned).
         log_level: Root log level.
     """
 
@@ -62,6 +63,7 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_cache_dir: Path = REPO_ROOT / ".cache" / "fastembed"
     prompts_dir: Path = REPO_ROOT / "prompts"
+    routing_policy_file: str = "routing_policy.v2.yaml"
     log_level: str = "INFO"
 
     @property
@@ -238,13 +240,15 @@ def get_clinic_config() -> ClinicConfig:
 
 @lru_cache
 def get_routing_policy() -> RoutingPolicy:
-    """Load and validate the active routing policy file.
+    """Load and validate the active routing policy file (``ROUTING_POLICY_FILE``).
 
     Returns:
         The cached routing policy.
     """
-    path = get_settings().config_dir / "routing_policy.v1.yaml"
-    return RoutingPolicy.model_validate(_read_yaml(path))
+    settings = get_settings()
+    return RoutingPolicy.model_validate(
+        _read_yaml(settings.config_dir / settings.routing_policy_file)
+    )
 
 
 @lru_cache

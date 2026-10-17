@@ -1,0 +1,28 @@
+# routing.v2: stricter specialist gate. Derived from the routing evaluation (eval/reports): with v1
+# thresholds, concerns the clinic does not cover (toothache, eye, neck lump, numb feet) were sent to
+# a specialist on a single body-part word. Raising tau_high 0.62 -> 0.66 and the margin over General
+# Medicine 0.04 -> 0.06 cut the wrong-specialist rate from 5.6% to 1.1% on the labeled cases at the
+# cost of more General Medicine fallbacks. Labels need clinician review before relying on this.
+version: "routing.v2"
+specialty:
+  tau_high: 0.66
+  tau_low: 0.45
+  margin_over_default: 0.06
+  delta_include: 0.02
+  age_boost: 0.05
+  exemplar_top_k: 2
+doctor_weights:
+  spec: 0.35
+  focus: 0.25
+  early: 0.25
+  load: 0.10
+  lang: 0.05
+slots:
+  candidate_doctors: 4
+  preference_bonus: 0.2
+  earliness_bonus: 0.1
+rerank:
+  enabled: false
+  ambiguity_margin: 0.05
+  max_shortlist: 4
+  min_confidence: "high"

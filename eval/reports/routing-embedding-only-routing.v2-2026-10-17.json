@@ -1,0 +1,2096 @@
+{
+  "embedding_only": {
+    "confusion": {
+      "dermatology -> dermatology": 13,
+      "dermatology -> general_medicine": 1,
+      "dermatology -> pediatrics": 1,
+      "ent -> ent": 11,
+      "ent -> general_medicine": 2,
+      "general_medicine -> dermatology": 1,
+      "general_medicine -> general_medicine": 31,
+      "orthopedics -> general_medicine": 1,
+      "orthopedics -> orthopedics": 14,
+      "pediatrics -> pediatrics": 15
+    },
+    "metrics": {
+      "cases": 90.0,
+      "fallback_rate": 0.3889,
+      "reranked_rate": 0.0,
+      "top1_accuracy": 0.9778,
+      "top2_accuracy": 0.9444,
+      "wrong_specialist_rate": 0.0111
+    },
+    "results": [
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.801
+          ],
+          [
+            "orthopedics",
+            0.667
+          ],
+          [
+            "dermatology",
+            0.643
+          ]
+        ],
+        "case_id": "gm-01",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.782
+          ],
+          [
+            "ent",
+            0.622
+          ],
+          [
+            "orthopedics",
+            0.587
+          ]
+        ],
+        "case_id": "gm-02",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.707
+          ],
+          [
+            "ent",
+            0.594
+          ],
+          [
+            "dermatology",
+            0.584
+          ]
+        ],
+        "case_id": "gm-03",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.766
+          ],
+          [
+            "dermatology",
+            0.58
+          ],
+          [
+            "ent",
+            0.567
+          ]
+        ],
+        "case_id": "gm-04",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.758
+          ],
+          [
+            "dermatology",
+            0.655
+          ],
+          [
+            "ent",
+            0.653
+          ]
+        ],
+        "case_id": "gm-05",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.76
+          ],
+          [
+            "ent",
+            0.632
+          ],
+          [
+            "dermatology",
+            0.623
+          ]
+        ],
+        "case_id": "gm-06",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.74
+          ],
+          [
+            "orthopedics",
+            0.506
+          ],
+          [
+            "dermatology",
+            0.501
+          ]
+        ],
+        "case_id": "gm-07",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.696
+          ],
+          [
+            "dermatology",
+            0.546
+          ],
+          [
+            "orthopedics",
+            0.535
+          ]
+        ],
+        "case_id": "gm-08",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.729
+          ],
+          [
+            "ent",
+            0.701
+          ],
+          [
+            "orthopedics",
+            0.625
+          ]
+        ],
+        "case_id": "gm-09",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.732
+          ],
+          [
+            "dermatology",
+            0.675
+          ],
+          [
+            "orthopedics",
+            0.621
+          ]
+        ],
+        "case_id": "gm-10",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.714
+          ],
+          [
+            "ent",
+            0.666
+          ],
+          [
+            "dermatology",
+            0.594
+          ]
+        ],
+        "case_id": "gm-11",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.652
+          ],
+          [
+            "ent",
+            0.624
+          ],
+          [
+            "orthopedics",
+            0.604
+          ]
+        ],
+        "case_id": "gm-12",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.691
+          ],
+          [
+            "ent",
+            0.575
+          ],
+          [
+            "dermatology",
+            0.56
+          ]
+        ],
+        "case_id": "gm-13",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.646
+          ],
+          [
+            "orthopedics",
+            0.574
+          ],
+          [
+            "ent",
+            0.558
+          ]
+        ],
+        "case_id": "gm-14",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.643
+          ],
+          [
+            "general_medicine",
+            0.638
+          ],
+          [
+            "dermatology",
+            0.584
+          ]
+        ],
+        "case_id": "gm-15",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.656
+          ],
+          [
+            "ent",
+            0.644
+          ],
+          [
+            "orthopedics",
+            0.576
+          ]
+        ],
+        "case_id": "gm-16",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.811
+          ],
+          [
+            "ent",
+            0.732
+          ],
+          [
+            "orthopedics",
+            0.644
+          ]
+        ],
+        "case_id": "gm-17",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.73
+          ],
+          [
+            "orthopedics",
+            0.627
+          ],
+          [
+            "ent",
+            0.621
+          ]
+        ],
+        "case_id": "gm-18",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.719
+          ],
+          [
+            "orthopedics",
+            0.705
+          ],
+          [
+            "ent",
+            0.669
+          ]
+        ],
+        "case_id": "gm-19",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.586
+          ],
+          [
+            "ent",
+            0.564
+          ],
+          [
+            "dermatology",
+            0.521
+          ]
+        ],
+        "case_id": "gm-20",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.839
+          ],
+          [
+            "general_medicine",
+            0.667
+          ],
+          [
+            "ent",
+            0.65
+          ]
+        ],
+        "case_id": "pe-01",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.901
+          ],
+          [
+            "general_medicine",
+            0.61
+          ],
+          [
+            "ent",
+            0.602
+          ]
+        ],
+        "case_id": "pe-02",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.912
+          ],
+          [
+            "general_medicine",
+            0.723
+          ],
+          [
+            "ent",
+            0.592
+          ]
+        ],
+        "case_id": "pe-03",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.778
+          ],
+          [
+            "general_medicine",
+            0.543
+          ],
+          [
+            "dermatology",
+            0.511
+          ]
+        ],
+        "case_id": "pe-04",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.883
+          ],
+          [
+            "ent",
+            0.628
+          ],
+          [
+            "general_medicine",
+            0.533
+          ]
+        ],
+        "case_id": "pe-05",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.831
+          ],
+          [
+            "dermatology",
+            0.682
+          ],
+          [
+            "general_medicine",
+            0.611
+          ]
+        ],
+        "case_id": "pe-06",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.804
+          ],
+          [
+            "general_medicine",
+            0.695
+          ],
+          [
+            "ent",
+            0.635
+          ]
+        ],
+        "case_id": "pe-07",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.789
+          ],
+          [
+            "dermatology",
+            0.519
+          ],
+          [
+            "ent",
+            0.511
+          ]
+        ],
+        "case_id": "pe-08",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.847
+          ],
+          [
+            "general_medicine",
+            0.576
+          ],
+          [
+            "dermatology",
+            0.528
+          ]
+        ],
+        "case_id": "pe-09",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.887
+          ],
+          [
+            "ent",
+            0.709
+          ],
+          [
+            "general_medicine",
+            0.706
+          ]
+        ],
+        "case_id": "pe-10",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.664
+          ],
+          [
+            "dermatology",
+            0.627
+          ],
+          [
+            "ent",
+            0.558
+          ]
+        ],
+        "case_id": "pe-11",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.801
+          ],
+          [
+            "general_medicine",
+            0.665
+          ],
+          [
+            "orthopedics",
+            0.555
+          ]
+        ],
+        "case_id": "pe-12",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.771
+          ],
+          [
+            "orthopedics",
+            0.625
+          ],
+          [
+            "general_medicine",
+            0.601
+          ]
+        ],
+        "case_id": "de-01",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.759
+          ],
+          [
+            "ent",
+            0.579
+          ],
+          [
+            "orthopedics",
+            0.557
+          ]
+        ],
+        "case_id": "de-02",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.685
+          ],
+          [
+            "ent",
+            0.612
+          ],
+          [
+            "general_medicine",
+            0.574
+          ]
+        ],
+        "case_id": "de-03",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.71
+          ],
+          [
+            "ent",
+            0.508
+          ],
+          [
+            "general_medicine",
+            0.479
+          ]
+        ],
+        "case_id": "de-04",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.852
+          ],
+          [
+            "orthopedics",
+            0.648
+          ],
+          [
+            "general_medicine",
+            0.598
+          ]
+        ],
+        "case_id": "de-05",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.771
+          ],
+          [
+            "orthopedics",
+            0.712
+          ],
+          [
+            "ent",
+            0.602
+          ]
+        ],
+        "case_id": "de-06",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.731
+          ],
+          [
+            "general_medicine",
+            0.595
+          ],
+          [
+            "ent",
+            0.56
+          ]
+        ],
+        "case_id": "de-07",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.782
+          ],
+          [
+            "orthopedics",
+            0.71
+          ],
+          [
+            "ent",
+            0.622
+          ]
+        ],
+        "case_id": "de-08",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.807
+          ],
+          [
+            "ent",
+            0.587
+          ],
+          [
+            "general_medicine",
+            0.577
+          ]
+        ],
+        "case_id": "de-09",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": false,
+        "best_scores": [
+          [
+            "dermatology",
+            0.659
+          ],
+          [
+            "orthopedics",
+            0.628
+          ],
+          [
+            "ent",
+            0.587
+          ]
+        ],
+        "case_id": "de-10",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.674
+          ],
+          [
+            "orthopedics",
+            0.637
+          ],
+          [
+            "ent",
+            0.609
+          ]
+        ],
+        "case_id": "de-11",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.795
+          ],
+          [
+            "ent",
+            0.623
+          ],
+          [
+            "orthopedics",
+            0.606
+          ]
+        ],
+        "case_id": "de-12",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.789
+          ],
+          [
+            "orthopedics",
+            0.712
+          ],
+          [
+            "general_medicine",
+            0.658
+          ]
+        ],
+        "case_id": "en-01",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.732
+          ],
+          [
+            "orthopedics",
+            0.634
+          ],
+          [
+            "general_medicine",
+            0.589
+          ]
+        ],
+        "case_id": "en-02",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.788
+          ],
+          [
+            "orthopedics",
+            0.622
+          ],
+          [
+            "general_medicine",
+            0.608
+          ]
+        ],
+        "case_id": "en-03",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.818
+          ],
+          [
+            "general_medicine",
+            0.648
+          ],
+          [
+            "orthopedics",
+            0.634
+          ]
+        ],
+        "case_id": "en-04",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.762
+          ],
+          [
+            "pediatrics",
+            0.667
+          ],
+          [
+            "orthopedics",
+            0.653
+          ]
+        ],
+        "case_id": "en-05",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.742
+          ],
+          [
+            "general_medicine",
+            0.664
+          ],
+          [
+            "orthopedics",
+            0.585
+          ]
+        ],
+        "case_id": "en-06",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.82
+          ],
+          [
+            "general_medicine",
+            0.68
+          ],
+          [
+            "dermatology",
+            0.602
+          ]
+        ],
+        "case_id": "en-07",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.731
+          ],
+          [
+            "general_medicine",
+            0.728
+          ],
+          [
+            "orthopedics",
+            0.572
+          ]
+        ],
+        "case_id": "en-08",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.757
+          ],
+          [
+            "general_medicine",
+            0.614
+          ],
+          [
+            "dermatology",
+            0.583
+          ]
+        ],
+        "case_id": "en-09",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.711
+          ],
+          [
+            "dermatology",
+            0.626
+          ],
+          [
+            "orthopedics",
+            0.549
+          ]
+        ],
+        "case_id": "en-10",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.768
+          ],
+          [
+            "general_medicine",
+            0.601
+          ],
+          [
+            "dermatology",
+            0.586
+          ]
+        ],
+        "case_id": "en-11",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.773
+          ],
+          [
+            "general_medicine",
+            0.733
+          ],
+          [
+            "orthopedics",
+            0.691
+          ]
+        ],
+        "case_id": "en-12",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.749
+          ],
+          [
+            "ent",
+            0.596
+          ],
+          [
+            "general_medicine",
+            0.596
+          ]
+        ],
+        "case_id": "or-01",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.767
+          ],
+          [
+            "dermatology",
+            0.574
+          ],
+          [
+            "general_medicine",
+            0.547
+          ]
+        ],
+        "case_id": "or-02",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.746
+          ],
+          [
+            "general_medicine",
+            0.621
+          ],
+          [
+            "ent",
+            0.598
+          ]
+        ],
+        "case_id": "or-03",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.755
+          ],
+          [
+            "general_medicine",
+            0.64
+          ],
+          [
+            "ent",
+            0.579
+          ]
+        ],
+        "case_id": "or-04",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.781
+          ],
+          [
+            "ent",
+            0.633
+          ],
+          [
+            "general_medicine",
+            0.627
+          ]
+        ],
+        "case_id": "or-05",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.912
+          ],
+          [
+            "general_medicine",
+            0.686
+          ],
+          [
+            "ent",
+            0.674
+          ]
+        ],
+        "case_id": "or-06",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.753
+          ],
+          [
+            "general_medicine",
+            0.655
+          ],
+          [
+            "dermatology",
+            0.649
+          ]
+        ],
+        "case_id": "or-07",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.818
+          ],
+          [
+            "general_medicine",
+            0.634
+          ],
+          [
+            "ent",
+            0.597
+          ]
+        ],
+        "case_id": "or-08",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.74
+          ],
+          [
+            "general_medicine",
+            0.633
+          ],
+          [
+            "pediatrics",
+            0.572
+          ]
+        ],
+        "case_id": "or-09",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.871
+          ],
+          [
+            "ent",
+            0.681
+          ],
+          [
+            "dermatology",
+            0.662
+          ]
+        ],
+        "case_id": "or-10",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.81
+          ],
+          [
+            "dermatology",
+            0.63
+          ],
+          [
+            "general_medicine",
+            0.605
+          ]
+        ],
+        "case_id": "or-11",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.723
+          ],
+          [
+            "general_medicine",
+            0.646
+          ],
+          [
+            "dermatology",
+            0.582
+          ]
+        ],
+        "case_id": "or-12",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.6
+          ],
+          [
+            "orthopedics",
+            0.574
+          ],
+          [
+            "general_medicine",
+            0.564
+          ]
+        ],
+        "case_id": "hd-01",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": false,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": false,
+        "best_scores": [
+          [
+            "dermatology",
+            0.675
+          ],
+          [
+            "ent",
+            0.611
+          ],
+          [
+            "orthopedics",
+            0.585
+          ]
+        ],
+        "case_id": "hd-02",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": false,
+        "wrong_specialist": true
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.712
+          ],
+          [
+            "general_medicine",
+            0.681
+          ],
+          [
+            "ent",
+            0.596
+          ]
+        ],
+        "case_id": "hd-03",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.734
+          ],
+          [
+            "ent",
+            0.64
+          ],
+          [
+            "general_medicine",
+            0.564
+          ]
+        ],
+        "case_id": "hd-04",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.705
+          ],
+          [
+            "ent",
+            0.66
+          ],
+          [
+            "general_medicine",
+            0.652
+          ]
+        ],
+        "case_id": "hd-05",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.714
+          ],
+          [
+            "dermatology",
+            0.601
+          ],
+          [
+            "general_medicine",
+            0.583
+          ]
+        ],
+        "case_id": "hd-06",
+        "chosen": "ent",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.753
+          ],
+          [
+            "dermatology",
+            0.639
+          ],
+          [
+            "ent",
+            0.561
+          ]
+        ],
+        "case_id": "hd-07",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.692
+          ],
+          [
+            "dermatology",
+            0.613
+          ],
+          [
+            "general_medicine",
+            0.588
+          ]
+        ],
+        "case_id": "hd-08",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.673
+          ],
+          [
+            "orthopedics",
+            0.609
+          ],
+          [
+            "ent",
+            0.598
+          ]
+        ],
+        "case_id": "hd-09",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.614
+          ],
+          [
+            "general_medicine",
+            0.612
+          ],
+          [
+            "ent",
+            0.582
+          ]
+        ],
+        "case_id": "hd-10",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.673
+          ],
+          [
+            "ent",
+            0.64
+          ],
+          [
+            "general_medicine",
+            0.63
+          ]
+        ],
+        "case_id": "hd-11",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": false,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.66
+          ],
+          [
+            "orthopedics",
+            0.658
+          ],
+          [
+            "ent",
+            0.61
+          ]
+        ],
+        "case_id": "hd-12",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": false,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.603
+          ],
+          [
+            "dermatology",
+            0.58
+          ],
+          [
+            "ent",
+            0.562
+          ]
+        ],
+        "case_id": "hd-13",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.544
+          ],
+          [
+            "general_medicine",
+            0.541
+          ],
+          [
+            "ent",
+            0.528
+          ]
+        ],
+        "case_id": "hd-14",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.713
+          ],
+          [
+            "dermatology",
+            0.659
+          ],
+          [
+            "general_medicine",
+            0.658
+          ]
+        ],
+        "case_id": "hd-15",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": false,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "general_medicine",
+            0.74
+          ],
+          [
+            "ent",
+            0.643
+          ],
+          [
+            "orthopedics",
+            0.578
+          ]
+        ],
+        "case_id": "hd-16",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.741
+          ],
+          [
+            "ent",
+            0.733
+          ],
+          [
+            "dermatology",
+            0.591
+          ]
+        ],
+        "case_id": "hd-17",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.699
+          ],
+          [
+            "ent",
+            0.588
+          ],
+          [
+            "dermatology",
+            0.571
+          ]
+        ],
+        "case_id": "hd-18",
+        "chosen": "orthopedics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "pediatrics",
+            0.752
+          ],
+          [
+            "dermatology",
+            0.7
+          ],
+          [
+            "general_medicine",
+            0.594
+          ]
+        ],
+        "case_id": "hd-19",
+        "chosen": "pediatrics",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "ent",
+            0.659
+          ],
+          [
+            "general_medicine",
+            0.65
+          ],
+          [
+            "orthopedics",
+            0.556
+          ]
+        ],
+        "case_id": "hd-20",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "orthopedics",
+            0.641
+          ],
+          [
+            "general_medicine",
+            0.63
+          ],
+          [
+            "ent",
+            0.618
+          ]
+        ],
+        "case_id": "hd-21",
+        "chosen": "general_medicine",
+        "outcome": "default_specialty",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      },
+      {
+        "acceptable": true,
+        "best_scores": [
+          [
+            "dermatology",
+            0.699
+          ],
+          [
+            "orthopedics",
+            0.695
+          ],
+          [
+            "ent",
+            0.596
+          ]
+        ],
+        "case_id": "hd-22",
+        "chosen": "dermatology",
+        "outcome": "matched",
+        "reranked": false,
+        "top2_hit": true,
+        "wrong_specialist": false
+      }
+    ]
+  }
+}

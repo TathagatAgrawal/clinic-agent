@@ -22,7 +22,8 @@ clinic-agent/
     clinic.yaml             timezone, emergency number, policy defaults, notice versions
     specialties.yaml        specialties, age rules, exemplar phrases
     doctors.seed.yaml       synthetic doctors, profiles, hours (dev and demo only)
-    routing_policy.v1.yaml  thresholds, ranking weights, re-rank flag
+    routing_policy.v1.yaml  thresholds, ranking weights, re-rank flag (v1 kept for the record)
+    routing_policy.v2.yaml  current thresholds, derived from the routing evaluation
     red_flags.v1.yaml       deterministic safety rules and guidance text
     copy.yaml               form labels, fixed clarification question, user-facing messages
     prompts.yaml            active prompt version per prompt name (section 9.4)
@@ -89,6 +90,7 @@ HTMX is vendored as a static file so the page needs no third-party CDN.
 | `LLM_RPM_LIMIT` / `LLM_RPD_LIMIT` | In-process budget guard values | set below the provider's current free limits |
 | `LLM_TIMEOUT_SECONDS` | Per-call timeout | 15 |
 | `EMBEDDING_MODEL` | fastembed model id | `BAAI/bge-small-en-v1.5` |
+| `ROUTING_POLICY_FILE` | Active routing policy file in `config/` (policies are versioned, never edited in place) | `routing_policy.v2.yaml` |
 
 ### 4.2 `config/clinic.yaml` (policies)
 
@@ -616,7 +618,7 @@ rerank:
   min_confidence: "high"
 ```
 
-Changing weights or thresholds means a new policy version file and a new `policy_version` in recorded decisions.
+Changing weights or thresholds means a new policy version file and a new `policy_version` in recorded decisions. `routing.v2` is the current policy: the evaluation showed that with v1 (`tau_high` 0.62, margin 0.04) concerns the clinic does not cover (toothache, eye problems, a neck lump, numb feet) were sent to a specialist on a single body-part word, so v2 raises `tau_high` to 0.66 and `margin_over_default` to 0.06 (wrong-specialist rate 5.6% to 1.1% on the labeled cases, fallback to General Medicine 32% to 39%). Both reports are committed in `eval/reports/`. The labels are developer-drafted and the sample is small, so the values should be revisited once a clinician has reviewed the cases.
 
 ### 10.4 Specialty and doctor content guidelines
 

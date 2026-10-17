@@ -97,10 +97,10 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 
 ## Phase 8: Evaluation harnesses
 
-- [ ] `eval/routing_cases.yaml` (initial cases, clearly marked as needing clinician review) and `eval-routing` (top-1, top-2, fallback rate, wrong-specialist rate, confusion table).
-- [ ] `eval/enrichment_cases.yaml` and `eval-prompts` with the response cache, throttling and committed reports (LLD §10.7).
-- [ ] Baseline reports: raw-text routing and `enrich@v1`; tune the thresholds if the baseline is poor.
-- [ ] Optional re-rank stage behind `rerank.enabled` (off), plus `eval-routing --rerank`.
+- [x] `eval/routing_cases.yaml` (initial cases, clearly marked as needing clinician review) and `eval-routing` (top-1, top-2, fallback rate, wrong-specialist rate, confusion table).
+- [x] `eval/enrichment_cases.yaml` and `eval-prompts` with the response cache, throttling and committed reports (LLD §10.7).
+- [x] Baseline reports: raw-text routing and `enrich@v1`; tune the thresholds if the baseline is poor.
+- [x] Optional re-rank stage behind `rerank.enabled` (off), plus `eval-routing --rerank`.
 
 ## Phase 9: Edge-case testing and hardening
 

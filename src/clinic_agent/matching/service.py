@@ -40,9 +40,11 @@ from clinic_agent.db.models import (
     Specialty,
 )
 from clinic_agent.handoff.service import create_handoff
+from clinic_agent.llm import get_llm_client
 from clinic_agent.matching.embeddings import Embedder, get_embedder
 from clinic_agent.matching.index import SpecialtyEntry, get_index
 from clinic_agent.matching.ranker import DoctorCandidate, ScoredDoctor, rank_doctors
+from clinic_agent.matching.rerank import RerankInfo, maybe_rerank
 from clinic_agent.matching.selector import SelectedSlot, matches_preferences, select_offers
 from clinic_agent.matching.specialty import (
     SpecialtyDecision,
@@ -95,6 +97,19 @@ def _plain_entries(db: Session) -> list[SpecialtyEntry]:
         )
         for s in db.scalars(select(Specialty).order_by(Specialty.code))
     ]
+
+
+def build_query_text(summary: str, symptoms: list[str]) -> str:
+    """Build the text embedded for matching from a summary and symptom phrases.
+
+    Args:
+        summary: The neutral summary, or the patient's own words on the raw path.
+        symptoms: Symptom phrases (may be empty).
+
+    Returns:
+        The summary, followed by ``; `` and the comma-joined symptoms when there are any.
+    """
+    return summary + ("; " + ", ".join(symptoms) if symptoms else "")
 
 
 class MatchingService:
@@ -277,13 +292,22 @@ class MatchingService:
             select(AppointmentType).where(AppointmentType.is_followup.is_(followup))
         )
         assert appointment_type is not None
-        query_text = intake.concern_summary
-        if intake.symptoms:
-            query_text += "; " + ", ".join(intake.symptoms)
+        query_text = build_query_text(intake.concern_summary, list(intake.symptoms))
         prefs = intake.time_preferences or {}
 
         scores, semantic_ok = self._specialty_scores(db, query_text, age)
         decision = choose_specialties(scores, self.policy.specialty)
+        rerank_info: RerankInfo | None = None
+        if intake.kind != "followup" and semantic_ok:
+            decision, rerank_info = maybe_rerank(
+                scores,
+                decision,
+                thresholds=self.policy.specialty,
+                rerank_policy=self.policy.rerank,
+                concern_summary=intake.concern_summary,
+                symptoms=list(intake.symptoms),
+                client=get_llm_client(),
+            )
         reason_codes = list(decision.reason_codes)
         if not semantic_ok:
             reason_codes.append("MATCHING_UNAVAILABLE")
@@ -397,6 +421,7 @@ class MatchingService:
                 str(s.candidate.doctor.id): {k: round(v, 4) for k, v in s.components.items()}
                 for s in ranked
             },
+            rerank=rerank_info.to_json() if rerank_info else None,
             patient_age_band="child" if age < 18 else "adult",
         )
         db.add(routing)
@@ -489,7 +514,7 @@ class MatchingService:
         )
         names = [s.entry.name for s in decision.selected if s.entry.id in doctor_specialty_ids]
         specialty = names[0] if names else decision.selected[0].entry.name
-        if decision.outcome == "matched":
+        if decision.outcome in ("matched", "matched_reranked"):
             parts.append(f"{specialty}: matches what you described.")
         else:
             parts.append(f"{specialty}: a good place to start; they can refer you on if needed.")

@@ -1,0 +1,109 @@
+# Labeled routing cases: a patient concern, age, and the specialties a clinician would accept.
+#
+# IMPORTANT: these labels were drafted by the developer, NOT by a clinician. They are a starting
+# point for measuring routing quality and MUST be reviewed by a clinician before the numbers are
+# treated as ground truth. "acceptable" lists every specialty that would be a reasonable first
+# stop; general_medicine is always a safe fallback and is listed only where it is a natural fit.
+#
+# Tags: clear (obvious specialty), generalist (belongs with general medicine), vague, multi
+# (several body systems), indirect (patient describes it without naming the problem),
+# nonclinical (administrative request), pediatric.
+cases:
+  # --- General medicine -------------------------------------------------------------------
+  - {id: gm-01, concern: "fever and body aches since yesterday", age: 34, acceptable: [general_medicine], tags: [generalist, clear]}
+  - {id: gm-02, concern: "I feel tired all the time and have no energy", age: 41, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-03, concern: "my blood pressure readings at home have been high", age: 58, acceptable: [general_medicine], tags: [generalist, clear]}
+  - {id: gm-04, concern: "my sugar levels have been high, I need a diabetes check", age: 52, acceptable: [general_medicine], tags: [generalist, clear]}
+  - {id: gm-05, concern: "burning sensation when I pass urine", age: 29, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-06, concern: "nausea and vomiting since last night", age: 23, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-07, concern: "I need a medical certificate for my employer", age: 30, acceptable: [general_medicine], tags: [nonclinical]}
+  - {id: gm-08, concern: "I would like an annual health check-up", age: 45, acceptable: [general_medicine], tags: [generalist, nonclinical]}
+  - {id: gm-09, concern: "headaches almost every day for the last month", age: 37, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-10, concern: "stomach pain after I eat", age: 33, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-11, concern: "a dry cough for a week that is worse at night", age: 35, acceptable: [general_medicine], tags: [generalist, clear]}
+  - {id: gm-12, concern: "I just don't feel right", age: 40, acceptable: [general_medicine], tags: [vague]}
+  - {id: gm-13, concern: "I have lost weight without trying and my appetite is poor", age: 60, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-14, concern: "I need a refill of my blood pressure tablets", age: 62, acceptable: [general_medicine], tags: [nonclinical]}
+  - {id: gm-15, concern: "constipation for more than a week", age: 44, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-16, concern: "I am anxious and not sleeping well", age: 28, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-17, concern: "sore throat and tiredness for three days", age: 26, acceptable: [general_medicine, ent], tags: [generalist]}
+  - {id: gm-18, concern: "I have been dizzy on and off for a few days", age: 55, acceptable: [general_medicine], tags: [generalist]}
+  - {id: gm-19, concern: "cough, a rash and joint pain for two weeks", age: 40, acceptable: [general_medicine], tags: [multi]}
+  - {id: gm-20, concern: "need a travel vaccination", age: 31, acceptable: [general_medicine], tags: [nonclinical]}
+  # --- Pediatrics -------------------------------------------------------------------------
+  - {id: pe-01, concern: "my 4 year old has a high fever and is not eating", age: 4, acceptable: [pediatrics], tags: [pediatric, clear]}
+  - {id: pe-02, concern: "my baby is not feeding well", age: 0, acceptable: [pediatrics], tags: [pediatric, clear]}
+  - {id: pe-03, concern: "my child has loose stools and has been vomiting", age: 6, acceptable: [pediatrics, general_medicine], tags: [pediatric]}
+  - {id: pe-04, concern: "vaccination is due for my son", age: 2, acceptable: [pediatrics, general_medicine], tags: [pediatric, nonclinical]}
+  - {id: pe-05, concern: "my toddler keeps pulling her ear and crying", age: 2, acceptable: [pediatrics, ent], tags: [pediatric, indirect]}
+  - {id: pe-06, concern: "my daughter has a rash on her tummy", age: 7, acceptable: [pediatrics, dermatology], tags: [pediatric]}
+  - {id: pe-07, concern: "my child has been coughing at night for a week", age: 9, acceptable: [pediatrics, general_medicine], tags: [pediatric]}
+  - {id: pe-08, concern: "my son is not growing as fast as his friends", age: 11, acceptable: [pediatrics], tags: [pediatric, indirect]}
+  - {id: pe-09, concern: "growth and development check for my little one", age: 3, acceptable: [pediatrics], tags: [pediatric, clear]}
+  - {id: pe-10, concern: "my child has an ear infection and a fever", age: 5, acceptable: [pediatrics, ent], tags: [pediatric, multi]}
+  - {id: pe-11, concern: "my teenage son has bad acne", age: 15, acceptable: [dermatology, pediatrics], tags: [pediatric]}
+  - {id: pe-12, concern: "my newborn's check-up after birth", age: 0, acceptable: [pediatrics], tags: [pediatric, clear]}
+  # --- Dermatology ------------------------------------------------------------------------
+  - {id: de-01, concern: "an itchy red rash on my arms", age: 35, acceptable: [dermatology], tags: [clear]}
+  - {id: de-02, concern: "acne that is not getting better with creams", age: 22, acceptable: [dermatology], tags: [clear]}
+  - {id: de-03, concern: "my hair is falling out in clumps", age: 31, acceptable: [dermatology], tags: [clear]}
+  - {id: de-04, concern: "a mole that has changed colour and shape", age: 55, acceptable: [dermatology], tags: [clear]}
+  - {id: de-05, concern: "fungal infection between my toes", age: 40, acceptable: [dermatology], tags: [clear]}
+  - {id: de-06, concern: "dry flaky patches on my elbows", age: 45, acceptable: [dermatology], tags: [clear]}
+  - {id: de-07, concern: "hives after eating prawns", age: 27, acceptable: [dermatology, general_medicine], tags: [indirect]}
+  - {id: de-08, concern: "warts on my fingers", age: 19, acceptable: [dermatology], tags: [clear]}
+  - {id: de-09, concern: "itchy scalp with lots of dandruff", age: 33, acceptable: [dermatology], tags: [clear]}
+  - {id: de-10, concern: "my nails have turned yellow and thick", age: 50, acceptable: [dermatology], tags: [indirect]}
+  - {id: de-11, concern: "a skin infection after a cut that is red and swollen", age: 35, acceptable: [dermatology, general_medicine], tags: [multi]}
+  - {id: de-12, concern: "dark patches on my face that are getting worse", age: 38, acceptable: [dermatology], tags: [indirect]}
+  # --- ENT --------------------------------------------------------------------------------
+  - {id: en-01, concern: "ear pain and a blocked feeling in my ear", age: 30, acceptable: [ent], tags: [clear]}
+  - {id: en-02, concern: "I am having trouble hearing on my left side", age: 62, acceptable: [ent], tags: [clear]}
+  - {id: en-03, concern: "a constant ringing in my ears", age: 48, acceptable: [ent], tags: [clear]}
+  - {id: en-04, concern: "sinus pain and a blocked nose for weeks", age: 36, acceptable: [ent], tags: [clear]}
+  - {id: en-05, concern: "my tonsils are swollen again", age: 17, acceptable: [ent, pediatrics], tags: [pediatric]}
+  - {id: en-06, concern: "my voice has been hoarse for a month", age: 45, acceptable: [ent], tags: [clear]}
+  - {id: en-07, concern: "frequent nosebleeds every few days", age: 25, acceptable: [ent], tags: [clear]}
+  - {id: en-08, concern: "loud snoring and I am tired all day", age: 49, acceptable: [ent, general_medicine], tags: [indirect]}
+  - {id: en-09, concern: "difficulty swallowing solid food", age: 58, acceptable: [ent, general_medicine], tags: [indirect]}
+  - {id: en-10, concern: "I think I have a lot of ear wax", age: 40, acceptable: [ent], tags: [clear]}
+  - {id: en-11, concern: "I have lost my sense of smell", age: 38, acceptable: [ent, general_medicine], tags: [indirect]}
+  - {id: en-12, concern: "sore throat and ear pain together", age: 28, acceptable: [ent, general_medicine], tags: [multi]}
+  # --- Orthopedics ------------------------------------------------------------------------
+  - {id: or-01, concern: "knee pain when I climb stairs", age: 55, acceptable: [orthopedics], tags: [clear]}
+  - {id: or-02, concern: "I twisted my ankle playing football", age: 24, acceptable: [orthopedics], tags: [clear]}
+  - {id: or-03, concern: "shoulder pain and I cannot lift my arm", age: 47, acceptable: [orthopedics], tags: [clear]}
+  - {id: or-04, concern: "lower back pain after lifting heavy boxes", age: 43, acceptable: [orthopedics, general_medicine], tags: [clear]}
+  - {id: or-05, concern: "wrist pain from typing all day", age: 34, acceptable: [orthopedics], tags: [clear]}
+  - {id: or-06, concern: "neck stiffness and pain", age: 39, acceptable: [orthopedics, general_medicine], tags: [generalist]}
+  - {id: or-07, concern: "sharp heel pain when I get out of bed", age: 51, acceptable: [orthopedics], tags: [clear]}
+  - {id: or-08, concern: "hip pain when I walk", age: 66, acceptable: [orthopedics], tags: [clear]}
+  - {id: or-09, concern: "follow-up after a fracture, the cast needs checking", age: 12, acceptable: [orthopedics, pediatrics], tags: [pediatric]}
+  - {id: or-10, concern: "swollen and painful finger joints", age: 61, acceptable: [orthopedics, general_medicine], tags: [indirect]}
+  - {id: or-11, concern: "pain on the outside of my elbow when I grip", age: 44, acceptable: [orthopedics], tags: [indirect]}
+  - {id: or-12, concern: "I hurt my knee and my back playing sport", age: 21, acceptable: [orthopedics], tags: [multi]}
+  # --- Harder cases: lay phrasing, mixed symptoms, services the clinic does not offer -------
+  # Dental, eye, women's-health and mental-health concerns have no specialty here, so the
+  # acceptable first stop is general medicine.
+  - {id: hd-01, concern: "I get out of breath just climbing the stairs", age: 56, acceptable: [general_medicine], tags: [hard, indirect]}
+  - {id: hd-02, concern: "my skin and the whites of my eyes have turned yellow", age: 47, acceptable: [general_medicine], tags: [hard, indirect]}
+  - {id: hd-03, concern: "I keep waking up with a stiff painful back", age: 52, acceptable: [orthopedics, general_medicine], tags: [hard, indirect]}
+  - {id: hd-04, concern: "my toddler snores loudly and breathes through his mouth", age: 3, acceptable: [pediatrics, ent], tags: [hard, pediatric, indirect]}
+  - {id: hd-05, concern: "I can feel a lump in my neck", age: 43, acceptable: [general_medicine, ent], tags: [hard]}
+  - {id: hd-06, concern: "I cannot hear properly since swimming in the pool and my ear itches", age: 19, acceptable: [ent], tags: [hard, indirect]}
+  - {id: hd-07, concern: "my little girl keeps scratching her scalp", age: 6, acceptable: [pediatrics, dermatology], tags: [hard, pediatric]}
+  - {id: hd-08, concern: "pain in the front of my foot when I run", age: 29, acceptable: [orthopedics], tags: [hard]}
+  - {id: hd-09, concern: "badly sunburnt shoulders with blisters", age: 25, acceptable: [dermatology, general_medicine], tags: [hard]}
+  - {id: hd-10, concern: "my periods have been very heavy for three months", age: 34, acceptable: [general_medicine], tags: [hard, unsupported]}
+  - {id: hd-11, concern: "I have a bad toothache and swollen gum", age: 32, acceptable: [general_medicine], tags: [hard, unsupported]}
+  - {id: hd-12, concern: "my eye is red, watery and sticky in the morning", age: 27, acceptable: [general_medicine], tags: [hard, unsupported]}
+  - {id: hd-13, concern: "I think I might be pregnant", age: 28, acceptable: [general_medicine], tags: [hard, unsupported]}
+  - {id: hd-14, concern: "my elderly father has become confused and forgetful", age: 78, acceptable: [general_medicine], tags: [hard, unsupported]}
+  - {id: hd-15, concern: "tingling and numbness in both of my feet", age: 59, acceptable: [general_medicine], tags: [hard]}
+  - {id: hd-16, concern: "cough with yellow phlegm and a fever for five days", age: 42, acceptable: [general_medicine], tags: [hard, generalist]}
+  - {id: hd-17, concern: "there is a discharge coming from my three year old's ear", age: 3, acceptable: [pediatrics, ent], tags: [hard, pediatric]}
+  - {id: hd-18, concern: "my knee is swollen after a fall and I cannot bend it", age: 36, acceptable: [orthopedics], tags: [hard]}
+  - {id: hd-19, concern: "a red sore rash on my baby's bottom", age: 0, acceptable: [pediatrics, dermatology], tags: [hard, pediatric]}
+  - {id: hd-20, concern: "I feel low and have lost interest in everything", age: 35, acceptable: [general_medicine], tags: [hard, unsupported]}
+  - {id: hd-21, concern: "pain in my chest wall when I press on it after coughing", age: 46, acceptable: [general_medicine], tags: [hard, multi]}
+  - {id: hd-22, concern: "my hands are itchy and cracked from washing at work", age: 31, acceptable: [dermatology], tags: [hard, indirect]}

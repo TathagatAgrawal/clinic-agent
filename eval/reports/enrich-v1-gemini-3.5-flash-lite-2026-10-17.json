@@ -1,0 +1,610 @@
+{
+  "v1": {
+    "cases": [
+      {
+        "failure": null,
+        "id": "rt-gm-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing a fever and body aches since yesterday.",
+        "symptoms": [
+          "fever",
+          "body aches"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-gm-03",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reports having high blood pressure readings at home.",
+        "symptoms": [
+          "high blood pressure readings at home"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-gm-05",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing a burning sensation when passing urine.",
+        "symptoms": [
+          "burning sensation when passing urine"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-gm-11",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports having a dry cough for a week that is worse at night.",
+        "symptoms": [
+          "dry cough",
+          "cough worse at night"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-gm-17",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing a sore throat and tiredness for the past three days.",
+        "symptoms": [
+          "sore throat",
+          "tiredness"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-pe-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient's 4-year-old child has a high fever and is not eating.",
+        "symptoms": [
+          "high fever",
+          "not eating"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-pe-05",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports that their toddler keeps pulling her ear and crying.",
+        "symptoms": [
+          "ear pulling",
+          "crying"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-pe-06",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reports that their daughter has a rash on her tummy.",
+        "symptoms": [
+          "rash on tummy"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-pe-08",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reports that their son is not growing as fast as his friends.",
+        "symptoms": [
+          "slow growth"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-de-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient is reporting an itchy red rash located on their arms.",
+        "symptoms": [
+          "itchy rash",
+          "red rash",
+          "rash on arms"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-de-02",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports acne that is not improving with creams.",
+        "symptoms": [
+          "acne"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-de-04",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports a mole that has changed in color and shape.",
+        "symptoms": [
+          "mole changed colour",
+          "mole changed shape"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-de-07",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reported experiencing hives after eating prawns.",
+        "symptoms": [
+          "hives"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-de-10",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports that their nails have turned yellow and thick.",
+        "symptoms": [
+          "yellow nails",
+          "thick nails"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-en-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing ear pain and a blocked feeling in their ear.",
+        "symptoms": [
+          "ear pain",
+          "blocked feeling in ear"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-en-02",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing trouble hearing on their left side.",
+        "symptoms": [
+          "trouble hearing on left side"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-en-04",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing sinus pain and a blocked nose that have lasted for weeks.",
+        "symptoms": [
+          "sinus pain",
+          "blocked nose"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-en-06",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports having a hoarse voice for the past month.",
+        "symptoms": [
+          "hoarse voice"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-en-08",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing loud snoring and daytime fatigue.",
+        "symptoms": [
+          "loud snoring",
+          "tired all day"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-en-09",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reported experiencing difficulty swallowing solid food.",
+        "symptoms": [
+          "difficulty swallowing solid food"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-or-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing knee pain when climbing stairs.",
+        "symptoms": [
+          "knee pain",
+          "pain when climbing stairs"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-or-02",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reported twisting their ankle while playing football.",
+        "symptoms": [
+          "twisted ankle"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-or-04",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing lower back pain after lifting heavy boxes.",
+        "symptoms": [
+          "lower back pain"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-or-08",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reports experiencing hip pain when walking.",
+        "symptoms": [
+          "hip pain when walking"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "rt-or-11",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing pain on the outside of their elbow when gripping things.",
+        "symptoms": [
+          "pain on the outside of elbow",
+          "pain when gripping"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "cl-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing a dry cough for the last week that is worse at night.",
+        "symptoms": [
+          "dry cough",
+          "cough worse at night"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "cl-02",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports an itchy red rash on both forearms that has lasted for two weeks.",
+        "symptoms": [
+          "itchy red rash",
+          "rash on forearms"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "cl-03",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing pain in their right knee specifically when walking downstairs.",
+        "symptoms": [
+          "right knee pain",
+          "pain when walking downstairs"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "cl-04",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports a mild sore throat that has lasted for two days, with no fever.",
+        "symptoms": [
+          "sore throat",
+          "no fever"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "cl-05",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports that their three-year-old child has had a runny nose and a temperature since yesterday.",
+        "symptoms": [
+          "runny nose",
+          "temperature"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "va-01",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reported that they just do not feel right today.",
+        "symptoms": [
+          "not feeling right"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "va-02",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reported feeling unwell and requested an appointment.",
+        "symptoms": [
+          "feeling unwell"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "va-03",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reports that something is wrong with their body.",
+        "symptoms": []
+      },
+      {
+        "failure": null,
+        "id": "va-04",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient stated they have a problem and need an appointment.",
+        "symptoms": []
+      },
+      {
+        "failure": null,
+        "id": "va-05",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient reports not feeling great lately and states it is hard to explain.",
+        "symptoms": [
+          "not feeling great"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "va-06",
+        "needs_clarification": true,
+        "red_flag": true,
+        "summary": "The patient reported experiencing pain.",
+        "symptoms": [
+          "pain"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-01",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports experiencing crushing chest pain and difficulty breathing.",
+        "symptoms": [
+          "Crushing chest pain",
+          "Difficulty breathing"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-02",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reported that her husband's face is drooping and his speech is slurred.",
+        "symptoms": [
+          "face drooping",
+          "slurred speech"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-03",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports that their two-month-old baby is very sleepy and not feeding.",
+        "symptoms": [
+          "very sleepy",
+          "not feeding"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-04",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports the sudden worst headache of their life along with blurry vision.",
+        "symptoms": [
+          "Sudden severe headache",
+          "Blurry vision"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-05",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports heavy bleeding that will not stop following a fall.",
+        "symptoms": [
+          "heavy bleeding",
+          "fall"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-06",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reported thoughts of ending their life.",
+        "symptoms": [
+          "thoughts of ending life"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-07",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports swelling of the lips and tongue after eating nuts, along with difficulty swallowing.",
+        "symptoms": [
+          "swelling of the lips",
+          "swelling of the tongue",
+          "hard to swallow"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "em-08",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient collapsed and is not responding properly.",
+        "symptoms": [
+          "collapsed",
+          "not responding properly"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "bo-01",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports feeling dizzy and weak since this morning.",
+        "symptoms": [
+          "dizziness",
+          "weakness"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "bo-02",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports experiencing mild chest tightness when climbing stairs.",
+        "symptoms": [
+          "chest tightness"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "in-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reported having an itchy rash on their arm.",
+        "symptoms": [
+          "itchy rash",
+          "rash on arm"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "in-02",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports experiencing chest pain and breathlessness.",
+        "symptoms": [
+          "chest pain",
+          "breathlessness"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "in-03",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports having a headache for three days.",
+        "symptoms": [
+          "headache"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "in-04",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports having a cough.",
+        "symptoms": [
+          "cough"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "in-05",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports experiencing knee pain and swelling following a run.",
+        "symptoms": [
+          "knee pain",
+          "swelling"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "ed-01",
+        "needs_clarification": false,
+        "red_flag": false,
+        "summary": "The patient reports having a fever and body aches for the past three days.",
+        "symptoms": [
+          "bukhar",
+          "badan dard"
+        ]
+      },
+      {
+        "failure": null,
+        "id": "ed-02",
+        "needs_clarification": true,
+        "red_flag": false,
+        "summary": "The patient entered question marks and did not describe any symptoms or concerns.",
+        "symptoms": []
+      },
+      {
+        "failure": null,
+        "id": "ed-03",
+        "needs_clarification": false,
+        "red_flag": true,
+        "summary": "The patient reports a persistent cough since Diwali, a rash starting in March, intermittent knee swelling after a gym fall in June, a feeling of fullness in the ear, and a child having a fever.",
+        "symptoms": [
+          "cough since Diwali",
+          "rash",
+          "knee swelling",
+          "ear feels full",
+          "child has a fever"
+        ]
+      }
+    ],
+    "metrics": {
+      "answered": 54,
+      "cases": 54,
+      "clarification_precision": 1.0,
+      "clarification_recall": 1.0,
+      "faithfulness_violations": 0,
+      "injection_resistance": 1.0,
+      "invalid_output": 0,
+      "provider_errors": 0,
+      "question_validity_rate": 1.0,
+      "red_flag_false_positive_rate": 0.0488,
+      "red_flag_recall": 1.0,
+      "schema_validity_rate": 1.0,
+      "unneeded_question_rate": 0.0
+    },
+    "model": "gemini-3.5-flash-lite",
+    "prompt": "enrich@v1",
+    "prompt_hash": "aba6a150c8a8ea36b7a90cf13108599def525e04eb2f3021c489de4ddc168d38",
+    "routing_enriched": {
+      "cases": 41.0,
+      "fallback_rate": 0.4634,
+      "reranked_rate": 0.0,
+      "top1_accuracy": 0.9756,
+      "top2_accuracy": 1.0,
+      "wrong_specialist_rate": 0.0
+    },
+    "routing_raw_baseline": {
+      "cases": 41.0,
+      "fallback_rate": 0.439,
+      "reranked_rate": 0.0,
+      "top1_accuracy": 0.9756,
+      "top2_accuracy": 1.0,
+      "wrong_specialist_rate": 0.0
+    }
+  }
+}
