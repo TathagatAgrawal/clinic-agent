@@ -327,13 +327,13 @@ Two deterministic tiers, evaluated on the concern text, the clarification answer
 
 ## 12. Deployment
 
-Local development: Docker Compose runs Postgres 16; the app runs under `uv run`. A single container image plus a managed or self-hosted Postgres is enough for a first clinic deployment, behind a TLS-terminating reverse proxy. Configuration comes from environment variables (`DATABASE_URL`, `GEMINI_API_KEY`, `CLINIC_TIMEZONE`, session secret, and so on). The embedding model files are downloaded at image build time so cold starts do not depend on the network. The free-tier Gemini key is a development credential; production use with real patient data requires the decision in section 6.3.
+Local development: a locally installed PostgreSQL 16 (Homebrew on macOS) holds a development and a test database; the app runs under `uv run`. A single container image plus a managed or self-hosted Postgres is enough for a first clinic deployment, behind a TLS-terminating reverse proxy. Configuration comes from environment variables (`DATABASE_URL`, `GEMINI_API_KEY`, `CLINIC_TIMEZONE`, session secret, and so on). The embedding model files are downloaded at image build time so cold starts do not depend on the network. The free-tier Gemini key is a development credential; production use with real patient data requires the decision in section 6.3.
 
 ## 13. Delivery plan
 
 | Milestone | Contents | Exit criteria |
 |-----------|----------|---------------|
-| M0 Skeleton | Project layout, config, Postgres via Compose, Alembic baseline, auth and sessions, RBAC dependencies, audit service, test harness | Register, log in, role-gated hello pages, migrations run in CI |
+| M0 Skeleton | Project layout, config, local PostgreSQL, Alembic baseline, auth and sessions, RBAC dependencies, audit service, test harness | Register, log in, role-gated hello pages, migrations run in CI |
 | M1 Scheduling | Specialties, doctors, rules, exceptions, slot generator, booking service (book, cancel, reschedule, status), constraints, seed data and CLI | Concurrency and DST tests pass; no double-booking under parallel requests |
 | M2 Portal and staff UI | Patient appointment list and actions, staff schedule, filters, appointment detail, manual create/reschedule/cancel with reasons | Full booking possible without any AI, by patient and by staff |
 | M3 Safety and intake | Red-flag engine, intake form and status machine, summary editor, handoff queue, LLM client with enrichment and the clarification step | Form to confirmed summary works with the LLM on and off; red-flag corpus passes; LLM outage degrades to raw text |

@@ -5,7 +5,7 @@ Status: draft for review (revision 2: form-first intake). Read the [HLD](2026-10
 ## 1. Conventions
 
 - Python 3.12, managed with uv. Package `clinic_agent` in `src/`. Tooling: ruff (lint and format), pytest, pyright or mypy in basic mode.
-- Every `.py` file has a module docstring and every function, method, helper and test has a docstring (project owner's standing rule).
+- Every `.py` file has a module docstring and every function, method, helper and test has a Google-style docstring (summary line, then `Args`, `Returns`, `Raises` and `Yields` sections where they apply; project owner's standing rule), enforced by ruff's pydocstyle rules with the `google` convention.
 - All times: `timestamptz` in UTC in the database and in service signatures (`datetime` with `tzinfo=UTC`); conversion to the clinic zone (`zoneinfo.ZoneInfo(settings.clinic_timezone)`) happens only at the edges (slot generation from local rules, template rendering).
 - Services take an explicit SQLAlchemy `Session` and an `Actor` (user id, role, patient id if any). Services never read request globals. Routes open one transaction per request via a dependency and commit at the end; services never commit on their own.
 - Typed errors, not strings: domain exceptions map to HTTP responses in one place.
@@ -16,7 +16,6 @@ Status: draft for review (revision 2: form-first intake). Read the [HLD](2026-10
 ```
 clinic-agent/
   pyproject.toml            uv-managed; dependencies listed in section 3
-  docker-compose.yml        Postgres 16 for dev and tests
   alembic.ini
   alembic/versions/         migrations (exclusion constraints and triggers as raw SQL)
   config/
@@ -365,7 +364,7 @@ Checked-in is a timestamp (`checked_in_at`), not a status. A `version` column gi
 class SafetyResult(BaseModel):
     disposition: Literal["routine", "review", "urgent"]
     rule_ids: list[str]
-    guidance_key: str | None        # key into config templates; text is clinic-approved wording
+    guidance_key: str | None  # key into config templates; text is clinic-approved wording
 ```
 
 Processing: Unicode-normalize (NFKC), lowercase, collapse whitespace and repeated letters ("heeelp"), strip punctuation, then match each rule's compiled regexes against the normalized text. Rules can also be contextual (for example, an infant age combined with a fever term escalates to `urgent`; `SafetyContext` carries `age_years` but the age never leaves the process). The highest disposition wins; any `urgent` match wins over everything.
@@ -419,7 +418,9 @@ Outcomes: `urgent` sets `intake.status='escalated'`, shows the guidance and crea
 ```python
 class LLMClient(Protocol):
     def enrich(self, request: EnrichRequest) -> EnrichResult: ...
-    def rerank(self, request: RerankRequest) -> RerankResult: ...   # used only when re-rank is enabled
+    def rerank(
+        self, request: RerankRequest
+    ) -> RerankResult: ...  # used only when re-rank is enabled
 ```
 
 `GeminiClient` uses `google-genai` with `response_mime_type="application/json"` and the Pydantic schema as `response_schema`, `temperature=0`, no tools, provider-default safety settings, a timeout from settings, and one retry with jittered backoff on 429/5xx/timeouts. `FakeLLMClient` returns scripted results for tests. `LLMBudget` is an in-process sliding-window counter for RPM and RPD; when exhausted, calls raise `LLMUnavailable` without contacting the provider. Every caller treats `LLMUnavailable`, timeouts and schema-validation failures identically: use the raw-text path.
@@ -431,26 +432,30 @@ class LLMClient(Protocol):
 ### 9.3 Schemas
 
 ```python
-class IntakeForm(BaseModel):            # validated form post
+class IntakeForm(BaseModel):  # validated form post
     kind: Literal["new", "followup"]
     parent_appointment_id: UUID | None  # followup only; server verifies ownership and window
-    concern: str                        # 10..1000 chars, stripped
+    concern: str  # 10..1000 chars, stripped
     duration_bucket: DurationBucket | None
     severity: Severity | None
-    time_preferences: TimePreferences   # days_of_week[], parts_of_day[], earliest_date?, latest_date?
-    language_preference: str | None     # must be in the set of configured doctor languages
-    requested_doctor_id: UUID | None    # must be an active doctor offering the needed type
-    notice_ack: bool                    # required True until patient.ai_notice_ack_at is set
+    time_preferences: (
+        TimePreferences  # days_of_week[], parts_of_day[], earliest_date?, latest_date?
+    )
+    language_preference: str | None  # must be in the set of configured doctor languages
+    requested_doctor_id: UUID | None  # must be an active doctor offering the needed type
+    notice_ack: bool  # required True until patient.ai_notice_ack_at is set
+
 
 class EnrichRequest(BaseModel):
-    concern: str                        # scrubbed
+    concern: str  # scrubbed
     clarification_question: str | None  # second call only
-    clarification_answer: str | None    # second call only, scrubbed
-    allow_clarification: bool           # False on the second call and for follow-ups when not needed
+    clarification_answer: str | None  # second call only, scrubbed
+    allow_clarification: bool  # False on the second call and for follow-ups when not needed
 
-class EnrichResult(BaseModel):          # LLM output; all fields validated and length-capped
-    concern_summary: str                # <= 200 chars, neutral, no diagnosis
-    symptoms: list[str]                 # <= 8 items, each <= 60 chars
+
+class EnrichResult(BaseModel):  # LLM output; all fields validated and length-capped
+    concern_summary: str  # <= 200 chars, neutral, no diagnosis
+    symptoms: list[str]  # <= 8 items, each <= 60 chars
     red_flag_suspected: bool
     confidence: Literal["low", "medium", "high"]
     needs_clarification: bool

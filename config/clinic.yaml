@@ -1,0 +1,27 @@
+clinic:
+  name: "Demo General Clinic"
+  emergency_number: "112" # placeholder; the clinic must set this
+  arrival_instructions: "Please arrive 10 minutes early and bring any relevant records."
+scheduling:
+  slot_grid_minutes: 15
+  min_lead_minutes: 120
+  horizon_days: 30
+  initial_search_days: 14
+  offer_ttl_minutes: 30
+  max_offers: 3
+  max_offers_per_doctor: 2
+  min_offer_separation_minutes: 120
+booking_policy:
+  patient_change_cutoff_hours: 12
+  max_active_future_appointments: 5
+  followup_window_days: 90
+intake:
+  concern_min_chars: 10
+  concern_max_chars: 1000
+  clarification_answer_max_chars: 500
+  vague_text_max_chars: 25
+  vague_text_max_words: 4
+  abandon_after_hours: 24
+  submissions_per_hour: 10
+notice_versions:
+  ai_intake_notice: "2026-10-v1"

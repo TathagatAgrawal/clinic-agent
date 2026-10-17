@@ -1,0 +1,7 @@
+messages:
+  clarification_fixed_question: "Could you describe where it hurts or what you are noticing, and how long it has been happening?"
+  ai_notice: >-
+    This service helps arrange appointments. It is not an emergency service and does not give medical advice.
+    Your description is processed with AI assistance to suggest a suitable doctor.
+    Please do not include names, phone numbers or other identifying details.
+  no_reminders_note: "No email or text reminders are sent yet. You can see this appointment under My appointments."
