@@ -1,55 +1,272 @@
 {
-  "n_cases": 200,
-  "top1": {
-    "similarity": 0.955,
-    "classifier": 0.935,
-    "difference_classifier_minus_similarity": -0.02,
-    "ci95": [
-      -0.06,
-      0.02
-    ],
-    "similarity_count": 191,
-    "classifier_count": 187
+  "heldout": {
+    "n_cases": 218,
+    "top1": {
+      "similarity": {
+        "rate": 0.8532110091743119,
+        "count": 186
+      },
+      "bge_small": {
+        "rate": 0.9311926605504587,
+        "count": 203
+      },
+      "bge_base": {
+        "rate": 0.9724770642201835,
+        "count": 212
+      },
+      "bge_small_minus_similarity": {
+        "difference": 0.0779816513761468,
+        "ci95": [
+          0.027522935779816515,
+          0.12844036697247707
+        ]
+      },
+      "bge_base_minus_similarity": {
+        "difference": 0.11926605504587157,
+        "ci95": [
+          0.07339449541284404,
+          0.1651376146788991
+        ]
+      }
+    },
+    "fallback": {
+      "similarity": {
+        "rate": 0.555045871559633,
+        "count": 121
+      },
+      "bge_small": {
+        "rate": 0.5275229357798165,
+        "count": 115
+      },
+      "bge_base": {
+        "rate": 0.4724770642201835,
+        "count": 103
+      },
+      "bge_small_minus_similarity": {
+        "difference": -0.027522935779816515,
+        "ci95": [
+          -0.08256880733944955,
+          0.022935779816513763
+        ]
+      },
+      "bge_base_minus_similarity": {
+        "difference": -0.08256880733944955,
+        "ci95": [
+          -0.13302752293577982,
+          -0.03211009174311927
+        ]
+      }
+    },
+    "wrong": {
+      "similarity": {
+        "rate": 0.03669724770642202,
+        "count": 8
+      },
+      "bge_small": {
+        "rate": 0.0,
+        "count": 0
+      },
+      "bge_base": {
+        "rate": 0.0,
+        "count": 0
+      },
+      "bge_small_minus_similarity": {
+        "difference": -0.03669724770642202,
+        "ci95": [
+          -0.06422018348623854,
+          -0.013761467889908258
+        ]
+      },
+      "bge_base_minus_similarity": {
+        "difference": -0.03669724770642202,
+        "ci95": [
+          -0.06422018348623854,
+          -0.013761467889908258
+        ]
+      }
+    },
+    "wrong_specialist_cases": {
+      "similarity": [
+        {
+          "id": "ho-gm-036",
+          "concern": "both my ankles swell up by evening and my socks leave deep marks",
+          "label": "general_medicine",
+          "chosen": "orthopedics"
+        },
+        {
+          "id": "ho-gm-052",
+          "concern": "cramps in my legs wake me at night",
+          "label": "general_medicine",
+          "chosen": "orthopedics"
+        },
+        {
+          "id": "ho-oo-001",
+          "concern": "i have a really bad toothache on the left side and my cheek is swollen",
+          "label": "out_of_scope",
+          "chosen": "orthopedics"
+        },
+        {
+          "id": "ho-oo-022",
+          "concern": "a painful bulge appeared in my groin when I lifted something heavy",
+          "label": "out_of_scope",
+          "chosen": "orthopedics"
+        },
+        {
+          "id": "ho-oo-025",
+          "concern": "I need physiotherapy after my surgery",
+          "label": "out_of_scope",
+          "chosen": "orthopedics"
+        },
+        {
+          "id": "ho-de-017",
+          "concern": "a painful verruca under my foot",
+          "label": "dermatology",
+          "chosen": "orthopedics"
+        },
+        {
+          "id": "ho-de-026",
+          "concern": "my hands are red, dry and cracked from washing them all day at work",
+          "label": "dermatology",
+          "chosen": "orthopedics"
+        },
+        {
+          "id": "ho-de-034",
+          "concern": "blisters on my feet after new shoes that have burst and sting",
+          "label": "dermatology",
+          "chosen": "orthopedics"
+        }
+      ],
+      "bge_small": [],
+      "bge_base": []
+    },
+    "out_of_scope_cases": 41,
+    "specialist_cases": 123,
+    "out_of_scope_to_specialist": {
+      "similarity": 3,
+      "bge_small": 0,
+      "bge_base": 0
+    },
+    "specialist_cases_sent_to_default": {
+      "similarity": 31,
+      "bge_small": 20,
+      "bge_base": 8
+    }
   },
-  "fallback": {
-    "similarity": 0.4,
-    "classifier": 0.43,
-    "difference_classifier_minus_similarity": 0.03,
-    "ci95": [
-      -0.02,
-      0.08
-    ],
-    "similarity_count": 80,
-    "classifier_count": 86
-  },
-  "wrong": {
-    "similarity": 0.01,
-    "classifier": 0.005,
-    "difference_classifier_minus_similarity": -0.005,
-    "ci95": [
-      -0.015,
-      0.0
-    ],
-    "similarity_count": 2,
-    "classifier_count": 1
-  },
-  "wrong_specialist_cases": {
-    "only_similarity": [
-      "te-oo-012"
-    ],
-    "only_classifier": [],
-    "both": [
-      "hd-02"
-    ]
-  },
-  "out_of_scope_cases": 26,
-  "out_of_scope_to_specialist": {
-    "similarity": 1,
-    "classifier": 0
-  },
-  "specialist_cases": 130,
-  "specialist_cases_sent_to_default": {
-    "similarity": 12,
-    "classifier": 17
+  "test": {
+    "n_cases": 200,
+    "top1": {
+      "similarity": {
+        "rate": 0.955,
+        "count": 191
+      },
+      "bge_small": {
+        "rate": 0.94,
+        "count": 188
+      },
+      "bge_base": {
+        "rate": 0.965,
+        "count": 193
+      },
+      "bge_small_minus_similarity": {
+        "difference": -0.015,
+        "ci95": [
+          -0.055,
+          0.025
+        ]
+      },
+      "bge_base_minus_similarity": {
+        "difference": 0.01,
+        "ci95": [
+          -0.025,
+          0.045
+        ]
+      }
+    },
+    "fallback": {
+      "similarity": {
+        "rate": 0.4,
+        "count": 80
+      },
+      "bge_small": {
+        "rate": 0.435,
+        "count": 87
+      },
+      "bge_base": {
+        "rate": 0.385,
+        "count": 77
+      },
+      "bge_small_minus_similarity": {
+        "difference": 0.035,
+        "ci95": [
+          -0.015,
+          0.085
+        ]
+      },
+      "bge_base_minus_similarity": {
+        "difference": -0.015,
+        "ci95": [
+          -0.06,
+          0.03
+        ]
+      }
+    },
+    "wrong": {
+      "similarity": {
+        "rate": 0.01,
+        "count": 2
+      },
+      "bge_small": {
+        "rate": 0.0,
+        "count": 0
+      },
+      "bge_base": {
+        "rate": 0.0,
+        "count": 0
+      },
+      "bge_small_minus_similarity": {
+        "difference": -0.01,
+        "ci95": [
+          -0.025,
+          0.0
+        ]
+      },
+      "bge_base_minus_similarity": {
+        "difference": -0.01,
+        "ci95": [
+          -0.025,
+          0.0
+        ]
+      }
+    },
+    "wrong_specialist_cases": {
+      "similarity": [
+        {
+          "id": "hd-02",
+          "concern": "my skin and the whites of my eyes have turned yellow",
+          "label": "general_medicine",
+          "chosen": "dermatology"
+        },
+        {
+          "id": "te-oo-012",
+          "concern": "my left hand keeps going numb and tingly",
+          "label": "out_of_scope",
+          "chosen": "orthopedics"
+        }
+      ],
+      "bge_small": [],
+      "bge_base": []
+    },
+    "out_of_scope_cases": 26,
+    "specialist_cases": 130,
+    "out_of_scope_to_specialist": {
+      "similarity": 1,
+      "bge_small": 0,
+      "bge_base": 0
+    },
+    "specialist_cases_sent_to_default": {
+      "similarity": 12,
+      "bge_small": 18,
+      "bge_base": 8
+    }
   }
 }

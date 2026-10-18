@@ -203,6 +203,16 @@ def _configure_eval_routing(parser: argparse.ArgumentParser) -> None:
         default="routing_policy.v3.yaml",
         help="Routing policy file giving the classifier artifact and p_min (with --router)",
     )
+    parser.add_argument(
+        "--split",
+        choices=["test", "heldout"],
+        default="test",
+        help="Evaluation split for --router (heldout is meant to be evaluated once)",
+    )
+    parser.add_argument(
+        "--artifact", default=None, help="Classifier artifact override (no extension)"
+    )
+    parser.add_argument("--p-min", type=float, default=None, help="p_min override for --router")
 
 
 def _eval_routing(args: argparse.Namespace) -> int:
@@ -233,6 +243,9 @@ def _configure_train_router(parser: argparse.ArgumentParser) -> None:
     """
     parser.add_argument("--out", default=None, help="Artifact path without extension")
     parser.add_argument("--seed", type=int, default=0, help="Seed of the cross-validation folds")
+    parser.add_argument(
+        "--embedding-model", default=None, help="fastembed model id (default: the configured one)"
+    )
 
 
 def _train_router(args: argparse.Namespace) -> int:

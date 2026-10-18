@@ -303,7 +303,7 @@ def train_router(
     with (settings.config_dir / "specialties.yaml").open(encoding="utf-8") as handle:
         entries = entries_from_config(yaml.safe_load(handle)["specialties"])
 
-    log(f"Embedding {len(train) + len(val)} cases with {settings.embedding_model} ...")
+    log(f"Embedding {len(train) + len(val)} cases with {embedder.model_name} ...")
     cases = train + val
     embeddings = embed_cases(cases, embedder)
     augmented = [
@@ -384,14 +384,13 @@ def train_router(
     calibration = fit_calibration(calibration_kind, logits, y)
     metadata = {
         "version": out.name.rsplit(".", 1)[-1],
-        "embedding_model": settings.embedding_model,
+        "embedding_model": embedder.model_name,
         "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": _git_commit(),
         "seed": seed,
         "training_data": {
             "routing_train.yaml": _sha(EVAL_DIR / "routing_train.yaml"),
             "routing_val.yaml": _sha(EVAL_DIR / "routing_val.yaml"),
-            "routing_heldout.yaml_not_used": True,
             "cases": len(cases),
         },
         "hyperparameters": {"C": c, "age_scale": age_scale, "age_features": AGE_FEATURES},
@@ -426,5 +425,8 @@ def run_train_router(args: argparse.Namespace) -> int:
     Returns:
         ``0`` on success.
     """
-    train_router(Path(args.out) if args.out else DEFAULT_ARTIFACT, seed=args.seed)
+    embedder = FastEmbedder(args.embedding_model) if args.embedding_model else None
+    train_router(
+        Path(args.out) if args.out else DEFAULT_ARTIFACT, embedder=embedder, seed=args.seed
+    )
     return 0

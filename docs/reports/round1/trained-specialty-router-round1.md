@@ -1,5 +1,8 @@
 # Replacing hand-tuned routing thresholds with a trained, calibrated classifier: an experimental report
 
+> **Archived: round 1 of this experiment (812 training/validation cases).** It is kept unchanged for the record, apart from this note. Round 2 doubled the data, added a fresh held-out test set, studied hyperparameters, and is the current report: [../trained-specialty-router.md](../trained-specialty-router.md). Note that the datasets in `eval/` have since grown, so re-running the round 1 scripts no longer reproduces round 1 exactly; the round 1 artifact is `models/routing_classifier.v1.*` and its raw results are in the JSON files next to this report.
+
+
 Clinic Agent project, GitHub issue #39. Experiments run on 18 October 2026. Branch `feat/trained-specialty-router`.
 
 ## Abstract

@@ -195,13 +195,20 @@ def test_get_router_model_returns_none_when_unusable(tmp_path: Path) -> None:
     assert get_router_model("ok", "a-model", {"general_medicine"}, tmp_path) is not None
 
 
-def test_committed_artifact_is_compatible_with_the_configuration() -> None:
-    """The released artifact matches the configured embedding model and clinic specialties."""
+def test_committed_artifacts_are_compatible_with_the_configuration() -> None:
+    """Every released artifact loads; the default policy's artifact matches the configuration."""
     policy = get_routing_policy()
-    model = RouterModel.load(REPO_ROOT / "models" / "routing_classifier.v1")
-    model.check_compatible(get_settings().embedding_model, {"general_medicine", "ent"})
-    assert model.classes == list(CLASSES)
-    assert 0.5 <= policy.router.p_min <= 1.0 or policy.router.kind == "similarity"
+    codes = {"general_medicine", "ent"}
+    for name in ("routing_classifier.v1", "routing_classifier.v2"):
+        model = RouterModel.load(REPO_ROOT / "models" / name)
+        assert model.classes == list(CLASSES)
+        model.check_compatible("BAAI/bge-small-en-v1.5", codes)
+    assert policy.router.kind == "classifier"
+    active = RouterModel.load(REPO_ROOT / policy.router.artifact)
+    active.check_compatible(get_settings().embedding_model, codes)
+    # The policy's threshold is the one chosen by cross-validation and recorded in the artifact.
+    assert policy.router.p_min == active.metadata["recommended_policy"]["p_min"]
+    assert policy.router.delta_include == active.metadata["recommended_policy"]["delta_include"]
 
 
 def test_dataset_is_valid_and_isolated() -> None:
@@ -209,13 +216,15 @@ def test_dataset_is_valid_and_isolated() -> None:
     splits = load_all()
     report = validate(splits)
     assert report.problems == []
-    assert len(splits["train"]) >= 600 and len(splits["val"]) >= 200 and len(splits["test"]) >= 200
+    assert len(splits["train"]) >= 1100 and len(splits["val"]) >= 300
+    assert len(splits["test"]) >= 200 and len(splits["heldout"]) >= 200
     for split_cases in splits.values():
         assert {primary_label(c) for c in split_cases} == set(CLASSES)
-    # Every unsupported (out_of_scope) case resolves to the default specialty.
+    # Every unsupported (out_of_scope) case resolves to the default specialty first.
     for case in load_split("train"):
         if primary_label(case) == "out_of_scope":
-            assert case.acceptable == ["general_medicine"]
+            assert case.acceptable[0] == "general_medicine"
+            assert "out_of_scope" not in case.acceptable
 
 
 def test_training_is_reproducible_with_a_fixed_seed(tmp_path: Path, monkeypatch) -> None:  # noqa: ANN001
