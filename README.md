@@ -51,7 +51,8 @@ The startup log line `app.started` shows `llm_available=True` when it is on. Def
 | `uv run clinic-agent add-leave --doctor rao --from 2026-10-26 --to 2026-10-27` | Block a doctor's time and list conflicting appointments |
 | `uv run clinic-agent purge` | Close idle intakes, expire stale offers, delete dead sessions (run it periodically) |
 | `uv run clinic-agent prompts-check [--record-new]` | Validate prompt files against their recorded hashes |
-| `uv run clinic-agent eval-routing [--sweep] [--rerank]` | Evaluate specialty routing on the labeled cases |
+| `uv run clinic-agent eval-routing [--sweep] [--rerank] [--router similarity\|classifier\|both]` | Evaluate specialty routing on the labeled cases; `--router` compares the trained classifier on the test split |
+| `uv run clinic-agent train-router` | Train and calibrate the optional specialty classifier (`models/routing_classifier.v1.*`) |
 | `uv run clinic-agent eval-prompts --versions v1,v2` | Compare prompt versions on the labeled cases (live LLM, cached and throttled) |
 
 ## Tests and checks
@@ -67,7 +68,7 @@ The tests create the schema in `clinic_agent_test` through the real Alembic migr
 
 ## Evaluation
 
-`eval/routing_cases.yaml` and `eval/enrichment_cases.yaml` hold labeled cases; reports are written to `eval/reports/` and committed. The labels were drafted by the developer and must be reviewed by a clinician before the numbers are treated as ground truth. Prompt files in `prompts/` are immutable once released: to change a prompt add a new version file, evaluate it with `eval-prompts`, and only then point `config/prompts.yaml` at it. Routing thresholds live in versioned files (`config/routing_policy.v*.yaml`, selected by `ROUTING_POLICY_FILE`).
+`eval/routing_cases.yaml` and `eval/enrichment_cases.yaml` hold labeled cases; reports are written to `eval/reports/` and committed. The labels were drafted by the developer and must be reviewed by a clinician before the numbers are treated as ground truth. Prompt files in `prompts/` are immutable once released: to change a prompt add a new version file, evaluate it with `eval-prompts`, and only then point `config/prompts.yaml` at it. Routing thresholds live in versioned files (`config/routing_policy.v*.yaml`, selected by `ROUTING_POLICY_FILE`). Policy v3 swaps the thresholds for a trained classifier; it is opt-in, and v2 stays the default (see [the experiment report](docs/reports/trained-specialty-router.md) and `eval/ROUTER_DATASET.md`).
 
 ## Configuration
 
