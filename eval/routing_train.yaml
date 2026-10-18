@@ -608,3 +608,596 @@ cases:
   - {id: tr-gm-142, concern: "I fall asleep during meetings and my memory is foggy", age: 36, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: x-g-tired2}
   - {id: tr-gm-143, concern: "a tight cough that keeps me up and I can hear a rattle when I breathe", age: 45, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: x-g-chest2}
   - {id: tr-gm-144, concern: "I feel queasy after every meal this week", age: 50, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: x-g-nausea2}
+  - {id: tr2-de-001, concern: "an itchy rash on my stomach and sides that came out after a hot day", age: 33, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-itch1}
+  - {id: tr2-de-002, concern: "i have red itchy bumps all over my arms and they keep me awake", age: 47, label: dermatology, acceptable: [dermatology], tags: [dictated], family: n-d-itch1}
+  - {id: tr2-de-003, concern: "pruritic rash trunk x1wk", age: 26, label: dermatology, acceptable: [dermatology], tags: [abbrev], family: n-d-itch1}
+  - {id: tr2-de-004, concern: "I scratch until I bleed and my skin looks inflamed", age: 51, label: dermatology, acceptable: [dermatology], tags: [indirect], family: n-d-itch1}
+  - {id: tr2-de-005, concern: "patches of dry, itchy, inflamed skin behind my knees", age: 29, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-ecz1}
+  - {id: tr2-de-006, concern: "my eczema is oozing and the skin on my hands is cracked", age: 41, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-ecz1}
+  - {id: tr2-de-007, concern: "atopic dermatitis flare, emollients not helping", age: 36, label: dermatology, acceptable: [dermatology], tags: [abbrev], family: n-d-ecz1}
+  - {id: tr2-de-008, concern: "the skin inside my elbows is red, rough and itches constantly", age: 22, label: dermatology, acceptable: [dermatology], tags: [indirect], family: n-d-ecz1}
+  - {id: tr2-de-009, concern: "I get large painful pimples on my chin before every period", age: 20, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-acne1}
+  - {id: tr2-de-010, concern: "cystic acne", age: 24, label: dermatology, acceptable: [dermatology], tags: [terse], family: n-d-acne1}
+  - {id: tr2-de-011, concern: "I have acne on my face and chest that is making me self-conscious", age: 18, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-acne1}
+  - {id: tr2-de-012, concern: "I have tried every over the counter wash and cream and my acne is still covering my cheeks and leaving dark scars", age: 28, label: dermatology, acceptable: [dermatology], tags: [rambling], family: n-d-acne1}
+  - {id: tr2-de-013, concern: "bad acne and oily skin", age: 16, label: dermatology, acceptable: [dermatology, pediatrics], tags: [plain, pediatric], family: n-d-acne1}
+  - {id: tr2-de-014, concern: "my hair has become very thin on top over the past year", age: 35, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hair1}
+  - {id: tr2-de-015, concern: "I am losing a lot of hair after a stressful few months", age: 29, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hair1}
+  - {id: tr2-de-016, concern: "I can see my scalp through my hair in photos", age: 42, label: dermatology, acceptable: [dermatology], tags: [indirect], family: n-d-hair1}
+  - {id: tr2-de-017, concern: "I have patchy bald spots on my head and in my beard", age: 31, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hair1}
+  - {id: tr2-de-018, concern: "a mole on my back has become raised and dark", age: 53, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-mole1}
+  - {id: tr2-de-019, concern: "I have a new mole that is growing and has an irregular edge", age: 46, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-mole1}
+  - {id: tr2-de-020, concern: "full body mole check because I burn easily", age: 61, label: dermatology, acceptable: [dermatology], tags: [nonclinical], family: n-d-mole1}
+  - {id: tr2-de-021, concern: "atypical naevus, monitor", age: 39, label: dermatology, acceptable: [dermatology], tags: [abbrev], family: n-d-mole1}
+  - {id: tr2-de-022, concern: "athlete's foot that keeps coming back", age: 38, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-fung1}
+  - {id: tr2-de-023, concern: "itchy circular patches on my body that are scaly at the edge", age: 30, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-fung1}
+  - {id: tr2-de-024, concern: "the nail on my big toe is thick, yellow and crumbly", age: 52, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-nail1}
+  - {id: tr2-de-025, concern: "my nails have ridges and white spots", age: 45, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-nail1}
+  - {id: tr2-de-026, concern: "scaly red plaques on my knees and lower back", age: 40, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-psor1}
+  - {id: tr2-de-027, concern: "my scalp is covered in thick silvery scale", age: 55, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-psor1}
+  - {id: tr2-de-028, concern: "psoriasis flare, ?topical steroid", age: 34, label: dermatology, acceptable: [dermatology], tags: [abbrev], family: n-d-psor1}
+  - {id: tr2-de-029, concern: "itchy welts that appear and disappear all over my body", age: 28, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hives1}
+  - {id: tr2-de-030, concern: "i come up in big red lumps every evening they itch so badly", age: 35, label: dermatology, acceptable: [dermatology], tags: [dictated], family: n-d-hives1}
+  - {id: tr2-de-031, concern: "swollen itchy rash after eating shrimp", age: 24, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hives1}
+  - {id: tr2-de-032, concern: "warts on my fingers that have been there for months", age: 21, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-wart1}
+  - {id: tr2-de-033, concern: "a small hard lump on the sole of my foot that hurts when I walk", age: 33, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-wart1}
+  - {id: tr2-de-034, concern: "my scalp flakes constantly and itches", age: 36, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-dand1}
+  - {id: tr2-de-035, concern: "there are white flakes on all my dark clothes", age: 29, label: dermatology, acceptable: [dermatology], tags: [indirect], family: n-d-dand1}
+  - {id: tr2-de-036, concern: "brown patches on my forehead and cheeks that have grown", age: 40, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-pigm1}
+  - {id: tr2-de-037, concern: "white patches have appeared on my hands and face", age: 36, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-pigm1}
+  - {id: tr2-de-038, concern: "treatment for dark spots after acne", age: 32, label: dermatology, acceptable: [dermatology], tags: [nonclinical], family: n-d-pigm1}
+  - {id: tr2-de-039, concern: "a painful swollen lump in my armpit with pus", age: 27, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-boil1}
+  - {id: tr2-de-040, concern: "recurring boils on my thighs", age: 38, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-boil1}
+  - {id: tr2-de-041, concern: "a tender red bump on my back that keeps growing", age: 44, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-boil1}
+  - {id: tr2-de-042, concern: "I got badly sunburnt and my skin is blistered and peeling", age: 25, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-sun1}
+  - {id: tr2-de-043, concern: "I get a rash on my arms every time I go out in the sun", age: 36, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-sun1}
+  - {id: tr2-de-044, concern: "persistent redness across my nose and cheeks with pimples", age: 49, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-rosa1}
+  - {id: tr2-de-045, concern: "my face burns and goes red after hot drinks and spicy food", age: 53, label: dermatology, acceptable: [dermatology], tags: [indirect], family: n-d-rosa1}
+  - {id: tr2-de-046, concern: "a smooth lump under the skin on my neck", age: 32, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-cyst1}
+  - {id: tr2-de-047, concern: "a soft painless lump on my forearm that moves under the skin", age: 45, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-cyst1}
+  - {id: tr2-de-048, concern: "I sweat so much from my hands that I can't hold a pen", age: 28, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-sweat1}
+  - {id: tr2-de-049, concern: "blisters on my lip that crust over, I get them a few times a year", age: 26, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-cold1}
+  - {id: tr2-de-050, concern: "recurrent cold sores", age: 41, label: dermatology, acceptable: [dermatology], tags: [terse], family: n-d-cold1}
+  - {id: tr2-de-051, concern: "a red itchy rash where I wore a new watch", age: 34, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-contact1}
+  - {id: tr2-de-052, concern: "my hands came out in an itchy rash after using a new cleaning product", age: 29, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-contact1}
+  - {id: tr2-de-053, concern: "the skin on my hands is dry, red and splitting", age: 33, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hand1}
+  - {id: tr2-de-054, concern: "a scaly patch on my cheek that bleeds sometimes and does not heal", age: 67, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-lesion1}
+  - {id: tr2-de-055, concern: "a shiny pearly bump on my face that keeps growing", age: 72, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-lesion1}
+  - {id: tr2-de-056, concern: "a sore on my shin that will not heal", age: 74, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-leg1}
+  - {id: tr2-de-057, concern: "cracked bleeding heels", age: 57, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-heel1}
+  - {id: tr2-de-058, concern: "keloid scar on my ear that keeps growing", age: 25, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-scar1}
+  - {id: tr2-de-059, concern: "treatment for stretch marks", age: 27, label: dermatology, acceptable: [dermatology], tags: [nonclinical], family: n-d-stretch1}
+  - {id: tr2-de-060, concern: "bed bug bites in lines on my arms", age: 30, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-bite1}
+  - {id: tr2-de-061, concern: "itchy blisters on my legs from insect bites", age: 35, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-bite1}
+  - {id: tr2-de-062, concern: "an intense itch between my fingers and on my wrists that is worse at night", age: 28, label: dermatology, acceptable: [dermatology], tags: [hard_negative], family: n-d-scabies}
+  - {id: tr2-de-063, concern: "a burning band of blisters on one side of my chest", age: 62, label: dermatology, acceptable: [dermatology], tags: [hard_negative], family: n-d-shingles1}
+  - {id: tr2-de-064, concern: "a butterfly rash on my face and painful joints", age: 33, label: dermatology, acceptable: [dermatology, general_medicine], tags: [multi_system], family: n-d-lupus1}
+  - {id: tr2-de-065, concern: "patches of skin have lost their colour", age: 31, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-vitiligo}
+  - {id: tr2-de-066, concern: "brown patches on my cheeks since my pregnancy", age: 37, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-melasma1}
+  - {id: tr2-de-067, concern: "ingrown hairs on my beard area that get infected", age: 24, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-ingrown1}
+  - {id: tr2-de-068, concern: "an ingrown toenail that is red and painful", age: 29, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-ingrown2}
+  - {id: tr2-de-069, concern: "blisters on my feet after a long walk that have burst", age: 40, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-blister1}
+  - {id: tr2-de-070, concern: "I wake up with scratch marks on my legs", age: 70, label: dermatology, acceptable: [dermatology], tags: [indirect], family: n-d-dryskin1}
+  - {id: tr2-de-071, concern: "greasy flaky patches next to my nose and eyebrows", age: 38, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-sebor1}
+  - {id: tr2-de-072, concern: "small red pus filled bumps on my thighs after shaving", age: 27, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-folliculitis}
+  - {id: tr2-de-073, concern: "I got an itchy swollen rash on my scalp and neck after dyeing my hair", age: 39, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hairdye}
+  - {id: tr2-de-074, concern: "my skin is red and burning where a chemical splashed on it", age: 43, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-chemical}
+  - {id: tr2-de-075, concern: "my new tattoo is red, swollen and oozing", age: 26, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-tattoo1}
+  - {id: tr2-de-076, concern: "excessive sweating in my armpits that stains my shirts", age: 22, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-hyperhid}
+  - {id: tr2-de-077, concern: "a dark line under my thumbnail", age: 37, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-nail2}
+  - {id: tr2-de-078, concern: "thick hard skin on my feet that cracks", age: 59, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-callus}
+  - {id: tr2-de-079, concern: "itchy red rash in my groin and between my buttocks", age: 34, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-genital}
+  - {id: tr2-de-080, concern: "dark skin folds in my neck and armpits", age: 30, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-axilla}
+  - {id: tr2-de-081, concern: "rough bumps on the backs of my arms", age: 19, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-chickenskin}
+  - {id: tr2-de-082, concern: "i have a spot on my leg that bleeds when i scratch it and wont heal", age: 47, label: dermatology, acceptable: [dermatology], tags: [dictated], family: n-d-mole2}
+  - {id: tr2-de-083, concern: "my face is red and flaky around my eyes", age: 49, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-eczema3}
+  - {id: tr2-de-084, concern: "hair loss treatment", age: 25, label: dermatology, acceptable: [dermatology], tags: [nonclinical], family: n-d-hair2}
+  - {id: tr2-de-085, concern: "my skin is so itchy and dry I can't sleep", age: 77, label: dermatology, acceptable: [dermatology], tags: [plain], family: n-d-itch-old}
+  - {id: tr2-en-001, concern: "a throbbing pain in my left ear and I cannot hear well on that side", age: 31, label: ent, acceptable: [ent], tags: [plain], family: n-e-ear1}
+  - {id: tr2-en-002, concern: "my ear hurts really badly at night and feels blocked", age: 43, label: ent, acceptable: [ent], tags: [dictated], family: n-e-ear1}
+  - {id: tr2-en-003, concern: "R otalgia x3d + muffled hearing", age: 27, label: ent, acceptable: [ent], tags: [abbrev], family: n-e-ear1}
+  - {id: tr2-en-004, concern: "I keep pressing on my ear to relieve the pressure", age: 36, label: ent, acceptable: [ent], tags: [indirect], family: n-e-ear1}
+  - {id: tr2-en-005, concern: "my ear is red, itchy and sore after swimming", age: 24, label: ent, acceptable: [ent], tags: [plain], family: n-e-ear2}
+  - {id: tr2-en-006, concern: "water got trapped in my ear and it will not clear", age: 38, label: ent, acceptable: [ent], tags: [plain], family: n-e-ear2}
+  - {id: tr2-en-007, concern: "pus is coming out of my ear", age: 66, label: ent, acceptable: [ent], tags: [plain], family: n-e-ear3}
+  - {id: tr2-en-008, concern: "a clear fluid keeps leaking from my ear", age: 48, label: ent, acceptable: [ent], tags: [plain], family: n-e-ear3}
+  - {id: tr2-en-009, concern: "my ears feel plugged with wax", age: 58, label: ent, acceptable: [ent], tags: [plain], family: n-e-wax1}
+  - {id: tr2-en-010, concern: "I cannot hear properly and my own voice sounds boomy", age: 64, label: ent, acceptable: [ent], tags: [indirect], family: n-e-wax1}
+  - {id: tr2-en-011, concern: "ear syringing", age: 45, label: ent, acceptable: [ent], tags: [nonclinical], family: n-e-wax1}
+  - {id: tr2-en-012, concern: "I find it hard to hear what people are saying", age: 70, label: ent, acceptable: [ent], tags: [plain], family: n-e-hear1}
+  - {id: tr2-en-013, concern: "my family says I am losing my hearing", age: 63, label: ent, acceptable: [ent], tags: [third_person], family: n-e-hear1}
+  - {id: tr2-en-014, concern: "I woke up and cannot hear out of my right ear", age: 59, label: ent, acceptable: [ent], tags: [plain], family: n-e-hear1}
+  - {id: tr2-en-015, concern: "hearing test", age: 74, label: ent, acceptable: [ent], tags: [nonclinical], family: n-e-hear1}
+  - {id: tr2-en-016, concern: "a ringing noise in my ears that never stops", age: 52, label: ent, acceptable: [ent], tags: [plain], family: n-e-tinn1}
+  - {id: tr2-en-017, concern: "I hear a hissing in both ears all day and it is worse at night and it is driving me mad", age: 44, label: ent, acceptable: [ent], tags: [rambling], family: n-e-tinn1}
+  - {id: tr2-en-018, concern: "my ears feel full and pop all the time", age: 33, label: ent, acceptable: [ent], tags: [plain], family: n-e-full1}
+  - {id: tr2-en-019, concern: "there is pressure in my ear after a flight", age: 41, label: ent, acceptable: [ent], tags: [plain], family: n-e-full1}
+  - {id: tr2-en-020, concern: "I have facial pain and a blocked nose that has lasted a month", age: 34, label: ent, acceptable: [ent], tags: [plain], family: n-e-sinus1}
+  - {id: tr2-en-021, concern: "my face feels heavy around the eyes and cheeks and i have a thick runny nose", age: 28, label: ent, acceptable: [ent], tags: [dictated], family: n-e-sinus1}
+  - {id: tr2-en-022, concern: "chronic rhinosinusitis symptoms", age: 46, label: ent, acceptable: [ent], tags: [abbrev], family: n-e-sinus1}
+  - {id: tr2-en-023, concern: "I get a sinus infection every few months", age: 39, label: ent, acceptable: [ent], tags: [plain], family: n-e-sinus1}
+  - {id: tr2-en-024, concern: "I have had a blocked nose for as long as I can remember", age: 29, label: ent, acceptable: [ent], tags: [plain], family: n-e-nose1}
+  - {id: tr2-en-025, concern: "my nose is always running and blocked", age: 35, label: ent, acceptable: [ent], tags: [plain], family: n-e-nose1}
+  - {id: tr2-en-026, concern: "I cannot breathe through one nostril", age: 51, label: ent, acceptable: [ent], tags: [plain], family: n-e-nose1}
+  - {id: tr2-en-027, concern: "I broke my nose a while ago and now it is blocked and crooked", age: 43, label: ent, acceptable: [ent], tags: [plain], family: n-e-nose2}
+  - {id: tr2-en-028, concern: "my nose looks bent and I find it hard to breathe", age: 26, label: ent, acceptable: [ent], tags: [plain], family: n-e-nose2}
+  - {id: tr2-en-029, concern: "something is growing inside my nose and blocking it", age: 55, label: ent, acceptable: [ent], tags: [plain], family: n-e-nose3}
+  - {id: tr2-en-030, concern: "my nose bleeds without any reason", age: 23, label: ent, acceptable: [ent], tags: [plain], family: n-e-bleed1}
+  - {id: tr2-en-031, concern: "repeated nosebleeds in the morning", age: 61, label: ent, acceptable: [ent], tags: [plain], family: n-e-bleed1}
+  - {id: tr2-en-032, concern: "recurrent epistaxis", age: 37, label: ent, acceptable: [ent], tags: [abbrev], family: n-e-bleed1}
+  - {id: tr2-en-033, concern: "I cannot smell anything", age: 42, label: ent, acceptable: [ent], tags: [plain], family: n-e-smell1}
+  - {id: tr2-en-034, concern: "everything tastes of nothing since my cold", age: 35, label: ent, acceptable: [ent], tags: [indirect], family: n-e-smell1}
+  - {id: tr2-en-035, concern: "my tonsils are huge and sore", age: 20, label: ent, acceptable: [ent], tags: [plain], family: n-e-tonsil1}
+  - {id: tr2-en-036, concern: "I keep getting tonsillitis", age: 17, label: ent, acceptable: [ent, pediatrics], tags: [plain, pediatric], family: n-e-tonsil1}
+  - {id: tr2-en-037, concern: "tonsil removal consultation", age: 30, label: ent, acceptable: [ent], tags: [nonclinical], family: n-e-tonsil1}
+  - {id: tr2-en-038, concern: "a sore throat for weeks that is not getting better", age: 40, label: ent, acceptable: [ent], tags: [plain], family: n-e-throat1}
+  - {id: tr2-en-039, concern: "long standing sore throat", age: 33, label: ent, acceptable: [ent], tags: [terse], family: n-e-throat1}
+  - {id: tr2-en-040, concern: "I wake up with a dry sore throat every day", age: 50, label: ent, acceptable: [ent], tags: [indirect], family: n-e-throat1}
+  - {id: tr2-en-041, concern: "I have been hoarse for two months", age: 55, label: ent, acceptable: [ent], tags: [plain], family: n-e-hoarse1}
+  - {id: tr2-en-042, concern: "my voice keeps breaking and giving out", age: 48, label: ent, acceptable: [ent], tags: [plain], family: n-e-hoarse1}
+  - {id: tr2-en-043, concern: "dysphonia x8wks, smoker", age: 62, label: ent, acceptable: [ent], tags: [abbrev], family: n-e-hoarse1}
+  - {id: tr2-en-044, concern: "it hurts to swallow and food feels stuck", age: 60, label: ent, acceptable: [ent], tags: [plain], family: n-e-swallow1}
+  - {id: tr2-en-045, concern: "I have to drink water with every bite", age: 65, label: ent, acceptable: [ent], tags: [indirect], family: n-e-swallow1}
+  - {id: tr2-en-046, concern: "it feels like something is stuck in my throat but I can eat fine", age: 36, label: ent, acceptable: [ent], tags: [plain], family: n-e-lump1}
+  - {id: tr2-en-047, concern: "lump in throat sensation", age: 41, label: ent, acceptable: [ent], tags: [terse], family: n-e-lump1}
+  - {id: tr2-en-048, concern: "I snore loudly and wake up gasping", age: 51, label: ent, acceptable: [ent], tags: [plain], family: n-e-snore1}
+  - {id: tr2-en-049, concern: "my wife says I snore so loudly she sleeps in another room", age: 47, label: ent, acceptable: [ent], tags: [third_person], family: n-e-snore1}
+  - {id: tr2-en-050, concern: "I wake up with a dry mouth and a headache and I snore", age: 38, label: ent, acceptable: [ent], tags: [plain], family: n-e-snore1}
+  - {id: tr2-en-051, concern: "I sneeze in fits and my nose streams", age: 25, label: ent, acceptable: [ent], tags: [plain], family: n-e-allergic1}
+  - {id: tr2-en-052, concern: "constant stuffy nose and itchy nose and throat", age: 32, label: ent, acceptable: [ent], tags: [plain], family: n-e-allergic1}
+  - {id: tr2-en-053, concern: "allergic rhinitis, uncontrolled on antihistamines", age: 30, label: ent, acceptable: [ent], tags: [abbrev], family: n-e-allergic1}
+  - {id: tr2-en-054, concern: "mucus keeps running down the back of my throat", age: 36, label: ent, acceptable: [ent], tags: [plain], family: n-e-pnd1}
+  - {id: tr2-en-055, concern: "catarrh", age: 29, label: ent, acceptable: [ent], tags: [terse], family: n-e-pnd1}
+  - {id: tr2-en-056, concern: "spinning attacks with a blocked feeling and ringing in one ear", age: 53, label: ent, acceptable: [ent, general_medicine], tags: [hard_negative], family: n-e-ver1}
+  - {id: tr2-en-057, concern: "I go dizzy and my hearing drops in my left ear", age: 49, label: ent, acceptable: [ent, general_medicine], tags: [hard_negative], family: n-e-ver1}
+  - {id: tr2-en-058, concern: "I can feel a swelling at the side of my neck", age: 44, label: ent, acceptable: [ent, general_medicine], tags: [hard_negative], family: n-e-neck1}
+  - {id: tr2-en-059, concern: "a painless lump in my neck that has been growing", age: 38, label: ent, acceptable: [ent, general_medicine], tags: [hard_negative], family: n-e-neck1}
+  - {id: tr2-en-060, concern: "my ear piercing is infected and swollen", age: 21, label: ent, acceptable: [ent], tags: [plain], family: n-e-pierce1}
+  - {id: tr2-en-061, concern: "I damaged my ear with a cotton bud and it is bleeding", age: 34, label: ent, acceptable: [ent], tags: [plain], family: n-e-bud1}
+  - {id: tr2-en-062, concern: "my ears itch deep inside", age: 46, label: ent, acceptable: [ent], tags: [plain], family: n-e-itch1}
+  - {id: tr2-en-063, concern: "the inside of my nose is dry and crusty", age: 58, label: ent, acceptable: [ent], tags: [plain], family: n-e-dry1}
+  - {id: tr2-en-064, concern: "a bad taste in my mouth and a dry throat", age: 56, label: ent, acceptable: [ent], tags: [plain], family: n-e-taste1}
+  - {id: tr2-en-065, concern: "my mouth is always dry at night and my throat is sore in the morning", age: 35, label: ent, acceptable: [ent], tags: [plain], family: n-e-mouth1}
+  - {id: tr2-en-066, concern: "I am a singer and my voice cracks on high notes", age: 31, label: ent, acceptable: [ent], tags: [plain], family: n-e-voice1}
+  - {id: tr2-en-067, concern: "I lose my voice after talking at work", age: 40, label: ent, acceptable: [ent], tags: [plain], family: n-e-voice1}
+  - {id: tr2-en-068, concern: "I need an ENT specialist appointment", age: 54, label: ent, acceptable: [ent], tags: [nonclinical], family: n-e-refer1}
+  - {id: tr2-en-069, concern: "referral for an ear, nose and throat check", age: 47, label: ent, acceptable: [ent], tags: [nonclinical], family: n-e-refer1}
+  - {id: tr2-en-070, concern: "a blocked nose that has lasted weeks after a cold", age: 37, label: ent, acceptable: [ent], tags: [hard_negative], family: n-e-cold1}
+  - {id: tr2-en-071, concern: "my ears hurt every time the plane lands", age: 36, label: ent, acceptable: [ent], tags: [plain], family: n-e-flight1}
+  - {id: tr2-en-072, concern: "my right ear will not pop", age: 29, label: ent, acceptable: [ent], tags: [plain], family: n-e-pop1}
+  - {id: tr2-en-073, concern: "I feel unsteady and my hearing seems worse on one side", age: 60, label: ent, acceptable: [ent, general_medicine], tags: [hard_negative], family: n-e-balance1}
+  - {id: tr2-en-074, concern: "I clear my throat all day and feel a lump after meals", age: 45, label: ent, acceptable: [ent], tags: [plain], family: n-e-reflux-throat}
+  - {id: tr2-en-075, concern: "I have a tickly cough from my throat and my voice is rough", age: 50, label: ent, acceptable: [ent], tags: [plain], family: n-e-cough-throat}
+  - {id: tr2-en-076, concern: "my cheek is swollen under my ear when I eat", age: 52, label: ent, acceptable: [ent], tags: [plain], family: n-e-saliva}
+  - {id: tr2-en-077, concern: "I was told I have a deviated septum", age: 31, label: ent, acceptable: [ent], tags: [plain], family: n-e-septum}
+  - {id: tr2-en-078, concern: "my nose hurts and is swollen after I was hit playing football", age: 22, label: ent, acceptable: [ent], tags: [plain], family: n-e-cartilage}
+  - {id: tr2-en-079, concern: "headaches over my eyes that get worse when I bend forward and my nose is blocked", age: 45, label: ent, acceptable: [ent], tags: [plain], family: n-e-sinus-head}
+  - {id: tr2-en-080, concern: "I keep smelling a burning smell that is not there", age: 58, label: ent, acceptable: [ent], tags: [plain], family: n-e-smell2}
+  - {id: tr2-en-081, concern: "the hole in my earlobe has split and is sore", age: 28, label: ent, acceptable: [ent], tags: [plain], family: n-e-earlobe}
+  - {id: tr2-en-082, concern: "a tender swelling behind my ear", age: 40, label: ent, acceptable: [ent], tags: [plain], family: n-e-mastoid}
+  - {id: tr2-en-083, concern: "I work with loud machinery and my ears ring after work", age: 36, label: ent, acceptable: [ent], tags: [plain], family: n-e-noise}
+  - {id: tr2-en-084, concern: "I need an audiogram", age: 66, label: ent, acceptable: [ent], tags: [nonclinical], family: n-e-hearing-test}
+  - {id: tr2-en-085, concern: "clicking in my ear when I chew", age: 35, label: ent, acceptable: [ent], tags: [plain], family: n-e-ear-pop2}
+  - {id: tr2-en-086, concern: "my throat is sore and I can see white patches", age: 21, label: ent, acceptable: [ent], tags: [plain], family: n-e-throat-white}
+  - {id: tr2-en-087, concern: "something is hanging at the back of my throat and I keep gagging", age: 27, label: ent, acceptable: [ent], tags: [plain], family: n-e-uvula}
+  - {id: tr2-en-088, concern: "pain inside my nose and crusting", age: 33, label: ent, acceptable: [ent], tags: [plain], family: n-e-nose-pain}
+  - {id: tr2-en-089, concern: "my voice has become deeper and rough over some weeks", age: 49, label: ent, acceptable: [ent], tags: [plain], family: n-e-vocal}
+  - {id: tr2-gm-001, concern: "woke up with a fever and a pounding head and every muscle hurts", age: 27, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-fever1}
+  - {id: tr2-gm-002, concern: "pyrexia x2d with rigors", age: 58, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-fever1}
+  - {id: tr2-gm-003, concern: "my wife is burning up and shaking and she has been in bed since yesterday", age: 40, label: general_medicine, acceptable: [general_medicine], tags: [third_person], family: n-g-fever1}
+  - {id: tr2-gm-004, concern: "I have a temperature of 39 and feel awful", age: 19, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-fever1}
+  - {id: tr2-gm-005, concern: "it began with a tickle in my throat then my nose started running and now I am sneezing and my head feels heavy", age: 34, label: general_medicine, acceptable: [general_medicine], tags: [rambling], family: n-g-cold1}
+  - {id: tr2-gm-006, concern: "cold symptoms three days", age: 22, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-cold1}
+  - {id: tr2-gm-007, concern: "stuffy nose and sneezng and sore thorat", age: 46, label: general_medicine, acceptable: [general_medicine], tags: [typos], family: n-g-cold1}
+  - {id: tr2-gm-008, concern: "a cough with phlegm that has been bothering me every morning for months", age: 55, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-cough1}
+  - {id: tr2-gm-009, concern: "I wheeze a bit when I climb and cough up grey stuff in the mornings, I smoked for years", age: 63, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-cough1}
+  - {id: tr2-gm-010, concern: "had a chest infection last month and the cough just hasnt gone", age: 31, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-cough1}
+  - {id: tr2-gm-011, concern: "I need a new inhaler prescription", age: 24, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-asthma1}
+  - {id: tr2-gm-012, concern: "my asthma has been worse this week and I am using my blue inhaler a lot", age: 29, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-asthma1}
+  - {id: tr2-gm-013, concern: "asthma review + inhaler technique", age: 45, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-asthma1}
+  - {id: tr2-gm-014, concern: "my blood pressure tablets make me feel dizzy and I would like them reviewed", age: 59, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-bp1}
+  - {id: tr2-gm-015, concern: "I would like to have my blood pressure checked regularly", age: 66, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-bp1}
+  - {id: tr2-gm-016, concern: "my home monitor keeps saying 150 over 95 even when i am relaxed", age: 48, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-bp1}
+  - {id: tr2-gm-017, concern: "my fasting sugar was borderline at my last check and I want advice", age: 54, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-sugar1}
+  - {id: tr2-gm-018, concern: "T2DM review, feet check, bloods", age: 61, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-sugar1}
+  - {id: tr2-gm-019, concern: "I pee a lot, I am thirsty all the time and I heal slowly", age: 43, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-sugar1}
+  - {id: tr2-gm-020, concern: "follow up on my cholesterol and statin", age: 52, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-chol1}
+  - {id: tr2-gm-021, concern: "the lab said my cholesterol is very high, what should I do", age: 47, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-chol1}
+  - {id: tr2-gm-022, concern: "pain when I pass urine and it smells strong", age: 33, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-uti1}
+  - {id: tr2-gm-023, concern: "cystitis symptoms", age: 25, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-uti1}
+  - {id: tr2-gm-024, concern: "I keep rushing to the bathroom and it feels like I haven't finished", age: 41, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-uti1}
+  - {id: tr2-gm-025, concern: "burning urine with a fever and a dull ache in my lower back", age: 36, label: general_medicine, acceptable: [general_medicine], tags: [multi_system], family: n-g-kidneyinf}
+  - {id: tr2-gm-026, concern: "I have had diarrhoea and stomach cramps since eating chicken last night", age: 30, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-gastro1}
+  - {id: tr2-gm-027, concern: "for two days I have been going to the toilet every hour, I feel sick and I am scared I am dehydrated", age: 53, label: general_medicine, acceptable: [general_medicine], tags: [rambling], family: n-g-gastro1}
+  - {id: tr2-gm-028, concern: "threw up four times and my stomach hurts really bad", age: 21, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-gastro1}
+  - {id: tr2-gm-029, concern: "N+V+D x24h", age: 38, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-gastro1}
+  - {id: tr2-gm-030, concern: "my stomach cramps and I swing between diarrhoea and constipation", age: 34, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-ibs1}
+  - {id: tr2-gm-031, concern: "I plan every outing around where the toilets are because of my stomach", age: 42, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-ibs1}
+  - {id: tr2-gm-032, concern: "I get heartburn almost every day and antacids help for only a short time", age: 51, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-reflux1}
+  - {id: tr2-gm-033, concern: "acid comes up into my throat when i lie down", age: 44, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-reflux1}
+  - {id: tr2-gm-034, concern: "I feel sick all day and have no appetite", age: 37, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-nausea1}
+  - {id: tr2-gm-035, concern: "constant nausea", age: 28, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-nausea1}
+  - {id: tr2-gm-036, concern: "I get a headache every day around three o'clock", age: 32, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-headache1}
+  - {id: tr2-gm-037, concern: "my head has felt tight like a band for weeks and I can't concentrate and I am taking painkillers most days", age: 50, label: general_medicine, acceptable: [general_medicine], tags: [rambling], family: n-g-headache1}
+  - {id: tr2-gm-038, concern: "tension HA daily x3wks", age: 26, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-headache1}
+  - {id: tr2-gm-039, concern: "I almost passed out when I stood up in the shower", age: 68, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-dizzy1}
+  - {id: tr2-gm-040, concern: "i feel faint and sweaty when i get up too quickly", age: 57, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-dizzy1}
+  - {id: tr2-gm-041, concern: "light headed spells", age: 35, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-dizzy1}
+  - {id: tr2-gm-042, concern: "I have had no energy for months and nothing helps", age: 43, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-tired1}
+  - {id: tr2-gm-043, concern: "I need a long nap every afternoon and I used to run 5k", age: 31, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-tired1}
+  - {id: tr2-gm-044, concern: "ever since I had the virus in the spring I have never felt right, I am wiped out by lunchtime and my brain feels foggy", age: 56, label: general_medicine, acceptable: [general_medicine], tags: [rambling], family: n-g-tired1}
+  - {id: tr2-gm-045, concern: "I have been fatigued and breathless since I had covid", age: 39, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-fatigue-covid}
+  - {id: tr2-gm-046, concern: "I get exhausted after tiny tasks since the infection and can't concentrate", age: 47, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-fatigue-covid}
+  - {id: tr2-gm-047, concern: "I feel weak and tired and my nails are brittle", age: 34, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-anaemia1}
+  - {id: tr2-gm-048, concern: "?iron deficiency, fatigue, pallor", age: 41, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-anaemia1}
+  - {id: tr2-gm-049, concern: "I want my vitamin D and B12 levels checked", age: 45, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-vitd1}
+  - {id: tr2-gm-050, concern: "my bones ache and I never get out in the sun", age: 62, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-vitd1}
+  - {id: tr2-gm-051, concern: "my thyroid levels need checking, I am cold all the time and putting on weight", age: 49, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-thyroid1}
+  - {id: tr2-gm-052, concern: "i think my thyroid is under active my hair is thin and i feel sluggish", age: 37, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-thyroid1}
+  - {id: tr2-gm-053, concern: "I have lost a lot of weight and my appetite has gone", age: 60, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-weight1}
+  - {id: tr2-gm-054, concern: "unintentional wt loss 5kg/2mo", age: 52, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-weight1}
+  - {id: tr2-gm-055, concern: "I have gained a lot of weight in a year and want advice", age: 33, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-weight2}
+  - {id: tr2-gm-056, concern: "I wake up at night and cannot go back to sleep", age: 29, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-sleep1}
+  - {id: tr2-gm-057, concern: "I fall asleep fine but wake after two hours and then lie there worrying until the alarm goes off", age: 54, label: general_medicine, acceptable: [general_medicine], tags: [rambling], family: n-g-sleep1}
+  - {id: tr2-gm-058, concern: "poor sleep", age: 35, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-sleep1}
+  - {id: tr2-gm-059, concern: "work has been very stressful and I feel tense and tearful", age: 27, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-stress1}
+  - {id: tr2-gm-060, concern: "I'm snapping at my kids and my shoulders are always up by my ears", age: 39, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-stress1}
+  - {id: tr2-gm-061, concern: "I worry constantly and my stomach is always in knots", age: 30, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-anxiety1}
+  - {id: tr2-gm-062, concern: "i get really nervous before presentations and my heart races and hands sweat", age: 23, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-anxiety1}
+  - {id: tr2-gm-063, concern: "medical letter for my insurance saying I was unwell", age: 42, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-cert1}
+  - {id: tr2-gm-064, concern: "fitness certificate for a marathon", age: 35, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-cert1}
+  - {id: tr2-gm-065, concern: "medical for my driving licence", age: 24, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-cert1}
+  - {id: tr2-gm-066, concern: "passport medical form", age: 57, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-cert1}
+  - {id: tr2-gm-067, concern: "I have run out of my water tablets", age: 72, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-refill1}
+  - {id: tr2-gm-068, concern: "more of my thyroid tablets please", age: 58, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-refill1}
+  - {id: tr2-gm-069, concern: "annual physical with bloods and an ECG", age: 50, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-checkup1}
+  - {id: tr2-gm-070, concern: "pre-operative check before my surgery", age: 44, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-checkup1}
+  - {id: tr2-gm-071, concern: "flu vaccination please", age: 32, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-vaccine1}
+  - {id: tr2-gm-072, concern: "I need rabies and typhoid vaccines for travel", age: 40, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-vaccine1}
+  - {id: tr2-gm-073, concern: "shingles and pneumonia vaccine", age: 68, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-vaccine1}
+  - {id: tr2-gm-074, concern: "my heart pounds for a few minutes and then settles", age: 33, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-palp1}
+  - {id: tr2-gm-075, concern: "I sometimes feel my heartbeat in my neck when I lie down", age: 52, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-palp1}
+  - {id: tr2-gm-076, concern: "irregular heartbeat", age: 28, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-palp1}
+  - {id: tr2-gm-077, concern: "I get out of breath easily and I am putting on weight", age: 61, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-breath1}
+  - {id: tr2-gm-078, concern: "I have to stop and rest on the way up to my flat", age: 55, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-breath1}
+  - {id: tr2-gm-079, concern: "my feet swell up in the evening and the swelling goes down overnight", age: 64, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-legs1}
+  - {id: tr2-gm-080, concern: "swollen ankles", age: 70, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-legs1}
+  - {id: tr2-gm-081, concern: "I get drenched at night and wake up cold", age: 53, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-sweat1}
+  - {id: tr2-gm-082, concern: "sore throat, fever and a headache since yesterday", age: 25, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-throat1}
+  - {id: tr2-gm-083, concern: "sore throat, swollen glands, fever and I feel exhausted", age: 31, label: general_medicine, acceptable: [general_medicine], tags: [multi_system], family: n-g-throat1}
+  - {id: tr2-gm-084, concern: "ST + temp + malaise", age: 20, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-throat1}
+  - {id: tr2-gm-085, concern: "I want to quit smoking and need support", age: 46, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-smoke1}
+  - {id: tr2-gm-086, concern: "I drink every night and worry that it is too much", age: 49, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-alcohol1}
+  - {id: tr2-gm-087, concern: "I am constipated and bloated for a week", age: 38, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-const1}
+  - {id: tr2-gm-088, concern: "hard stools and straining", age: 62, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-const1}
+  - {id: tr2-gm-089, concern: "I have piles that hurt and sometimes bleed", age: 44, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-piles1}
+  - {id: tr2-gm-090, concern: "hiccups that will not stop", age: 36, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-hiccup1}
+  - {id: tr2-gm-091, concern: "painful ulcers in my mouth that keep coming back", age: 29, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-ulcer1}
+  - {id: tr2-gm-092, concern: "mouth ulcers", age: 41, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-ulcer1}
+  - {id: tr2-gm-093, concern: "my tongue is sore and red", age: 52, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-tongue1}
+  - {id: tr2-gm-094, concern: "I sneeze constantly and my eyes are itchy during pollen season", age: 26, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-allergy1}
+  - {id: tr2-gm-095, concern: "hay fever tablets", age: 33, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-allergy1}
+  - {id: tr2-gm-096, concern: "I got a swollen lip and itchy face after eating something", age: 23, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-allergy2}
+  - {id: tr2-gm-097, concern: "a bee sting that has swollen a lot and is hot", age: 30, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-bite1}
+  - {id: tr2-gm-098, concern: "I burnt my hand on the stove and it has blistered", age: 28, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-burn1}
+  - {id: tr2-gm-099, concern: "I cut my finger and it looks red and sore two days later", age: 35, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-cut1}
+  - {id: tr2-gm-100, concern: "I feel feverish and achy and my glands are up", age: 27, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-sprain-gm}
+  - {id: tr2-gm-101, concern: "I feel dizzy, thirsty and have a dry mouth after the heat", age: 24, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-dehyd1}
+  - {id: tr2-gm-102, concern: "I felt sick and faint after working outside in the sun", age: 31, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-heat1}
+  - {id: tr2-gm-103, concern: "I have been vomiting since a night out and still feel dreadful", age: 26, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-hangover}
+  - {id: tr2-gm-104, concern: "swollen glands in my neck and armpit and I am tired", age: 22, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-glands1}
+  - {id: tr2-gm-105, concern: "a lump in my armpit that is tender", age: 45, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-lump1}
+  - {id: tr2-gm-106, concern: "I itch all over, especially at night, and my skin looks yellow-ish", age: 63, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-itch1}
+  - {id: tr2-gm-107, concern: "an ache across my lower back and I feel like I have a temperature", age: 42, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-backache1}
+  - {id: tr2-gm-108, concern: "I get up three times at night to pass water", age: 65, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-urine-night}
+  - {id: tr2-gm-109, concern: "I am extremely thirsty all the time", age: 48, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-thirst1}
+  - {id: tr2-gm-110, concern: "my mother-in-law has no appetite and is losing weight", age: 70, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-appetite1}
+  - {id: tr2-gm-111, concern: "lipids high, discuss statin", age: 56, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-cholesterol2}
+  - {id: tr2-gm-112, concern: "I would like to know why my blood count was low", age: 36, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-bloods1}
+  - {id: tr2-gm-113, concern: "I want to discuss my blood test results", age: 51, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-results1}
+  - {id: tr2-gm-114, concern: "can you explain my urine test report", age: 44, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-results1}
+  - {id: tr2-gm-115, concern: "I started a new tablet and I feel sick and dizzy", age: 59, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-pill1}
+  - {id: tr2-gm-116, concern: "I developed a mild itchy rash a day after starting antibiotics", age: 38, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-rash-drug}
+  - {id: tr2-gm-117, concern: "I get diarrhoea and fever after coming back from a trip", age: 29, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-travelsick}
+  - {id: tr2-gm-118, concern: "hepatitis B vaccination course", age: 33, label: general_medicine, acceptable: [general_medicine], tags: [nonclinical], family: n-g-hepb}
+  - {id: tr2-gm-119, concern: "my colleague tested positive for flu and I want to know what to do", age: 34, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-contact}
+  - {id: tr2-gm-120, concern: "I am eighteen and have had a sore throat and fever for two days", age: 18, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-bpchild-adult}
+  - {id: tr2-gm-121, concern: "I am eighteen and constantly tired and sleeping badly", age: 18, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-tired-teen}
+  - {id: tr2-gm-122, concern: "I have had a feeling of pressure in my stomach and burping for about a month, no pain as such, just uncomfortable", age: 53, label: general_medicine, acceptable: [general_medicine], tags: [rambling], family: n-g-long1}
+  - {id: tr2-gm-123, concern: "general malaise", age: 41, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-misc1}
+  - {id: tr2-gm-124, concern: "I just feel unwell and run down and cannot say exactly why", age: 47, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-misc2}
+  - {id: tr2-gm-125, concern: "been feeling feverish on and off all week with a dull headache", age: 36, label: general_medicine, acceptable: [general_medicine], tags: [dictated], family: n-g-misc3}
+  - {id: tr2-gm-126, concern: "f/u after hospital discharge, meds reconciliation", age: 57, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-misc4}
+  - {id: tr2-gm-127, concern: "I feel tired and dizzy and my pulse seems slow", age: 61, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-hearing-gm}
+  - {id: tr2-gm-128, concern: "I feel tired, thirsty and my vision is a bit blurry", age: 39, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-eyes-gm}
+  - {id: tr2-gm-129, concern: "my GP said my pressure was high last time and I should be rechecked", age: 67, label: general_medicine, acceptable: [general_medicine], tags: [indirect], family: n-g-bp2}
+  - {id: tr2-gm-130, concern: "foot check and eye referral for my diabetes", age: 55, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-diab2}
+  - {id: tr2-gm-131, concern: "cough + sputum x5d, afebrile", age: 27, label: general_medicine, acceptable: [general_medicine], tags: [abbrev], family: n-g-cough2}
+  - {id: tr2-gm-132, concern: "I feel hot, achy and I have a dry cough", age: 44, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-flu3}
+  - {id: tr2-gm-133, concern: "my whole body aches and I have no energy", age: 59, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-ache1}
+  - {id: tr2-gm-134, concern: "aches all over", age: 48, label: general_medicine, acceptable: [general_medicine], tags: [terse], family: n-g-ache1}
+  - {id: tr2-gm-135, concern: "I get bloated and crampy after most meals", age: 31, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-ibs2}
+  - {id: tr2-gm-136, concern: "I get shaky and sweaty if I skip a meal", age: 50, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-sweet}
+  - {id: tr2-gm-137, concern: "my face flushes red and hot for no reason", age: 42, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-flush}
+  - {id: tr2-gm-138, concern: "I feel tired, cold and my periods are irregular and I am gaining weight", age: 30, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-hairgm}
+  - {id: tr2-gm-139, concern: "my blood pressure is high and I get headaches and a pounding in my ears", age: 56, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-tinnitus-gm}
+  - {id: tr2-gm-140, concern: "I have a cough, fever and my voice is gone", age: 43, label: general_medicine, acceptable: [general_medicine], tags: [hard_negative], family: n-g-hoarse-gm}
+  - {id: tr2-gm-141, concern: "I have aches in many joints and feel stiff and tired and have lost my appetite", age: 66, label: general_medicine, acceptable: [general_medicine], tags: [plain], family: n-g-pain1}
+  - {id: tr2-oo-001, concern: "a filling fell out and the tooth is sensitive to cold", age: 30, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-tooth1}
+  - {id: tr2-oo-002, concern: "my wisdom tooth is killing me and my jaw is swollen", age: 44, label: out_of_scope, acceptable: [general_medicine], tags: [dictated, unsupported], family: n-o-tooth1}
+  - {id: tr2-oo-003, concern: "dental abscess? swelling L jaw x2d", age: 23, label: out_of_scope, acceptable: [general_medicine], tags: [abbrev, unsupported], family: n-o-tooth1}
+  - {id: tr2-oo-004, concern: "I want to book a dental cleaning", age: 36, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-dental1}
+  - {id: tr2-oo-005, concern: "I need braces for my teeth", age: 29, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-dental1}
+  - {id: tr2-oo-006, concern: "denture fitting", age: 51, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-dental1}
+  - {id: tr2-oo-007, concern: "my gums bleed every time I brush and my breath smells", age: 47, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-gum1}
+  - {id: tr2-oo-008, concern: "I have something in my eye and it is watering and red", age: 40, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-eye1}
+  - {id: tr2-oo-009, concern: "I keep bumping into things on my left side", age: 55, label: out_of_scope, acceptable: [general_medicine], tags: [indirect, unsupported], family: n-o-eye1}
+  - {id: tr2-oo-010, concern: "my eyelid is swollen and sore and my eye is sticky", age: 32, label: out_of_scope, acceptable: [general_medicine], tags: [dictated, unsupported], family: n-o-eye1}
+  - {id: tr2-oo-011, concern: "cataract surgery consultation", age: 62, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-eye2}
+  - {id: tr2-oo-012, concern: "I see flashes of light and dark spots in my vision", age: 58, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-eye2}
+  - {id: tr2-oo-013, concern: "contact lens check", age: 24, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-eye3}
+  - {id: tr2-oo-014, concern: "my eyes are dry and burning from the computer", age: 45, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-eye3}
+  - {id: tr2-oo-015, concern: "I have missed two periods and feel sick in the mornings", age: 29, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-pregnant1}
+  - {id: tr2-oo-016, concern: "antenatal booking appointment", age: 33, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-pregnant1}
+  - {id: tr2-oo-017, concern: "positive pregnancy test this morning what do i do now", age: 26, label: out_of_scope, acceptable: [general_medicine], tags: [dictated, unsupported], family: n-o-pregnant1}
+  - {id: tr2-oo-018, concern: "I am 30 weeks pregnant and my ankles are very swollen", age: 31, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-pregnant2}
+  - {id: tr2-oo-019, concern: "I am pregnant and have bad back pain and cramps", age: 28, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-pregnant2}
+  - {id: tr2-oo-020, concern: "my periods are very heavy and painful", age: 42, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-gyn1}
+  - {id: tr2-oo-021, concern: "amenorrhoea x3 months", age: 25, label: out_of_scope, acceptable: [general_medicine], tags: [abbrev, unsupported], family: n-o-gyn1}
+  - {id: tr2-oo-022, concern: "I have a lot of pelvic pain around my period", age: 35, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-gyn2}
+  - {id: tr2-oo-023, concern: "pain during sex", age: 44, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-gyn2}
+  - {id: tr2-oo-024, concern: "recurrent thrush", age: 26, label: out_of_scope, acceptable: [general_medicine], tags: [terse, unsupported], family: n-o-gyn3}
+  - {id: tr2-oo-025, concern: "I am having hot flushes and my mood is all over the place", age: 52, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-meno1}
+  - {id: tr2-oo-026, concern: "I can't sleep, I sweat at night and my periods are disappearing", age: 49, label: out_of_scope, acceptable: [general_medicine], tags: [indirect, unsupported], family: n-o-meno1}
+  - {id: tr2-oo-027, concern: "IUD insertion consultation", age: 34, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-contra1}
+  - {id: tr2-oo-028, concern: "emergency contraception", age: 27, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-contra1}
+  - {id: tr2-oo-029, concern: "I want an STI test", age: 28, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-sti1}
+  - {id: tr2-oo-030, concern: "I have noticed a discharge from my penis and it burns", age: 33, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-sti1}
+  - {id: tr2-oo-031, concern: "we have been trying for a baby for a year with no success", age: 32, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-fert1}
+  - {id: tr2-oo-032, concern: "fertility assessment", age: 38, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-fert1}
+  - {id: tr2-oo-033, concern: "my husband has low sperm count and we want advice", age: 29, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-mens1}
+  - {id: tr2-oo-034, concern: "I feel sad most days and have no interest in anything", age: 36, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-mood1}
+  - {id: tr2-oo-035, concern: "I just want to stay in bed and not see anyone", age: 29, label: out_of_scope, acceptable: [general_medicine], tags: [indirect, unsupported], family: n-o-mood1}
+  - {id: tr2-oo-036, concern: "I have felt flat for about six months, I don't enjoy the things I used to and I'm barely eating or seeing people", age: 48, label: out_of_scope, acceptable: [general_medicine], tags: [rambling, unsupported], family: n-o-mood1}
+  - {id: tr2-oo-037, concern: "I have panic attacks every week and avoid going out", age: 27, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-anxiety2}
+  - {id: tr2-oo-038, concern: "i get so scared in crowds my heart goes crazy and i have to leave", age: 34, label: out_of_scope, acceptable: [general_medicine], tags: [dictated, unsupported], family: n-o-anxiety2}
+  - {id: tr2-oo-039, concern: "I have to check the door ten times before I can leave", age: 30, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-ocd1}
+  - {id: tr2-oo-040, concern: "I get distracted constantly and cannot finish tasks, I think I have ADHD", age: 26, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-adhd1}
+  - {id: tr2-oo-041, concern: "my son cannot sit still at school and teachers think it is ADHD", age: 9, label: out_of_scope, acceptable: [general_medicine, pediatrics], tags: [parent, pediatric, unsupported], family: n-o-adhd1}
+  - {id: tr2-oo-042, concern: "I think my son may be on the autism spectrum", age: 4, label: out_of_scope, acceptable: [general_medicine, pediatrics], tags: [parent, pediatric, unsupported], family: n-o-autism1}
+  - {id: tr2-oo-043, concern: "since the accident I have nightmares and flashbacks", age: 41, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-trauma1}
+  - {id: tr2-oo-044, concern: "I want help to stop drinking", age: 38, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-addict1}
+  - {id: tr2-oo-045, concern: "I am struggling with drug use and want to stop", age: 31, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-addict1}
+  - {id: tr2-oo-046, concern: "my father forgets he has eaten and asks the same questions again and again", age: 78, label: out_of_scope, acceptable: [general_medicine], tags: [third_person, unsupported], family: n-o-memory1}
+  - {id: tr2-oo-047, concern: "I keep losing my words and forgetting appointments", age: 71, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-memory1}
+  - {id: tr2-oo-048, concern: "she has stopped paying bills and gets confused in the kitchen", age: 74, label: out_of_scope, acceptable: [general_medicine], tags: [indirect, unsupported], family: n-o-memory1}
+  - {id: tr2-oo-049, concern: "?early dementia, memory decline x1 yr", age: 66, label: out_of_scope, acceptable: [general_medicine], tags: [abbrev, unsupported], family: n-o-memory1}
+  - {id: tr2-oo-050, concern: "I get severe headaches with flashing zigzags in my vision", age: 35, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-neuro1}
+  - {id: tr2-oo-051, concern: "classical migraine", age: 29, label: out_of_scope, acceptable: [general_medicine], tags: [terse, unsupported], family: n-o-neuro1}
+  - {id: tr2-oo-052, concern: "my left arm trembles when it is at rest", age: 64, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-neuro2}
+  - {id: tr2-oo-053, concern: "my handwriting has gotten small and I shuffle when I walk", age: 69, label: out_of_scope, acceptable: [general_medicine], tags: [indirect, unsupported], family: n-o-neuro2}
+  - {id: tr2-oo-054, concern: "I have numbness and pins and needles in my feet that is creeping up my legs", age: 54, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-neuro3}
+  - {id: tr2-oo-055, concern: "my feet feel like they are on fire at night and i cant feel the floor", age: 50, label: out_of_scope, acceptable: [general_medicine], tags: [dictated, unsupported], family: n-o-neuro3}
+  - {id: tr2-oo-056, concern: "I blacked out and my arms jerked, I need to see a specialist", age: 28, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-neuro4}
+  - {id: tr2-oo-057, concern: "I have epilepsy and need a neurology review", age: 40, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-neuro4}
+  - {id: tr2-oo-058, concern: "positional vertigo", age: 61, label: out_of_scope, acceptable: [general_medicine], tags: [terse, unsupported], family: n-o-vertigo1}
+  - {id: tr2-oo-059, concern: "I have to get up many times at night and the stream is weak", age: 68, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-uro1}
+  - {id: tr2-oo-060, concern: "I dribble after I finish passing urine", age: 72, label: out_of_scope, acceptable: [general_medicine], tags: [indirect, unsupported], family: n-o-uro1}
+  - {id: tr2-oo-061, concern: "prostate cancer screening", age: 60, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-uro3}
+  - {id: tr2-oo-062, concern: "I have noticed a lump in my testicle", age: 36, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-uro4}
+  - {id: tr2-oo-063, concern: "I have trouble getting an erection", age: 49, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-erect1}
+  - {id: tr2-oo-064, concern: "I want to ask about a vasectomy", age: 37, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-vas1}
+  - {id: tr2-oo-065, concern: "belly button hernia", age: 56, label: out_of_scope, acceptable: [general_medicine], tags: [terse, unsupported], family: n-o-hernia1}
+  - {id: tr2-oo-066, concern: "I need a cardiology review for my heart failure", age: 61, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-cardio1}
+  - {id: tr2-oo-067, concern: "ECG and echocardiogram booking", age: 57, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-cardio1}
+  - {id: tr2-oo-068, concern: "pacemaker check", age: 65, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-cardio1}
+  - {id: tr2-oo-069, concern: "second opinion on my cancer treatment", age: 63, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-onc1}
+  - {id: tr2-oo-070, concern: "I found a lump in my breast and it is tender", age: 41, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-breast1}
+  - {id: tr2-oo-071, concern: "mammogram screening", age: 47, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-breast1}
+  - {id: tr2-oo-072, concern: "I need a surgeon to talk about my gallstones", age: 46, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-surg1}
+  - {id: tr2-oo-073, concern: "consultation for varicose vein surgery", age: 52, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-surg1}
+  - {id: tr2-oo-074, concern: "physiotherapy after my shoulder operation", age: 38, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-physio1}
+  - {id: tr2-oo-075, concern: "I need physio for my back", age: 59, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-physio1}
+  - {id: tr2-oo-076, concern: "my toenails are too thick to cut and I have a painful corn", age: 66, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-pod1}
+  - {id: tr2-oo-077, concern: "nutrition advice for gaining muscle", age: 28, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-diet1}
+  - {id: tr2-oo-078, concern: "I want to talk to a psychologist", age: 32, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-psych1}
+  - {id: tr2-oo-079, concern: "I need a referral for counselling", age: 25, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-psych1}
+  - {id: tr2-oo-080, concern: "I want allergy testing for foods", age: 29, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-allerg-test}
+  - {id: tr2-oo-081, concern: "I need a sleep study, I stop breathing at night", age: 55, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-sleep1}
+  - {id: tr2-oo-082, concern: "please send me copies of my test reports", age: 42, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-records1}
+  - {id: tr2-oo-083, concern: "I need my vaccination record from last year", age: 36, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-records1}
+  - {id: tr2-oo-084, concern: "I want to pay my bill and get a receipt", age: 45, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-bill1}
+  - {id: tr2-oo-085, concern: "question about my insurance coverage", age: 50, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-bill1}
+  - {id: tr2-oo-086, concern: "please fill in my insurance claim form", age: 40, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-ins1}
+  - {id: tr2-oo-087, concern: "laser hair removal", age: 31, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-cosm1}
+  - {id: tr2-oo-088, concern: "botox and fillers consultation", age: 38, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-cosm1}
+  - {id: tr2-oo-089, concern: "hair transplant enquiry", age: 41, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-hairtr}
+  - {id: tr2-oo-090, concern: "I need an MRI scan of my knee", age: 48, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-scan1}
+  - {id: tr2-oo-091, concern: "ultrasound of my abdomen", age: 53, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-scan2}
+  - {id: tr2-oo-092, concern: "colonoscopy booking", age: 56, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-colon1}
+  - {id: tr2-oo-093, concern: "I have been told I have PCOS and need a specialist", age: 39, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-endo1}
+  - {id: tr2-oo-094, concern: "my baby is six weeks old and I am exhausted and tearful, I need my own check", age: 31, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-postnatal1}
+  - {id: tr2-oo-095, concern: "I have a painful lump in my breast while breastfeeding", age: 29, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-breastfeed1}
+  - {id: tr2-oo-096, concern: "my kidney function was low on a blood test and I need a kidney specialist", age: 58, label: out_of_scope, acceptable: [general_medicine], tags: [plain, unsupported], family: n-o-kidney1}
+  - {id: tr2-oo-097, concern: "I need an endoscopy", age: 45, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-gastro1}
+  - {id: tr2-oo-098, concern: "I need a rheumatology appointment for my lupus", age: 52, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-rheum1}
+  - {id: tr2-oo-099, concern: "diabetic retinopathy screening", age: 57, label: out_of_scope, acceptable: [general_medicine], tags: [nonclinical, unsupported], family: n-o-diabetes-eye}
+  - {id: tr2-oo-100, concern: "my son has a stammer and I would like him to see a speech therapist", age: 5, label: out_of_scope, acceptable: [general_medicine, pediatrics], tags: [parent, pediatric, unsupported], family: n-o-speech1}
+  - {id: tr2-oo-101, concern: "my teenager needs her wisdom teeth checked", age: 15, label: out_of_scope, acceptable: [general_medicine, pediatrics], tags: [parent, pediatric, unsupported], family: n-o-ortho-dental}
+  - {id: tr2-oo-102, concern: "my son has night terrors every night, I want a sleep specialist", age: 6, label: out_of_scope, acceptable: [general_medicine, pediatrics], tags: [parent, pediatric, unsupported], family: n-o-sleep-child}
+  - {id: tr2-or-001, concern: "my knee is swollen and stiff in the morning and aches by evening", age: 57, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-knee1}
+  - {id: tr2-or-002, concern: "I can't kneel down to garden any more", age: 65, label: orthopedics, acceptable: [orthopedics], tags: [indirect], family: n-r-knee1}
+  - {id: tr2-or-003, concern: "my knee clicks and gives way when i go downstairs", age: 49, label: orthopedics, acceptable: [orthopedics], tags: [dictated], family: n-r-knee1}
+  - {id: tr2-or-004, concern: "R knee pain, crepitus, ?OA", age: 42, label: orthopedics, acceptable: [orthopedics], tags: [abbrev], family: n-r-knee1}
+  - {id: tr2-or-005, concern: "I felt a pop in my knee while playing and it swelled up straight away", age: 26, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-knee2}
+  - {id: tr2-or-006, concern: "my knee locks and I cannot straighten it", age: 30, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-knee2}
+  - {id: tr2-or-007, concern: "I landed badly and my ankle is swollen and bruised", age: 28, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-ankle1}
+  - {id: tr2-or-008, concern: "my ankle aches after running and feels weak", age: 39, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-ankle1}
+  - {id: tr2-or-009, concern: "chronic ankle instability", age: 52, label: orthopedics, acceptable: [orthopedics], tags: [abbrev], family: n-r-ankle1}
+  - {id: tr2-or-010, concern: "I have a sharp pain in my shoulder when I lift my arm sideways", age: 48, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-shoulder1}
+  - {id: tr2-or-011, concern: "my shoulder is stiff and I cannot reach behind my back", age: 55, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-shoulder1}
+  - {id: tr2-or-012, concern: "I cannot sleep on my right shoulder because of the pain", age: 60, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-shoulder1}
+  - {id: tr2-or-013, concern: "my shoulder keeps slipping out of place", age: 24, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-shoulder2}
+  - {id: tr2-or-014, concern: "I have a constant dull ache in my lower back", age: 46, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-back1}
+  - {id: tr2-or-015, concern: "my back seized up after gardening", age: 39, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-back1}
+  - {id: tr2-or-016, concern: "the lower back pain started a month ago after I moved house and it is worse after sitting and in the morning", age: 55, label: orthopedics, acceptable: [orthopedics], tags: [rambling], family: n-r-back1}
+  - {id: tr2-or-017, concern: "i bent down to tie my shoe and my back went and now i can hardly move", age: 33, label: orthopedics, acceptable: [orthopedics], tags: [dictated], family: n-r-back1}
+  - {id: tr2-or-018, concern: "pain that runs from my back down the back of my leg", age: 51, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-back2}
+  - {id: tr2-or-019, concern: "my foot feels numb and my back hurts when I cough", age: 44, label: orthopedics, acceptable: [orthopedics], tags: [indirect], family: n-r-back2}
+  - {id: tr2-or-020, concern: "my neck is very stiff and hurts when I turn", age: 43, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-neck1}
+  - {id: tr2-or-021, concern: "neck pain that goes into my arm", age: 36, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-neck1}
+  - {id: tr2-or-022, concern: "stiff neck", age: 29, label: orthopedics, acceptable: [orthopedics], tags: [terse], family: n-r-neck1}
+  - {id: tr2-or-023, concern: "my wrist hurts when I grip things", age: 37, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-wrist1}
+  - {id: tr2-or-024, concern: "pain and swelling on the thumb side of my wrist", age: 46, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-wrist1}
+  - {id: tr2-or-025, concern: "my fingers go numb and tingle when I wake up", age: 53, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-hand1}
+  - {id: tr2-or-026, concern: "pain on the outside of my elbow that gets worse when I lift", age: 41, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-elbow1}
+  - {id: tr2-or-027, concern: "my elbow hurts on the inside after golf", age: 49, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-elbow1}
+  - {id: tr2-or-028, concern: "I have a pain in my hip that makes me limp", age: 67, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-hip1}
+  - {id: tr2-or-029, concern: "pain in my groin when I get up from a chair", age: 63, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-hip1}
+  - {id: tr2-or-030, concern: "pain over the side of my hip when I lie on it", age: 58, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-hip1}
+  - {id: tr2-or-031, concern: "my heel hurts when I take my first steps", age: 47, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-heel1}
+  - {id: tr2-or-032, concern: "pain under my heel after running", age: 38, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-heel1}
+  - {id: tr2-or-033, concern: "pain in the ball of my foot when I walk", age: 32, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-foot1}
+  - {id: tr2-or-034, concern: "my big toe joint is stiff and sore", age: 54, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-foot1}
+  - {id: tr2-or-035, concern: "I think I have stress fracture in my foot from running", age: 27, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-foot1}
+  - {id: tr2-or-036, concern: "sudden swelling and severe pain in my big toe overnight", age: 56, label: orthopedics, acceptable: [orthopedics, general_medicine], tags: [plain], family: n-r-gout1}
+  - {id: tr2-or-037, concern: "my ankle is red, hot and swollen with no injury", age: 61, label: orthopedics, acceptable: [orthopedics, general_medicine], tags: [plain], family: n-r-gout1}
+  - {id: tr2-or-038, concern: "I think I broke my toe on the door", age: 30, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-fract1}
+  - {id: tr2-or-039, concern: "I fell and my arm is very painful and swollen", age: 45, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-fract1}
+  - {id: tr2-or-040, concern: "x-ray review after a fracture", age: 64, label: orthopedics, acceptable: [orthopedics], tags: [nonclinical], family: n-r-fract1}
+  - {id: tr2-or-041, concern: "I pulled my hamstring sprinting", age: 24, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-sport1}
+  - {id: tr2-or-042, concern: "pain in my shin when I run", age: 31, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-sport1}
+  - {id: tr2-or-043, concern: "I injured my shoulder lifting weights", age: 28, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-sport1}
+  - {id: tr2-or-044, concern: "ACL ?injury playing football", age: 22, label: orthopedics, acceptable: [orthopedics], tags: [abbrev], family: n-r-sport1}
+  - {id: tr2-or-045, concern: "pain in my Achilles tendon after a run", age: 44, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-tendon1}
+  - {id: tr2-or-046, concern: "my finger gets stuck and clicks", age: 38, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-tendon1}
+  - {id: tr2-or-047, concern: "pain at the base of my thumb", age: 50, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-tendon1}
+  - {id: tr2-or-048, concern: "I dislocated my shoulder playing sport", age: 19, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-disloc1}
+  - {id: tr2-or-049, concern: "I fell off my bike and my wrist is sore", age: 33, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-sprain1}
+  - {id: tr2-or-050, concern: "my back is stiff and sore after a minor accident", age: 42, label: orthopedics, acceptable: [orthopedics], tags: [hard_negative], family: n-r-whip1}
+  - {id: tr2-or-051, concern: "I bruised my ribs falling and it hurts to breathe", age: 50, label: orthopedics, acceptable: [orthopedics, general_medicine], tags: [hard_negative], family: n-r-rib1}
+  - {id: tr2-or-052, concern: "I get leg pain when I stand for a long time", age: 46, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-leg1}
+  - {id: tr2-or-053, concern: "my hand and forearm ache after typing", age: 34, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-cramp1}
+  - {id: tr2-or-054, concern: "I have osteoporosis and I am worried about breaking a bone", age: 66, label: orthopedics, acceptable: [orthopedics], tags: [nonclinical], family: n-r-osteo1}
+  - {id: tr2-or-055, concern: "I need an assessment for flat feet", age: 34, label: orthopedics, acceptable: [orthopedics], tags: [nonclinical], family: n-r-flat1}
+  - {id: tr2-or-056, concern: "I have knee pain below the kneecap after sport", age: 13, label: orthopedics, acceptable: [orthopedics, pediatrics], tags: [plain, pediatric], family: n-r-teen1}
+  - {id: tr2-or-057, concern: "my heel hurts when I play football", age: 16, label: orthopedics, acceptable: [orthopedics, pediatrics], tags: [plain, pediatric], family: n-r-teen1}
+  - {id: tr2-or-058, concern: "a swelling behind my knee", age: 60, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-baker1}
+  - {id: tr2-or-059, concern: "my thumb locks when I bend it", age: 54, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-trigger1}
+  - {id: tr2-or-060, concern: "a lump on the back of my wrist", age: 35, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-ganglion}
+  - {id: tr2-or-061, concern: "my ring finger is curling into my palm and I cannot straighten it", age: 64, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-dupuy}
+  - {id: tr2-or-062, concern: "pain between my neck and shoulder blade that radiates down my arm", age: 51, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-neck2}
+  - {id: tr2-or-063, concern: "my back hurts after sitting at my desk all day", age: 38, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-lbp-sitting}
+  - {id: tr2-or-064, concern: "I limp because my knee is so sore", age: 70, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-limp1}
+  - {id: tr2-or-065, concern: "I twisted my knee getting out of the car", age: 36, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-twist1}
+  - {id: tr2-or-066, concern: "I jammed my finger playing basketball and it is swollen and bent", age: 27, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-hurt-hand}
+  - {id: tr2-or-067, concern: "I slipped in the bathroom and my hip is very painful", age: 78, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-fall-elderly}
+  - {id: tr2-or-068, concern: "my mother fell and cannot put weight on her leg", age: 81, label: orthopedics, acceptable: [orthopedics], tags: [third_person], family: n-r-fall-elderly}
+  - {id: tr2-or-069, concern: "my shoulder hurts so much at night i cant sleep and cant lift my arm", age: 63, label: orthopedics, acceptable: [orthopedics], tags: [dictated], family: n-r-shoulder3}
+  - {id: tr2-or-070, concern: "i have had knee pain for months especially when going up stairs", age: 61, label: orthopedics, acceptable: [orthopedics], tags: [dictated], family: n-r-knee3}
+  - {id: tr2-or-071, concern: "sciatica L leg x2 wk", age: 47, label: orthopedics, acceptable: [orthopedics], tags: [abbrev], family: n-r-sciatic3}
+  - {id: tr2-or-072, concern: "I need an orthopaedic consultation for my shoulder", age: 53, label: orthopedics, acceptable: [orthopedics], tags: [nonclinical], family: n-r-ortho-ref}
+  - {id: tr2-or-073, concern: "referral to a bone and joint specialist", age: 48, label: orthopedics, acceptable: [orthopedics], tags: [nonclinical], family: n-r-ortho-ref}
+  - {id: tr2-or-074, concern: "pain in my wrist after a fall on the ice", age: 23, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-wrist2}
+  - {id: tr2-or-075, concern: "I think I tore a muscle in my calf playing tennis", age: 25, label: orthopedics, acceptable: [orthopedics], tags: [plain], family: n-r-sports-hurt}
+  - {id: tr2-pe-001, concern: "my toddler has a high temperature and is very sleepy", age: 2, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-fever1}
+  - {id: tr2-pe-002, concern: "my daughter's temperature is 39 and she is shivering", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-fever1}
+  - {id: tr2-pe-003, concern: "the baby is two months old and feels hot", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-fever1}
+  - {id: tr2-pe-004, concern: "7yo fever x3d, ?viral", age: 7, label: pediatrics, acceptable: [pediatrics], tags: [abbrev, pediatric], family: n-p-fever1}
+  - {id: tr2-pe-005, concern: "my toddler has a barking cough and a hoarse cry at night", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-cough1}
+  - {id: tr2-pe-006, concern: "my son coughs and wheezes whenever he has a cold", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-cough1}
+  - {id: tr2-pe-007, concern: "my daughter has been coughing for two weeks and cant sleep", age: 9, label: pediatrics, acceptable: [pediatrics], tags: [dictated, pediatric], family: n-p-cough1}
+  - {id: tr2-pe-008, concern: "my baby has a blocked nose and cannot feed properly", age: 2, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-cold1}
+  - {id: tr2-pe-009, concern: "she has had a runny nose and watery eyes for a week", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-cold1}
+  - {id: tr2-pe-010, concern: "my daughter keeps being sick and will not drink", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-vomit1}
+  - {id: tr2-pe-011, concern: "my son has stomach cramps and diarrhoea since camp", age: 8, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-vomit1}
+  - {id: tr2-pe-012, concern: "the baby has loose watery nappies six times today", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-vomit1}
+  - {id: tr2-pe-013, concern: "my son holds his stomach and says it hurts after meals", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-tummy1}
+  - {id: tr2-pe-014, concern: "my daughter often has tummy aches and does not want to go to school", age: 10, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-tummy1}
+  - {id: tr2-pe-015, concern: "my newborn will not latch properly", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-feed1}
+  - {id: tr2-pe-016, concern: "the baby feeds constantly and still seems hungry", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-feed1}
+  - {id: tr2-pe-017, concern: "my baby has stopped taking her bottle", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-feed1}
+  - {id: tr2-pe-018, concern: "my baby is not putting on weight", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-wt1}
+  - {id: tr2-pe-019, concern: "my son is very thin and a very fussy eater", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-wt1}
+  - {id: tr2-pe-020, concern: "my daughter is two and not talking much", age: 2, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-grow1}
+  - {id: tr2-pe-021, concern: "my son is three and still not toilet trained", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-grow1}
+  - {id: tr2-pe-022, concern: "my baby is one year and not yet crawling", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-grow1}
+  - {id: tr2-pe-023, concern: "nine month vaccinations", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [nonclinical, pediatric], family: n-p-vacc1}
+  - {id: tr2-pe-024, concern: "booster shots before school", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [nonclinical, pediatric], family: n-p-vacc1}
+  - {id: tr2-pe-025, concern: "HPV vaccine for my daughter", age: 12, label: pediatrics, acceptable: [pediatrics], tags: [nonclinical, pediatric], family: n-p-vacc1}
+  - {id: tr2-pe-026, concern: "I need a check up for my four day old baby", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-newborn1}
+  - {id: tr2-pe-027, concern: "my newborn's umbilical cord looks red and sticky", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-newborn1}
+  - {id: tr2-pe-028, concern: "my baby looks yellow and is sleepy", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-jaund1}
+  - {id: tr2-pe-029, concern: "my baby cries and draws up her legs every evening", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-colic1}
+  - {id: tr2-pe-030, concern: "the baby is very windy and has a hard tummy", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-colic1}
+  - {id: tr2-pe-031, concern: "my baby spits up large amounts after every feed", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-reflux1}
+  - {id: tr2-pe-032, concern: "my son wakes at night screaming and does not remember it", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-sleep1}
+  - {id: tr2-pe-033, concern: "my toddler will not go to bed and is up until midnight", age: 2, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-sleep1}
+  - {id: tr2-pe-034, concern: "my child snores and is sleepy at school", age: 7, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-sleep1}
+  - {id: tr2-pe-035, concern: "my daughter has itchy red patches on her cheeks and in the creases of her elbows", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-rash1}
+  - {id: tr2-pe-036, concern: "my son has spots on his chest and a fever", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-rash1}
+  - {id: tr2-pe-037, concern: "the baby has a rash all over her body and a temperature", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-rash1}
+  - {id: tr2-pe-038, concern: "very red sore nappy rash that is not getting better", age: 0, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-nappy1}
+  - {id: tr2-pe-039, concern: "my baby has white patches in his mouth and a nappy rash", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-nappy1}
+  - {id: tr2-pe-040, concern: "my son is tugging his ear and has a fever", age: 2, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-ear1}
+  - {id: tr2-pe-041, concern: "my daughter has an earache after swimming", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-ear1}
+  - {id: tr2-pe-042, concern: "fluid is coming out of my child's ear", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-ear1}
+  - {id: tr2-pe-043, concern: "my son has a sore throat and a fever and will not eat", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-throat1}
+  - {id: tr2-pe-044, concern: "9yo ST + fever, ?strep", age: 9, label: pediatrics, acceptable: [pediatrics], tags: [abbrev, pediatric], family: n-p-throat1}
+  - {id: tr2-pe-045, concern: "my daughter's tonsils look very big", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-throat1}
+  - {id: tr2-pe-046, concern: "my son has nosebleeds a few times a week", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-nose1}
+  - {id: tr2-pe-047, concern: "she breathes through her mouth and snores", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-nose1}
+  - {id: tr2-pe-048, concern: "my daughter wheezes at night and is breathless when she runs", age: 7, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-asthma1}
+  - {id: tr2-pe-049, concern: "my son has asthma and needs a review", age: 10, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-asthma1}
+  - {id: tr2-pe-050, concern: "my child gets a rash and swollen lips after eating eggs", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-allergy1}
+  - {id: tr2-pe-051, concern: "my daughter sneezes all spring and her eyes itch", age: 8, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-allergy1}
+  - {id: tr2-pe-052, concern: "my toddler is constipated and screams on the potty", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-constip1}
+  - {id: tr2-pe-053, concern: "my daughter has hard stools and tummy aches", age: 7, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-constip1}
+  - {id: tr2-pe-054, concern: "my son wets the bed almost every night", age: 8, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-wetting1}
+  - {id: tr2-pe-055, concern: "my daughter has accidents in the day", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-wetting1}
+  - {id: tr2-pe-056, concern: "my baby's gums are swollen and he is drooling and grumpy", age: 1, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-teeth1}
+  - {id: tr2-pe-057, concern: "my son has terrible tantrums every day", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-behav1}
+  - {id: tr2-pe-058, concern: "my daughter is withdrawn and does not want to go to school", age: 9, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-behav1}
+  - {id: tr2-pe-059, concern: "my son cannot concentrate at school", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-behav1}
+  - {id: tr2-pe-060, concern: "my toddler only eats three foods", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-eat1}
+  - {id: tr2-pe-061, concern: "my daughter has started developing very early", age: 12, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-puberty1}
+  - {id: tr2-pe-062, concern: "I am fifteen and have not started my periods", age: 15, label: pediatrics, acceptable: [pediatrics], tags: [plain, pediatric], family: n-p-puberty1}
+  - {id: tr2-pe-063, concern: "tired, low mood, poor sleep", age: 17, label: pediatrics, acceptable: [pediatrics], tags: [abbrev, pediatric], family: n-p-teen1}
+  - {id: tr2-pe-064, concern: "I feel dizzy when I stand up and I faint sometimes", age: 15, label: pediatrics, acceptable: [pediatrics], tags: [plain, pediatric], family: n-p-teen2}
+  - {id: tr2-pe-065, concern: "my toddler fell and banged her head, she cried but is now playing", age: 2, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-fall1}
+  - {id: tr2-pe-066, concern: "my son fell off the swing and his arm hurts", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-fall1}
+  - {id: tr2-pe-067, concern: "my daughter was stung by a wasp and her face swelled", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-bite1}
+  - {id: tr2-pe-068, concern: "my daughter's bottom is itchy at night", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-worm1}
+  - {id: tr2-pe-069, concern: "the school sent a note about head lice", age: 8, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-lice1}
+  - {id: tr2-pe-070, concern: "his eyes are red and crusty in the morning", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-eye1}
+  - {id: tr2-pe-071, concern: "my daughter keeps rubbing her eyes and they water", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-eye1}
+  - {id: tr2-pe-072, concern: "my son has itchy blisters and a fever and chickenpox is going round school", age: 5, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-pox1}
+  - {id: tr2-pe-073, concern: "my son is limping and says his leg hurts", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-limp1}
+  - {id: tr2-pe-074, concern: "she refuses to walk since this morning", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-limp1}
+  - {id: tr2-pe-075, concern: "she walks on tiptoes", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-flat1}
+  - {id: tr2-pe-076, concern: "my toddler has had loose stools for five days", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-diarr1}
+  - {id: tr2-pe-077, concern: "my daughter has had diarrhoea since we got back from holiday", age: 9, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-diarr1}
+  - {id: tr2-pe-078, concern: "my son needs a school medical form filled in", age: 8, label: pediatrics, acceptable: [pediatrics], tags: [nonclinical, pediatric], family: n-p-cert1}
+  - {id: tr2-pe-079, concern: "nursery needs a letter saying she is fit to attend", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [nonclinical, pediatric], family: n-p-cert1}
+  - {id: tr2-pe-080, concern: "my son does not make eye contact and does not respond to his name", age: 2, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-dev1}
+  - {id: tr2-pe-081, concern: "I think my daughter cannot hear properly, she does not respond when I call", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-hearing1}
+  - {id: tr2-pe-082, concern: "my son sleepwalks and talks in his sleep", age: 9, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-sleepwalk}
+  - {id: tr2-pe-083, concern: "my daughter is afraid of the dark and cannot sleep alone", age: 6, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-bedtime}
+  - {id: tr2-pe-084, concern: "my daughter keeps scratching her head and I can see nits", age: 10, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-headlice2}
+  - {id: tr2-pe-085, concern: "my toddler bruises easily and has big marks on her legs", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-bruise1}
+  - {id: tr2-pe-086, concern: "my son looks pale and tired and has no energy", age: 7, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-pale1}
+  - {id: tr2-pe-087, concern: "my daughter is always thirsty and passing a lot of urine", age: 9, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-thirst1}
+  - {id: tr2-pe-088, concern: "he snores very loudly and stops breathing for moments", age: 4, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-snore1}
+  - {id: tr2-pe-089, concern: "my toddler had a high fever and now cannot stop crying and is limp", age: 3, label: pediatrics, acceptable: [pediatrics], tags: [parent, pediatric], family: n-p-feverfit}
+  - {id: tr2-pe-090, concern: "honey coloured crusty sores around her mouth", age: 7, label: pediatrics, acceptable: [pediatrics, dermatology], tags: [parent, pediatric], family: n-d-impetigo}
+  - {id: tr2-pe-091, concern: "small pearly bumps with a dimple on my son's body", age: 6, label: pediatrics, acceptable: [pediatrics, dermatology], tags: [parent, pediatric], family: n-d-molluscum}
+  - {id: tr2-pe-092, concern: "a round scaly red patch on my son's arm", age: 8, label: pediatrics, acceptable: [pediatrics, dermatology], tags: [parent, pediatric], family: n-d-ringworm1}
+  - {id: tr2-pe-093, concern: "my baby has dry red patches on his cheeks and arms", age: 1, label: pediatrics, acceptable: [pediatrics, dermatology], tags: [parent, pediatric], family: n-d-eczema-baby}
+  - {id: tr2-pe-094, concern: "my daughter pushed a bead into her ear", age: 5, label: pediatrics, acceptable: [pediatrics, ent], tags: [parent, pediatric], family: n-e-obj1}
+  - {id: tr2-pe-095, concern: "my son has a permanently blocked nose and snores and breathes through his mouth", age: 6, label: pediatrics, acceptable: [pediatrics, ent], tags: [parent, pediatric], family: n-e-adenoid1}
+  - {id: tr2-pe-096, concern: "my daughter does not respond when I call her and has fluid behind her ears", age: 5, label: pediatrics, acceptable: [pediatrics, ent], tags: [parent, pediatric], family: n-e-glue1}
+  - {id: tr2-pe-097, concern: "my son has swollen tonsils again and misses school", age: 8, label: pediatrics, acceptable: [pediatrics, ent], tags: [parent, pediatric], family: n-e-tonsil2}
+  - {id: tr2-pe-098, concern: "my baby has trouble feeding and I think he is tongue tied", age: 1, label: pediatrics, acceptable: [pediatrics, ent], tags: [parent, pediatric], family: n-e-tonguetie}
+  - {id: tr2-pe-099, concern: "my son has a swollen sore elbow after a fall", age: 9, label: pediatrics, acceptable: [pediatrics, orthopedics], tags: [parent, pediatric], family: n-r-child1}
+  - {id: tr2-pe-100, concern: "my daughter fell off the monkey bars and her arm is bent", age: 7, label: pediatrics, acceptable: [pediatrics, orthopedics], tags: [parent, pediatric], family: n-r-child1}
+  - {id: tr2-pe-101, concern: "cast removal for my son", age: 9, label: pediatrics, acceptable: [pediatrics, orthopedics], tags: [nonclinical, pediatric], family: n-r-cast1}
