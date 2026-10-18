@@ -9,7 +9,6 @@ training never sees, is the headline.
 from __future__ import annotations
 
 import argparse
-import random
 from typing import Any
 
 import numpy as np
@@ -25,6 +24,7 @@ from clinic_agent.evaluation.report import save_report
 from clinic_agent.evaluation.routing import evaluate_routing
 from clinic_agent.matching.classifier import RouterModel, build_features
 from clinic_agent.matching.embeddings import Embedder, get_embedder
+from clinic_agent.training.augment import perturb
 from clinic_agent.training.dataset import CLASSES
 from clinic_agent.training.metrics import (
     classifier_decisions,
@@ -51,49 +51,6 @@ def load_policy(name: str) -> RoutingPolicy:
     """
     with (get_settings().config_dir / name).open(encoding="utf-8") as handle:
         return RoutingPolicy.model_validate(yaml.safe_load(handle))
-
-
-def typo_variant(text: str, rng: random.Random) -> str:
-    """Introduce one adjacent-letter swap in about every fourth longer word.
-
-    Args:
-        text: The concern text.
-        rng: Random source.
-
-    Returns:
-        The perturbed text.
-    """
-    words = text.split()
-    for i, word in enumerate(words):
-        if len(word) > 4 and rng.random() < 0.25:
-            j = rng.randrange(1, len(word) - 2)
-            words[i] = word[:j] + word[j + 1] + word[j] + word[j + 2 :]
-    return " ".join(words)
-
-
-def perturb(cases: list[RoutingCase], kind: str, seed: int = 0) -> list[RoutingCase]:
-    """Create perturbed copies of cases for the robustness check.
-
-    Args:
-        cases: The cases.
-        kind: ``typos`` (letter swaps) or ``filler`` (a conversational prefix and lower-casing).
-        seed: Random seed.
-
-    Returns:
-        New cases with the same labels and altered concern text.
-
-    Raises:
-        ValueError: If the kind is unknown.
-    """
-    rng = random.Random(seed)
-    if kind == "typos":
-        return [c.model_copy(update={"concern": typo_variant(c.concern, rng)}) for c in cases]
-    if kind == "filler":
-        return [
-            c.model_copy(update={"concern": "hi, " + c.concern.lower() + " - can you help?"})
-            for c in cases
-        ]
-    raise ValueError(f"Unknown perturbation {kind!r}")
 
 
 def classifier_probabilities(
@@ -216,7 +173,8 @@ def _print_table(title: str, block: dict[str, Any]) -> None:
     for name, metrics in block.items():
         print(
             f"  {name:12} {metrics['cases']:5d} {metrics['top1_accuracy'] * 100:6.1f}% "
-            f"{metrics['fallback_rate'] * 100:8.1f}% {metrics['wrong_specialist_rate'] * 100:6.1f}% "
+            f"{metrics['fallback_rate'] * 100:8.1f}% "
+            f"{metrics['wrong_specialist_rate'] * 100:6.1f}% "
             f"{metrics['out_of_scope_to_specialist_rate'] * 100:9.1f}%"
         )
 

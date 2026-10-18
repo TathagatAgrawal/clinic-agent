@@ -33,6 +33,7 @@ from clinic_agent.matching.classifier import (
     weights_path,
 )
 from clinic_agent.matching.embeddings import Embedder, FastEmbedder
+from clinic_agent.training.augment import KINDS, perturb
 from clinic_agent.training.dataset import CLASSES, validate
 from clinic_agent.training.metrics import (
     coverage_curve,
@@ -146,8 +147,30 @@ def _folds(y: np.ndarray, groups: np.ndarray, seed: int) -> list[tuple[np.ndarra
     return list(splitter.split(np.zeros(len(y)), y, groups))
 
 
+def _with_augmented(
+    x: np.ndarray, y: np.ndarray, x_aug: list[np.ndarray], rows: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Training rows plus their perturbed copies.
+
+    Args:
+        x: Feature matrix of the original cases.
+        y: Class indices.
+        x_aug: One feature matrix per perturbation, aligned with ``x``.
+        rows: Indices of the cases to train on.
+
+    Returns:
+        The stacked features and labels.
+    """
+    stacked = np.concatenate([x[rows], *(a[rows] for a in x_aug)])
+    return stacked, np.tile(y[rows], 1 + len(x_aug))
+
+
 def out_of_fold_logits(
-    x: np.ndarray, y: np.ndarray, c: float, folds: list[tuple[np.ndarray, np.ndarray]]
+    x: np.ndarray,
+    y: np.ndarray,
+    c: float,
+    folds: list[tuple[np.ndarray, np.ndarray]],
+    x_aug: list[np.ndarray] | None = None,
 ) -> np.ndarray:
     """Logits for every case from a model that never saw its family.
 
@@ -156,13 +179,16 @@ def out_of_fold_logits(
         y: Class indices.
         c: Regularization parameter.
         folds: Cross-validation folds.
+        x_aug: Optional perturbed copies of ``x`` (same cases, same labels) added to the training
+            side of every fold; held-out cases are always the originals.
 
     Returns:
         An ``(n, k)`` array of logits.
     """
     logits = np.zeros((len(y), len(CLASSES)))
     for train, held in folds:
-        logits[held] = _fit(x[train], y[train], c).decision_function(x[held])
+        x_train, y_train = _with_augmented(x, y, x_aug or [], train)
+        logits[held] = _fit(x_train, y_train, c).decision_function(x[held])
     return logits
 
 
@@ -280,6 +306,10 @@ def train_router(
     log(f"Embedding {len(train) + len(val)} cases with {settings.embedding_model} ...")
     cases = train + val
     embeddings = embed_cases(cases, embedder)
+    augmented = [
+        (perturbed, embed_cases(perturbed, embedder))
+        for perturbed in (perturb(cases, kind, seed=seed + 1) for kind in KINDS)
+    ]
     y = _label_indices(cases)
     groups = np.array([case.family or case.id for case in cases])
     folds = _folds(y, groups, seed)
@@ -288,8 +318,9 @@ def train_router(
     grid_results = []
     for age_scale in AGE_SCALE_GRID:
         x = _features(embeddings, cases, age_scale)
+        x_aug = [_features(emb, pert, age_scale) for pert, emb in augmented]
         for c in C_GRID:
-            probs = _softmax(out_of_fold_logits(x, y, c, folds))
+            probs = _softmax(out_of_fold_logits(x, y, c, folds, x_aug))
             grid_results.append(
                 {
                     "C": c,
@@ -303,7 +334,8 @@ def train_router(
     log(f"  chosen C={c}, age_scale={age_scale}: {best}")
 
     x = _features(embeddings, cases, age_scale)
-    logits = out_of_fold_logits(x, y, c, folds)
+    x_aug = [_features(emb, pert, age_scale) for pert, emb in augmented]
+    logits = out_of_fold_logits(x, y, c, folds, x_aug)
     calibration_results = {}
     for kind in ("none", "temperature", "isotonic"):
         probs = cross_fitted_probs(kind, logits, y, folds)
@@ -312,7 +344,11 @@ def train_router(
             "log_loss": _nll(probs, y),
         }
         log(f"  calibration {kind}: {calibration_results[kind]}")
-    calibration_kind = min(calibration_results, key=lambda k: calibration_results[k]["ece"])
+    # Prefer the simpler calibrator unless a more flexible one is clearly better calibrated.
+    calibration_kind = "none"
+    for kind in ("temperature", "isotonic"):
+        if calibration_results[kind]["ece"] <= calibration_results[calibration_kind]["ece"] - 0.005:
+            calibration_kind = kind
     log(f"  chosen calibration: {calibration_kind}")
     calibrated = cross_fitted_probs(calibration_kind, logits, y, folds)
 
@@ -329,9 +365,11 @@ def train_router(
     # Sanity check: train-only model, calibrated on train out-of-fold logits, scored on val.
     n_train = len(train)
     train_folds = _folds(y[:n_train], groups[:n_train], seed)
-    train_logits = out_of_fold_logits(x[:n_train], y[:n_train], c, train_folds)
+    train_aug = [a[:n_train] for a in x_aug]
+    train_logits = out_of_fold_logits(x[:n_train], y[:n_train], c, train_folds, train_aug)
     train_cal = fit_calibration(calibration_kind, train_logits, y[:n_train])
-    train_model = _fit(x[:n_train], y[:n_train], c)
+    x_fit, y_fit = _with_augmented(x[:n_train], y[:n_train], train_aug, np.arange(n_train))
+    train_model = _fit(x_fit, y_fit, c)
     val_probs = apply_calibration(train_model.decision_function(x[n_train:]), train_cal)
     val_metrics = decision_metrics(
         val, val_probs, list(CLASSES), entries, p_min=p_min, delta_include=DELTA_INCLUDE
@@ -341,7 +379,8 @@ def train_router(
         f"  train-only model on val: { {k: v for k, v in val_metrics.items() if k != 'confusion'} }"
     )
 
-    final = _fit(x, y, c)
+    x_all, y_all = _with_augmented(x, y, x_aug, np.arange(len(y)))
+    final = _fit(x_all, y_all, c)
     calibration = fit_calibration(calibration_kind, logits, y)
     metadata = {
         "version": "v1",
@@ -355,6 +394,7 @@ def train_router(
             "cases": len(cases),
         },
         "hyperparameters": {"C": c, "age_scale": age_scale, "age_features": AGE_FEATURES},
+        "augmentation": list(KINDS),
         "recommended_policy": {"p_min": p_min, "delta_include": DELTA_INCLUDE},
         "grid": grid_results,
         "calibration_cv": calibration_results,
