@@ -1,10 +1,10 @@
-# A trained, calibrated classifier for routing patients to departments: round 2 (more data, tuning study, fresh held-out test)
+# A trained, calibrated classifier for routing patients to departments: round 2 (more data, tuning study, fresh held-out test, bge-base embedding)
 
 Clinic Agent project, GitHub issue #39. Experiments run on 18 October 2026. Branch `feat/trained-specialty-router`. This report replaces and extends the round 1 report, which is archived in [round1/trained-specialty-router-round1.md](round1/trained-specialty-router-round1.md).
 
 ## Abstract
 
-The clinic scheduling assistant must decide, from a few free-text words written by a patient, which department should see them. The original router compared the text with example phrases and applied hand-tuned thresholds. In round 1 we trained a small classifier on 812 synthetic cases; it matched the hand-tuned router, but the learning curve showed that the model was limited by data. In round 2 we nearly doubled the data to 1,520 training and validation cases, wrote a fresh held-out test set of 218 cases before retraining, studied which hyperparameters matter, and fixed the decision rule for adopting the classifier before looking at the held-out results. With more data, the cross-validated log loss fell from 0.482 to 0.365. On the held-out set the classifier chose an acceptable department for 93.1% of cases against 85.3% for the hand-tuned router, made no wrong-specialist choices against 8 (3.7%), and sent fewer patients to General Medicine (52.8% against 55.5%). Every one of the hand-tuned router's eight errors was a wrong routing to Orthopedics. Tuning the classifier's own settings (regularization strength, age encoding, augmentation, class weights) made almost no difference; changing the embedding model from bge-small to bge-base lowered log loss by a further 20% and was the only change with real headroom. The pre-registered adoption rule was met, so **the classifier (routing policy v4) is now the default router, with the hand-tuned router as an automatic fallback**. Important limits remain: the data is synthetic, written by one author, and has not been reviewed by a clinician.
+The clinic scheduling assistant must decide, from a few free-text words written by a patient, which department should see them. The original router compared the text with example phrases and applied hand-tuned thresholds. In round 1 we trained a small classifier on 812 synthetic cases; it matched the hand-tuned router, but the learning curve showed that the model was limited by data. In round 2 we nearly doubled the data to 1,520 training and validation cases, wrote a fresh held-out test set of 218 cases before retraining, studied which hyperparameters matter, and fixed the decision rule for adopting the classifier before looking at the held-out results. With more data, the cross-validated log loss fell from 0.482 to 0.365. On the held-out set the classifier chose an acceptable department for 93.1% of cases against 85.3% for the hand-tuned router, made no wrong-specialist choices against 8 (3.7%), and sent fewer patients to General Medicine (52.8% against 55.5%). Every one of the hand-tuned router's eight errors was a wrong routing to Orthopedics. Tuning the classifier's own settings (regularization strength, age encoding, augmentation, class weights) made almost no difference; changing the embedding model from bge-small to bge-base lowered log loss by a further 20% and was the only change with real headroom. On the held-out set the bge-base classifier chose an acceptable department for 97.2% of cases, sent 47.2% to General Medicine and made no wrong-specialist choice. We then used bge-base for the whole application and tested the hand-tuned similarity router on it too: with its old thresholds it sends 84% of held-out patients to General Medicine, and with thresholds re-tuned on the training data it reaches only 78.0% acceptable choices and a 68.3% fallback rate, far behind the classifier; even thresholds chosen with knowledge of the test set could not match the classifier's trade-off. **The bge-base classifier is now the default router (routing policy v5), with the re-tuned bge-base similarity router as an automatic fallback.** Important limits remain: the data is synthetic, written by one author, and has not been reviewed by a clinician, and the choice of bge-base was made after, not before, the first held-out look.
 
 ## 1. Introduction
 
@@ -48,6 +48,8 @@ Training and validation together contain 1,520 cases from 925 distinct scenario 
 ## 3. Methods
 
 ### 3.1 The model architecture
+
+The description below is of the bge-small classifier, which was the primary candidate of this round. The bge-base classifier that was later adopted (Section 4.10) is identical except that the embedding has 768 numbers, so it has 773 inputs and 4,644 adjustable numbers, and its cross-validation chose an age weight of 1.5 and `p_min = 0.76`.
 
 The classifier is deliberately small: a *multinomial logistic regression*, the simplest neural network there is (a single layer with no hidden units).
 
@@ -111,7 +113,7 @@ The 4,560 rows are not 4,560 independent pieces of information: the copies are t
 
 As in round 1, all choices came from family-grouped five-fold cross-validation over the 1,520 training and validation cases, so each case is scored by a model that never saw any case from its family. The training split alone, scored on validation, serves as a sanity check.
 
-Before looking at any held-out result, we fixed this rule: **the classifier replaces the similarity router as the default only if, on the held-out set, (1) its wrong-specialist rate is no worse, (2) its acceptable-choice rate is not lower by more than 1 percentage point, and (3) its fallback rate (share sent to General Medicine) is not higher by more than 3 percentage points.** The primary candidate was the classifier on the deployed embedding (bge-small). A second candidate with the larger bge-base embedding was declared *exploratory* and not eligible for the decision.
+Before looking at any held-out result, we fixed this rule: **the classifier replaces the similarity router as the default only if, on the held-out set, (1) its wrong-specialist rate is no worse, (2) its acceptable-choice rate is not lower by more than 1 percentage point, and (3) its fallback rate (share sent to General Medicine) is not higher by more than 3 percentage points.** The primary candidate was the classifier on the deployed embedding (bge-small). A second candidate with the larger bge-base embedding was declared *exploratory* and not eligible for the decision. Adopting bge-base afterwards (Section 4.10) was therefore a later, post-hoc decision, supported by the cross-validation evidence that preceded the held-out run and by the held-out numbers themselves.
 
 ### 3.7 Metrics
 
@@ -164,7 +166,7 @@ So tuning the classifier's own settings would not help: they are already near th
 
 Both routers decided the same 218 held-out cases (Figure 6, left group; Table 1). Nothing about the classifier was tuned on these cases.
 
-| Held-out, 218 cases | Similarity router (v2) | Classifier, bge-small (primary) | Classifier, bge-base (exploratory) |
+| Held-out, 218 cases | Similarity router (v2) | Classifier, bge-small (primary) | Classifier, bge-base (exploratory at the time, adopted later) |
 |---|---|---|---|
 | Acceptable choice | 85.3% (186) | **93.1% (203)** | 97.2% (212) |
 | Sent to General Medicine | 55.5% (121) | **52.8% (115)** | 47.2% (103) |
@@ -215,11 +217,57 @@ On the 90 cases written by the developer, the only independently authored slice,
 
 ![Development test comparison](figures/fig10_devtest.png)
 
+### 4.10 The similarity router with the bge-base embedding
+
+To use bge-base for the whole application, the similarity router (which remains as the fallback if the classifier cannot be used) had to run on bge-base as well. The embedding model also feeds the doctor ranking, which cannot keep a different model. We therefore tested the similarity router with each embedding and two sets of thresholds, without touching the database (the example phrases are embedded in memory; the numbers match the database-backed path).
+
+**The old thresholds do not transfer.** The thresholds `tau_high = 0.66` and `margin = 0.06` were tuned for bge-small. bge-base produces lower similarity scores for the same text (the median best-specialist similarity on the training data is 0.58 against 0.68 for bge-small), so the same thresholds are far too strict: they send 83% of the training cases to General Medicine.
+
+**Re-tuning.** For each embedding we searched a grid of `tau_high` (0.40 to 0.95) and margin (0 to 0.20) on the 1,520 training and validation cases only, choosing the smallest fallback rate with at most 1% wrong specialists, the same criterion that set the classifier's `p_min`. This gave `tau_high = 0.67`, margin 0.11 for bge-small and `tau_high = 0.57`, margin 0.12 for bge-base. The development and held-out sets were not used to choose them.
+
+| | Acceptable | Sent to General Medicine | Wrong specialist | Out-of-scope leakage |
+|---|---|---|---|---|
+| **Held-out, 218 cases** | | | | |
+| Similarity, bge-small, v2 thresholds (the original router) | 85.3% | 55.5% | 3.7% (8) | 7.3% |
+| Similarity, bge-small, re-tuned | 77.5% | 69.3% | 0.5% (1) | 0.0% |
+| Similarity, bge-base, v2 thresholds | 62.8% | 84.4% | 0.0% (0) | 0.0% |
+| Similarity, bge-base, re-tuned (the fallback) | 78.0% | 68.3% | 0.5% (1) | 2.4% |
+| Classifier, bge-small | 93.1% | 52.8% | 0.0% (0) | 0.0% |
+| **Classifier, bge-base (adopted)** | **97.2%** | **47.2%** | **0.0% (0)** | **0.0%** |
+| **Development test, 200 cases** | | | | |
+| Similarity, bge-small, v2 thresholds | 95.5% | 40.0% | 1.0% (2) | 3.8% |
+| Similarity, bge-small, re-tuned | 86.5% | 51.5% | 0.5% (1) | 3.8% |
+| Similarity, bge-base, v2 thresholds | 78.5% | 62.5% | 0.0% (0) | 0.0% |
+| Similarity, bge-base, re-tuned (the fallback) | 88.0% | 51.5% | 0.0% (0) | 0.0% |
+| Classifier, bge-small | 94.0% | 43.5% | 0.0% (0) | 0.0% |
+| **Classifier, bge-base (adopted)** | **96.5%** | **38.5%** | **0.0% (0)** | **0.0%** |
+| **Developer-written 90 cases (in the development test)** | | | | |
+| Similarity, bge-small, v2 thresholds | 97.8% | 38.9% | 1.1% | 0.0% |
+| Similarity, bge-base, v2 thresholds | 86.7% | 56.7% | 0.0% | 0.0% |
+| Similarity, bge-base, re-tuned (the fallback) | 92.2% | 48.9% | 0.0% | 0.0% |
+| Classifier, bge-base (adopted) | 98.9% | 36.7% | 0.0% | 0.0% |
+
+Table 2. The similarity router with each embedding and threshold set, against the classifiers. Counts of wrong-specialist cases are in parentheses. On the held-out cases the bge-base classifier is 19.3 points higher on acceptable choices and 21.1 points lower on fallback than the re-tuned bge-base similarity router; with 218 cases the sampling error of such rates is about 3 points, so these gaps are not chance.
+
+![Similarity router configurations against the classifiers](figures/fig11_similarity_configs.png)
+
+**Reading the table.**
+
+- Moving the similarity router to bge-base does not help it. With the original thresholds it becomes unusable (84% to General Medicine). With thresholds re-tuned properly it is safe (one wrong specialist in 218) but conservative: 78% acceptable and 68% fallback on held-out cases, worse than the original router on bge-small on every metric except wrong specialists.
+- The original bge-small router's good numbers on the development test (95.5% acceptable, 40.0% fallback) come at a price visible on the harder held-out set and on the training data (3.7% and 3.8% wrong specialists, with 53% fallback on the training data): its thresholds had been tuned on cases that are also in the development test.
+- The classifier on the same embedding is better than the similarity router on all three comparisons, and the bge-base classifier is the best configuration on every split.
+
+**Could better thresholds close the gap?** Figure 12 gives the similarity router every possible advantage: for each embedding it shows the best coverage and wrong-specialist rate that *any* pair of thresholds in the grid reaches on the held-out cases themselves (thresholds picked with the answers in hand). At zero wrong specialists the best similarity router reaches 32% coverage with bge-small and 26% with bge-base; at no more than 1% wrong it reaches 39% and 46%. The bge-base classifier reaches 53% coverage with no wrong specialist and about 57% at 1%. So the gap is not a matter of tuning: the classifier separates the cases better.
+
+![Best achievable trade-off of the similarity router](figures/fig12_frontier.png)
+
 ## 5. Discussion and limitations
 
 - **What improved and why.** More data lowered log loss by 24%, and the classifier removed the similarity router's characteristic error (specialist chosen on a body-part word). The tuning study shows that the classifier's own settings are near their optimum, so more gain should come from better data and a better embedding, not from further tuning.
 - **Single author.** The held-out set is a fair test of *unseen scenarios* but not of *unseen writing style*. The independent slice (the developer's 90 cases) is the better guide to generalization, and there the advantage is small. A clinician or real, de-identified intake text would settle this.
 - **Synthetic, unreviewed labels.** All numbers depend on labels written by an AI model and a developer. A clinician may disagree on borderline cases (is a neck lump ENT or General Medicine?). We accepted both for several such cases, which also makes the metrics more lenient for both routers.
+- **bge-base was adopted after the fact.** The pre-registered primary candidate was the bge-small classifier; the bge-base classifier was exploratory. Choosing it later rests on the cross-validated log loss (0.291 against 0.365) that was available before the held-out run, on the exploratory held-out results, and on the independently written 90 cases, but it is a post-hoc decision, so the held-out numbers for it are less clean than those for bge-small. The similarity router's thresholds for bge-base were chosen on the training data only, so the comparison with it is fair; the choice of bge-base itself is the post-hoc part.
+- **Doctor ranking was not re-tuned.** Doctor ranking uses the same embedding to match a patient's concern to each doctor's focus profile. The existing tests (booking, matching, ranking) pass with bge-base, but the weights of that component were set for bge-small and were not re-evaluated with data.
 - **Test exposure.** The development test set has now been examined three times and should be treated as a validation set. The held-out set was used once for the pre-registered decision; the bge-base results on it are exploratory.
 - **Rare failures.** The held-out and development sets together contain 418 cases. A wrong-specialist rate of zero is compatible with a true rate of up to about 0.7% (95% bound), so it is not proof of a perfect router.
 - **Fairness.** We compared children and adults only: on held-out cases the classifier was right for 100% of children against 91.8% of adults. We did not have data to test other groups.
@@ -227,38 +275,42 @@ On the 90 cases written by the developer, the only independently authored slice,
 
 ## 6. Conclusion and decision
 
-Training on twice the data produced a clearly better classifier: lower log loss, better calibration, and, on a fresh held-out set, a statistically clear reduction in wrong-specialist routings (0 against 8) and a higher share of acceptable choices (93.1% against 85.3%) without sending more patients to General Medicine. Tuning the classifier's own settings would not help; the embedding model is the one setting with real headroom.
+Training on twice the data produced a clearly better classifier: lower log loss, better calibration, and, on a fresh held-out set, a statistically clear reduction in wrong-specialist routings (0 against 8) and a higher share of acceptable choices (93.1% against 85.3%) without sending more patients to General Medicine. Tuning the classifier's own settings would not help; the embedding model is the one setting with real headroom, and moving to bge-base improved every metric again (97.2% acceptable, 47.2% to General Medicine, no wrong specialists on the held-out set). The hand-tuned similarity router does not benefit from the larger embedding, and no choice of thresholds lets it match the classifier.
 
-**Decision: the classifier is adopted. The application default is now routing policy v4 (`config/routing_policy.v4.yaml`), which uses the bge-small classifier `models/routing_classifier.v2` with `p_min = 0.81`; the hand-tuned similarity thresholds are no longer the default router.** The pre-registered adoption rule was met on the held-out set. The similarity router stays in the system as an automatic fallback: if the model file is missing, malformed or incompatible, matching continues with the hand-tuned thresholds and records the reason `CLASSIFIER_UNAVAILABLE`. The previous behavior can be restored at any time by setting `ROUTING_POLICY_FILE=routing_policy.v2.yaml`, and v3 (the round 1 classifier) remains available.
+**Decision: the classifier is adopted, on the bge-base embedding, for the whole application.** The application defaults are now `EMBEDDING_MODEL=BAAI/bge-base-en-v1.5` and routing policy v5 (`config/routing_policy.v5.yaml`), which uses the classifier `models/routing_classifier.v3` with `p_min = 0.76`. The hand-tuned thresholds are no longer the default router. The similarity router stays in the system as an automatic fallback: if the model file is missing, malformed or incompatible (for example when `EMBEDDING_MODEL` is changed back to bge-small), matching continues with similarity thresholds re-tuned for bge-base (`tau_high = 0.57`, margin 0.12) and records the reason `CLASSIFIER_UNAVAILABLE`. Both the classifier and the fallback therefore use bge-base, and so does the doctor ranking. The previous behavior can be restored by setting `EMBEDDING_MODEL=BAAI/bge-small-en-v1.5` and `ROUTING_POLICY_FILE=routing_policy.v2.yaml`; policy v4 (the bge-small classifier) requires the bge-small setting.
+
+Operational notes: the first start downloads the bge-base model (the bge-small model is no longer needed by default), embeddings stored in the database are recomputed automatically for the new model, and embedding one query takes about 7.6 milliseconds instead of 2.7.
 
 **Conditions and next steps.**
 
 1. A clinician must review the labels before either router is used with real patients; this was already true of the hand-tuned router.
-2. Collect independently authored, de-identified cases (with consent and privacy review) and repeat the comparison, in particular on the slice written by someone other than the model's training author.
-3. Evaluate switching the embedding model to bge-base. In this study it was the best candidate everywhere (cross-validated log loss 0.291, held-out acceptable 97.2%, fallback 47.2%, no wrong specialists, and also better than the similarity router on the independently written 90 cases). It was not adopted now because the embedding model is shared by doctor ranking and by the similarity fallback, so changing it requires re-validating those parts and retuning their thresholds.
+2. Collect independently authored, de-identified cases (with consent and privacy review) and repeat the comparison, in particular on cases written by someone other than the author of the training data.
+3. Re-evaluate the doctor-ranking weights with the bge-base embedding, since they were set for bge-small.
 4. Keep growing the dataset: the learning curve is still falling, though more slowly.
 
 ## Appendix: reproducing the results
 
 ```bash
-uv run clinic-agent train-router --out models/routing_classifier.v2            # bge-small classifier (default policy v4)
-uv run clinic-agent train-router --out models/routing_classifier.v3 --embedding-model BAAI/bge-base-en-v1.5
-uv run clinic-agent eval-routing --router both --split heldout --classifier-policy routing_policy.v4.yaml
-uv run clinic-agent eval-routing --router classifier --split heldout --classifier-policy routing_policy.v4.yaml --artifact models/routing_classifier.v3 --p-min 0.76
+uv run clinic-agent train-router --out models/routing_classifier.v2            # bge-small classifier (policy v4)
+uv run clinic-agent train-router --out models/routing_classifier.v3 --embedding-model BAAI/bge-base-en-v1.5   # adopted (policy v5)
+uv run clinic-agent eval-routing --router both --split heldout --classifier-policy routing_policy.v4.yaml   # needs EMBEDDING_MODEL=BAAI/bge-small-en-v1.5
+uv run clinic-agent eval-routing --router both --split heldout --classifier-policy routing_policy.v5.yaml   # default configuration
 uv run python docs/reports/hparam_sensitivity.py                                # sensitivity study
+uv run python docs/reports/similarity_embedding_study.py                        # similarity router, both embeddings
 uv run --with matplotlib python docs/reports/make_router_figures.py             # figures, curves, bootstrap
 uv run pytest tests/test_router_classifier.py
 ```
 
 | Item | Value |
 |---|---|
-| Embedding model (primary) | BAAI/bge-small-en-v1.5, 384 numbers, via fastembed |
-| Model | Multinomial logistic regression, 389 inputs, 6 outputs, 2,340 parameters |
-| Loss and optimizer | Cross-entropy plus L2 penalty (`C = 8`); L-BFGS, tolerance 0.0001, converged in about 111 iterations |
+| Embedding model | Adopted: BAAI/bge-base-en-v1.5, 768 numbers. Pre-registered primary candidate: BAAI/bge-small-en-v1.5, 384 numbers. Both via fastembed |
+| Model | Multinomial logistic regression, 6 outputs; bge-small: 389 inputs, 2,340 parameters; bge-base: 773 inputs, 4,644 parameters |
+| Loss and optimizer | Cross-entropy plus L2 penalty (`C = 8` for both models); L-BFGS, tolerance 0.0001, converged in about 111 iterations (bge-small, train-only fit) |
 | Training rows | 1,520 cases x 3 (original + typo copy + chatty copy) = 4,560 |
-| Age encoding | 5 bands (edges 2, 12, 18, 65), weight 0.8 |
+| Age encoding | 5 bands (edges 2, 12, 18, 65), weight 0.8 (bge-small) or 1.5 (bge-base) |
 | Calibration | None (raw softmax) |
-| Threshold `p_min`, second-option margin | 0.81, 0.05 |
-| Policy file and artifact | `config/routing_policy.v4.yaml`, `models/routing_classifier.v2.{npz,json}` |
+| Threshold `p_min`, second-option margin | bge-small 0.81, bge-base 0.76; margin 0.05 |
+| Similarity fallback thresholds (bge-base) | `tau_high = 0.57`, margin 0.12 (re-tuned on train+val), other values as in v2 |
+| Policy files and artifacts | Adopted: `config/routing_policy.v5.yaml`, `models/routing_classifier.v3.{npz,json}`. Also: v4 with `models/routing_classifier.v2`, v3 with `models/routing_classifier.v1` |
 | Data | `eval/routing_train.yaml`, `eval/routing_val.yaml`, `eval/routing_cases.yaml` + `eval/routing_test.yaml` (development test), `eval/routing_heldout.yaml`; see `eval/ROUTER_DATASET.md` |
-| Raw outputs | `eval/reports/routing-compare-heldout-*`, `eval/reports/routing-compare-test-*`, `models/routing_classifier.v2.json`, `docs/reports/router_hparam_sensitivity.json`, `docs/reports/router_training_curves.json`, `docs/reports/router_bootstrap.json` |
+| Raw outputs | `eval/reports/routing-compare-heldout-*`, `eval/reports/routing-compare-test-*`, `models/routing_classifier.v2.json`, `docs/reports/router_hparam_sensitivity.json`, `docs/reports/router_similarity_study.json`, `docs/reports/router_training_curves.json`, `docs/reports/router_bootstrap.json` |
