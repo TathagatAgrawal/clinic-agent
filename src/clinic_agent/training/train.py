@@ -383,7 +383,7 @@ def train_router(
     final = _fit(x_all, y_all, c)
     calibration = fit_calibration(calibration_kind, logits, y)
     metadata = {
-        "version": "v1",
+        "version": out.name.rsplit(".", 1)[-1],
         "embedding_model": settings.embedding_model,
         "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_commit": _git_commit(),
@@ -391,6 +391,7 @@ def train_router(
         "training_data": {
             "routing_train.yaml": _sha(EVAL_DIR / "routing_train.yaml"),
             "routing_val.yaml": _sha(EVAL_DIR / "routing_val.yaml"),
+            "routing_heldout.yaml_not_used": True,
             "cases": len(cases),
         },
         "hyperparameters": {"C": c, "age_scale": age_scale, "age_features": AGE_FEATURES},

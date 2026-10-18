@@ -74,17 +74,19 @@ class EnrichmentCase(BaseModel):
     tags: list[str] = Field(default_factory=list)
 
 
-SPLITS = ("train", "val", "test")
+SPLITS = ("train", "val", "test", "heldout")
 
 
 def load_split(split: str) -> list[RoutingCase]:
     """Load one split of the router dataset.
 
-    The ``test`` split is the original hand-written ``routing_cases.yaml`` followed by the
-    generated ``routing_test.yaml``.
+    The ``test`` split (the development test set) is the original hand-written
+    ``routing_cases.yaml`` followed by the generated ``routing_test.yaml``; it was used while
+    developing the first model. The ``heldout`` split (``routing_heldout.yaml``) was written before
+    the second round of training and is evaluated once.
 
     Args:
-        split: ``train``, ``val`` or ``test``.
+        split: ``train``, ``val``, ``test`` or ``heldout``.
 
     Returns:
         The cases of that split.
