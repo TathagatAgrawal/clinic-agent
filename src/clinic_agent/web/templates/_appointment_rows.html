@@ -7,7 +7,7 @@
       <strong>{{ a.start_at | localdt }}</strong>
       <span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>
     </div>
-    <div>{{ a.doctor.display_name }} · {{ a.appointment_type.name }}{% if a.parent_appointment_id %} · follow-up{% endif %}</div>
+    <div>{{ doctor_label(a.doctor) }} · {{ a.appointment_type.name }}{% if a.parent_appointment_id %} · follow-up{% endif %}</div>
     <a href="{{ link_prefix }}/{{ a.id }}">View details</a>
   </li>
   {% endfor %}

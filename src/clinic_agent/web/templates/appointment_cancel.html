@@ -3,7 +3,7 @@
 {% block content %}
 {% set a = detail.appointment %}
 <h1>Cancel this appointment?</h1>
-<p><strong>{{ a.start_at | localdt }}</strong> with {{ a.doctor.display_name }}</p>
+<p><strong>{{ a.start_at | localdt }}</strong> with {{ doctor_label(a.doctor) }}</p>
 <p class="muted">{{ detail.change_message }}</p>
 {% if detail.can_change %}
 <form method="post" action="/appointments/{{ a.id }}/cancel" class="stack">

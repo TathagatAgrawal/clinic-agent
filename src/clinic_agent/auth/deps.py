@@ -37,6 +37,7 @@ def get_optional_actor(request: Request, db: SessionDep) -> Actor | None:
     actor = resolve_session(db, request.cookies.get(COOKIE_NAME))
     request.state.actor = actor
     request.state.unread_notices = 0
+    request.state.db = db
     if actor is not None and actor.patient_id is not None:
         request.state.unread_notices = (
             db.scalar(

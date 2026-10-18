@@ -13,7 +13,7 @@ from clinic_agent.audit import actions
 from clinic_agent.audit.service import AuditService
 from clinic_agent.auth.actor import Actor
 from clinic_agent.booking.errors import NotAuthorized, NotFound
-from clinic_agent.clock import clinic_tz, utcnow
+from clinic_agent.clock import age_years, clinic_tz, utcnow
 from clinic_agent.config import get_clinic_config
 from clinic_agent.db.models import (
     Appointment,
@@ -385,6 +385,99 @@ def get_patient(db: Session, actor: Actor, patient_id: uuid.UUID) -> tuple[Patie
     if row is None:
         raise NotFound("Patient not found.")
     return row[0], row[1]
+
+
+@dataclass
+class PatientOverview:
+    """Everything the staff patient page shows.
+
+    Attributes:
+        patient: The patient profile.
+        email: The patient's login email.
+        age: Age in whole years today.
+        upcoming: Confirmed appointments that have not ended, soonest first.
+        past: Completed, no-show and finished confirmed appointments, newest first.
+        other: Cancelled and rescheduled appointments, newest first.
+        completed: Number of completed visits.
+        no_shows: Number of no-shows.
+        cancelled: Number of cancelled appointments.
+        open_handoffs: Handoff requests still open or in progress.
+    """
+
+    patient: Patient
+    email: str
+    age: int
+    upcoming: list[Appointment]
+    past: list[Appointment]
+    other: list[Appointment]
+    completed: int
+    no_shows: int
+    cancelled: int
+    open_handoffs: list[HandoffRequest]
+
+
+def patient_overview(
+    db: Session, actor: Actor, patient_id: uuid.UUID, now: datetime | None = None
+) -> PatientOverview:
+    """Load a patient's basic details and appointment history for staff.
+
+    Viewing is audited. Symptom text is not shown here; staff open it from a handoff or an
+    appointment, where that access is audited separately.
+
+    Args:
+        db: Database session.
+        actor: The acting staff user.
+        patient_id: The patient id.
+        now: Override for the current time (tests).
+
+    Returns:
+        The assembled overview.
+
+    Raises:
+        NotAuthorized: If the actor is not staff.
+        NotFound: If the patient does not exist.
+    """
+    patient, email = get_patient(db, actor, patient_id)
+    now = now or utcnow()
+    rows = db.scalars(
+        select(Appointment)
+        .options(joinedload(Appointment.doctor), joinedload(Appointment.appointment_type))
+        .where(Appointment.patient_id == patient_id)
+        .order_by(Appointment.start_at)
+    ).all()
+    upcoming = [a for a in rows if a.status == "confirmed" and a.end_at >= now]
+    past = [
+        a
+        for a in rows
+        if a.status in ("completed", "no_show") or (a.status == "confirmed" and a.end_at < now)
+    ]
+    other = [a for a in rows if a.status in ("cancelled", "rescheduled")]
+    handoffs = list(
+        db.scalars(
+            select(HandoffRequest)
+            .where(
+                HandoffRequest.patient_id == patient_id,
+                HandoffRequest.status.in_(("open", "in_progress")),
+            )
+            .order_by(HandoffRequest.created_at)
+        )
+    )
+    AuditService.record(
+        db, actor, actions.PATIENT_VIEWED, "patient", patient_id, metadata={"view": "profile"}
+    )
+    today = now.astimezone(clinic_tz()).date()
+    return PatientOverview(
+        patient=patient,
+        email=email,
+        age=int(age_years(patient.date_of_birth, today)),
+        upcoming=upcoming,
+        past=list(reversed(past)),
+        other=list(reversed(other)),
+        completed=sum(a.status == "completed" for a in rows),
+        no_shows=sum(a.status == "no_show" for a in rows),
+        cancelled=sum(a.status == "cancelled" for a in rows),
+        open_handoffs=handoffs,
+    )
 
 
 def list_doctors(db: Session) -> list[Doctor]:

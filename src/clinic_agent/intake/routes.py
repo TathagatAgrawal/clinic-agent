@@ -24,6 +24,7 @@ from clinic_agent.clock import utcnow
 from clinic_agent.config import get_clinic_config, get_copy
 from clinic_agent.db.models import (
     Appointment,
+    AppointmentType,
     Doctor,
     DoctorSpecialty,
     Intake,
@@ -33,6 +34,7 @@ from clinic_agent.db.models import (
     Specialty,
 )
 from clinic_agent.db.session import SessionDep
+from clinic_agent.directory.service import LANGUAGE_NAMES
 from clinic_agent.intake import schemas
 from clinic_agent.intake.errors import IntakeError
 from clinic_agent.intake.service import IntakeService, parse_symptoms
@@ -43,14 +45,6 @@ from clinic_agent.scheduling.policy import cutoff_message
 from clinic_agent.web.templating import render
 
 router = APIRouter(prefix="/book")
-
-LANGUAGE_NAMES = {
-    "en": "English",
-    "hi": "Hindi",
-    "gu": "Gujarati",
-    "ml": "Malayalam",
-    "pa": "Punjabi",
-}
 
 
 def _none_if_blank(value: str | None) -> str | None:
@@ -213,6 +207,7 @@ def form(
     from_intake: str | None = None,
     followup_of: str | None = None,
     msg: str | None = None,
+    doctor_id: str | None = None,
 ) -> Response:
     """Show the booking form, optionally pre-filled from an earlier request.
 
@@ -223,6 +218,7 @@ def form(
         from_intake: Id of an earlier intake to copy values from (for "edit my description").
         followup_of: Id of a completed appointment to open the form in follow-up mode.
         msg: Optional notice key (``followup_not_available``).
+        doctor_id: Id of a doctor to pre-select as the preferred doctor (from the doctors page).
 
     Returns:
         The booking form page.
@@ -244,7 +240,10 @@ def form(
             parent = IntakeService().followup_parent(db, actor, earlier.parent_appointment_id)
         except (NotFound, PolicyViolation):
             parent = None
-    return _form_page(request, db, _patient(db, actor), _prefill(earlier), parent=parent, msg=msg)
+    values = _prefill(earlier)
+    if doctor_id and not values.get("doctor_id"):
+        values["doctor_id"] = doctor_id
+    return _form_page(request, db, _patient(db, actor), values, parent=parent, msg=msg)
 
 
 @router.post("")
@@ -338,7 +337,8 @@ def _offer_views(db: Session, intake: Intake) -> list[dict[str, Any]]:
         intake: The intake.
 
     Returns:
-        One dictionary per offer with ``offer``, ``doctor`` and ``specialties`` keys, in rank order.
+        One dictionary per offer with ``offer``, ``doctor``, ``specialties`` and
+        ``appointment_type`` keys, in rank order.
     """
     offers = live_offers(db, patient_id=intake.patient_id, intake_id=intake.id, now=utcnow())
     views = []
@@ -352,7 +352,14 @@ def _offer_views(db: Session, intake: Intake) -> list[dict[str, Any]]:
                 .order_by(DoctorSpecialty.is_primary.desc())
             )
         )
-        views.append({"offer": offer, "doctor": doctor, "specialties": names})
+        views.append(
+            {
+                "offer": offer,
+                "doctor": doctor,
+                "specialties": names,
+                "appointment_type": db.get(AppointmentType, offer.appointment_type_id),
+            }
+        )
     return views
 
 

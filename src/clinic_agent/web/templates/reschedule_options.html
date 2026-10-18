@@ -3,7 +3,7 @@
 {% block content %}
 <h1>Choose a new time</h1>
 {% if changed %}<p class="error" role="alert">That time is no longer available. Here are fresh options.</p>{% endif %}
-<p>Currently <strong>{{ appointment.start_at | localdt }}</strong> with {{ appointment.doctor.display_name }}.</p>
+<p>Currently <strong>{{ appointment.start_at | localdt }}</strong> with {{ doctor_label(appointment.doctor) }}.</p>
 {% if offers %}
 <ul class="cards">
   {% for offer in offers %}

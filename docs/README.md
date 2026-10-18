@@ -120,6 +120,7 @@ Two conventions matter everywhere. First, one request is one database transactio
 | handoff | The staff queue for cases that need a person | [handoff](modules/handoff.md) |
 | portal | The patient's own appointments and notices | [portal](modules/portal.md) |
 | staff | The reception dashboard, schedule and manual booking | [staff](modules/staff.md) |
+| directory | Doctor details for pickers, offers and the Our doctors page | [directory](modules/directory.md) |
 | admin | Administrator screens for doctors, hours, time off and appointment types | [admin](modules/admin.md) |
 | web | Middleware, CSRF, templates, error handling | [web](modules/web.md) |
 | evaluation | Measuring routing quality and comparing prompt versions | [evaluation](modules/evaluation.md) |

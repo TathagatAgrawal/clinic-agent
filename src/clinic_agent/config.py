@@ -110,6 +110,9 @@ class ClinicInfo(BaseModel):
     name: str
     emergency_number: str
     arrival_instructions: str
+    address: str = ""
+    phone: str = ""
+    opening_hours: str = ""
 
 
 class SchedulingPolicy(BaseModel):

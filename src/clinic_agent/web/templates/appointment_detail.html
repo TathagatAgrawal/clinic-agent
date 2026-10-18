@@ -12,6 +12,10 @@
   <dt>Specialty</dt><dd>{{ detail.specialties | join(", ") }}</dd>
   <dt>Type</dt><dd>{{ a.appointment_type.name }} ({{ a.appointment_type.duration_minutes }} minutes)</dd>
   <dt>Visit</dt><dd>In person</dd>
+  {% if a.doctor.years_experience %}<dt>Experience</dt><dd>{{ a.doctor.years_experience }} years</dd>{% endif %}
+  <dt>Languages</dt><dd>{{ a.doctor.languages | language_names }}</dd>
+  {% if a.status == "confirmed" and clinic.address %}<dt>Where</dt><dd>{{ clinic.address }}</dd>{% endif %}
+  {% if a.status == "confirmed" and clinic.phone %}<dt>Questions</dt><dd>{{ clinic.phone }}</dd>{% endif %}
   {% if a.status == "confirmed" %}<dt>Arrival</dt><dd>{{ arrival }}</dd>{% endif %}
   {% if a.status == "cancelled" and a.status_reason %}<dt>Cancellation reason</dt><dd>{{ a.status_reason }}</dd>{% endif %}
 </dl>

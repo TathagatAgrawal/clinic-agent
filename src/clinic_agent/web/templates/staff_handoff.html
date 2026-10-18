@@ -5,7 +5,7 @@
 <h1>{{ reasons.get(h.reason, h.reason) }}</h1>
 <p><span class="chip">{{ h.status.replace("_", " ") }}</span> created {{ h.created_at | localdt }}</p>
 <dl class="facts">
-  <dt>Patient</dt><dd>{{ view.patient.full_name }} (born {{ view.patient.date_of_birth }})</dd>
+  <dt>Patient</dt><dd><a href="/staff/patients/{{ view.patient.id }}">{{ view.patient.full_name }}</a> (born {{ view.patient.date_of_birth }})</dd>
   <dt>Contact</dt><dd>{{ view.patient.phone }} · {{ view.patient_email }}</dd>
   {% if view.intake %}
   <dt>Summary</dt><dd>{{ view.intake.concern_summary }}</dd>

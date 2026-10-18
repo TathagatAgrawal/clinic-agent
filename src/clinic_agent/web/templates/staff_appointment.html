@@ -5,7 +5,7 @@
 <h1>{{ a.start_at | localdt }}</h1>
 <p><span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>{% if a.checked_in_at %} <span class="chip">arrived {{ a.checked_in_at | localtime }}</span>{% endif %}</p>
 <dl class="facts">
-  <dt>Patient</dt><dd>{{ detail.patient.full_name }} (born {{ detail.patient.date_of_birth }})</dd>
+  <dt>Patient</dt><dd><a href="/staff/patients/{{ detail.patient.id }}">{{ detail.patient.full_name }}</a> (born {{ detail.patient.date_of_birth }})</dd>
   <dt>Contact</dt><dd>{{ detail.patient.phone }} · {{ detail.patient_email }}</dd>
   <dt>Doctor</dt><dd>{{ a.doctor.display_name }} · {{ detail.specialties | join(", ") }}</dd>
   <dt>Type</dt><dd>{{ a.appointment_type.name }} ({{ a.appointment_type.duration_minutes }} minutes)</dd>

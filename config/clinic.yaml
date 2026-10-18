@@ -2,6 +2,9 @@ clinic:
   name: "Demo General Clinic"
   emergency_number: "112" # placeholder; the clinic must set this
   arrival_instructions: "Please arrive 10 minutes early and bring any relevant records."
+  address: "12 Example Road, Sample City" # placeholder; the clinic must set this
+  phone: "+91 00000 00000" # placeholder; the clinic must set this
+  opening_hours: "Monday to Saturday, 09:00 to 17:00" # placeholder; the clinic must set this
 scheduling:
   slot_grid_minutes: 15
   min_lead_minutes: 120

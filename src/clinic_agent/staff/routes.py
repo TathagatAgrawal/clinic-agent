@@ -15,6 +15,7 @@ from clinic_agent.booking.errors import NotFound, PolicyViolation
 from clinic_agent.booking.service import BookingService
 from clinic_agent.db.models import AppointmentType
 from clinic_agent.db.session import SessionDep
+from clinic_agent.handoff.service import REASON_LABELS
 from clinic_agent.staff import service
 from clinic_agent.web.templating import render
 
@@ -396,6 +397,29 @@ def reschedule(
         expected_version=version,
     )
     return RedirectResponse(f"/staff/appointments/{new.id}", status_code=303)
+
+
+@router.get("/patients/{patient_id}", response_class=HTMLResponse)
+def patient_page(
+    request: Request, db: SessionDep, actor: StaffActor, patient_id: uuid.UUID
+) -> Response:
+    """Show a patient's basic details and appointment history.
+
+    Args:
+        request: The current request.
+        db: Request-scoped database session.
+        actor: The signed-in staff user.
+        patient_id: The patient id.
+
+    Returns:
+        The patient page.
+    """
+    return render(
+        request,
+        "staff_patient.html",
+        overview=service.patient_overview(db, actor, patient_id),
+        reasons=REASON_LABELS,
+    )
 
 
 @router.get("/patients", response_class=HTMLResponse)

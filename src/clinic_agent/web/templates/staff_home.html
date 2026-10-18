@@ -20,7 +20,7 @@
     <tr>
       <td>{{ a.start_at | localtime }}</td>
       <td>{{ a.patient.full_name }}</td>
-      <td>{{ a.doctor.display_name }}</td>
+      <td>{{ doctor_label(a.doctor) }}</td>
       <td>{{ a.appointment_type.name }}</td>
       <td><span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>{% if a.checked_in_at %} <span class="chip">arrived</span>{% endif %}</td>
       <td><a href="/staff/appointments/{{ a.id }}">Open</a></td>

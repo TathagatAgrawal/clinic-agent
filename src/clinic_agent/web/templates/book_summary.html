@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_prefs.html" import prefs_fields, choice_fields %}
+{% from "_prefs.html" import prefs_fields, choice_fields with context %}
 {% block title %}Check your request · {{ clinic_name }}{% endblock %}
 {% block content %}
 <h1>Check your request</h1>

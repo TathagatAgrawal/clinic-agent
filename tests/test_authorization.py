@@ -45,7 +45,7 @@ def audience(path: str) -> str:
     """
     if path in PUBLIC:
         return "public"
-    if path == "/":
+    if path in ("/", "/doctors"):
         return "any"
     if path == "/admin" or path.startswith("/admin/"):
         return "admin"

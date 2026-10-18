@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_prefs.html" import prefs_fields, choice_fields %}
+{% from "_prefs.html" import prefs_fields, choice_fields with context %}
 {% block title %}Book a visit · {{ clinic_name }}{% endblock %}
 {% block content %}
 {% if parent %}
