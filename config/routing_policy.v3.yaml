@@ -1,0 +1,38 @@
+# routing.v3: specialty choice by a trained, calibrated classifier (issue #39) instead of the
+# example-phrase similarity thresholds of v1/v2. The classifier is a multinomial logistic
+# regression on the query embedding plus an age band, trained by `clinic-agent train-router` on the
+# synthetic dataset in eval/ (see eval/ROUTER_DATASET.md). It also has an `out_of_scope` class for
+# concerns whose specialty this clinic lacks; those go to General Medicine like any low-confidence
+# case. A specialist is chosen only when it is the most probable class and its calibrated
+# probability is at least p_min. p_min was chosen from the coverage-versus-error curve in
+# models/routing_classifier.v1.json (smallest value with at most 1% wrong-specialist cases in
+# grouped cross-validation). If the artifact is missing or incompatible the similarity router runs
+# with the thresholds below, which are the v2 values. Labels need clinician review.
+version: "routing.v3"
+router:
+  kind: classifier
+  artifact: "models/routing_classifier.v1"
+  p_min: 0.74
+  delta_include: 0.05
+specialty:
+  tau_high: 0.66
+  tau_low: 0.45
+  margin_over_default: 0.06
+  delta_include: 0.02
+  age_boost: 0.05
+  exemplar_top_k: 2
+doctor_weights:
+  spec: 0.35
+  focus: 0.25
+  early: 0.25
+  load: 0.10
+  lang: 0.05
+slots:
+  candidate_doctors: 4
+  preference_bonus: 0.2
+  earliness_bonus: 0.1
+rerank:
+  enabled: false
+  ambiguity_margin: 0.05
+  max_shortlist: 4
+  min_confidence: "high"

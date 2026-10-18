@@ -12,13 +12,16 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import structlog
 
 from clinic_agent.matching.specialty import SpecialtyDecision, SpecialtyScore
 
+log = structlog.get_logger(__name__)
 OUT_OF_SCOPE = "out_of_scope"
 DEFAULT_CODE = "general_medicine"
 # Age band edges in years: <2, 2-11, 12-17, 18-64, 65+.
@@ -320,3 +323,41 @@ def choose_specialties_classifier(
     else:
         code = "LOW_CONFIDENCE_DEFAULT"
     return SpecialtyDecision([default], "default_specialty", [code])
+
+
+@lru_cache
+def _load_checked(base: Path, embedding_model: str, codes: frozenset[str]) -> RouterModel | None:
+    """Load and verify an artifact once per configuration; None (with a warning) if unusable.
+
+    Args:
+        base: Artifact path without extension.
+        embedding_model: The configured embedding model name.
+        codes: Codes of the clinic's specialties.
+
+    Returns:
+        The model, or None when it is missing, malformed or incompatible.
+    """
+    try:
+        model = RouterModel.load(base)
+        model.check_compatible(embedding_model, set(codes))
+    except RouterArtifactError as exc:
+        log.warning("matching.router_artifact_unusable", reason=str(exc))
+        return None
+    return model
+
+
+def get_router_model(
+    artifact: str, embedding_model: str, specialty_codes: set[str], root: Path
+) -> RouterModel | None:
+    """Return the verified router model, or None so the caller can use the similarity router.
+
+    Args:
+        artifact: Artifact path without extension, relative to ``root``.
+        embedding_model: The configured embedding model name.
+        specialty_codes: Codes of the clinic's specialties.
+        root: Directory the artifact path is relative to.
+
+    Returns:
+        The model, or None when the artifact is unusable.
+    """
+    return _load_checked(root / artifact, embedding_model, frozenset(specialty_codes))
