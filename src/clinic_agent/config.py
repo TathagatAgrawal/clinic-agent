@@ -60,10 +60,10 @@ class Settings(BaseSettings):
     llm_rpd_limit: int = 200
     llm_timeout_seconds: float = 15.0
 
-    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_model: str = "BAAI/bge-base-en-v1.5"
     embedding_cache_dir: Path = REPO_ROOT / ".cache" / "fastembed"
     prompts_dir: Path = REPO_ROOT / "prompts"
-    routing_policy_file: str = "routing_policy.v4.yaml"
+    routing_policy_file: str = "routing_policy.v5.yaml"
     log_level: str = "INFO"
 
     @property

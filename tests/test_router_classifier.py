@@ -199,10 +199,16 @@ def test_committed_artifacts_are_compatible_with_the_configuration() -> None:
     """Every released artifact loads; the default policy's artifact matches the configuration."""
     policy = get_routing_policy()
     codes = {"general_medicine", "ent"}
-    for name in ("routing_classifier.v1", "routing_classifier.v2"):
+    for name, embedding in (
+        ("routing_classifier.v1", "BAAI/bge-small-en-v1.5"),
+        ("routing_classifier.v2", "BAAI/bge-small-en-v1.5"),
+        ("routing_classifier.v3", "BAAI/bge-base-en-v1.5"),
+    ):
         model = RouterModel.load(REPO_ROOT / "models" / name)
         assert model.classes == list(CLASSES)
-        model.check_compatible("BAAI/bge-small-en-v1.5", codes)
+        model.check_compatible(embedding, codes)
+        with pytest.raises(RouterArtifactError):
+            model.check_compatible("some/other-model", codes)
     assert policy.router.kind == "classifier"
     active = RouterModel.load(REPO_ROOT / policy.router.artifact)
     active.check_compatible(get_settings().embedding_model, codes)
@@ -291,8 +297,8 @@ def test_service_falls_back_when_the_artifact_is_unusable(db: Session) -> None:
 def test_routing_decision_records_probabilities_without_symptom_text(
     client: CsrfClient, db: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """With policy v3 the stored decision has class probabilities and none of the patient text."""
-    monkeypatch.setenv("ROUTING_POLICY_FILE", "routing_policy.v3.yaml")
+    """With policy v5 the stored decision has class probabilities and none of the patient text."""
+    monkeypatch.setenv("ROUTING_POLICY_FILE", "routing_policy.v5.yaml")
     get_settings.cache_clear()
     get_routing_policy.cache_clear()
     try:
@@ -316,7 +322,7 @@ def test_routing_decision_records_probabilities_without_symptom_text(
             f"{path}/confirm", data={"concern_summary": concern, "symptoms": "", "doctor_id": ""}
         )
         decision = db.scalar(select(RoutingDecision))
-        assert decision is not None and decision.policy_version == "routing.v3"
+        assert decision is not None and decision.policy_version == "routing.v5"
         assert "out_of_scope" in decision.specialty_scores
         assert decision.outcome == "default_specialty"
         assert "OUT_OF_SCOPE" in decision.reason_codes

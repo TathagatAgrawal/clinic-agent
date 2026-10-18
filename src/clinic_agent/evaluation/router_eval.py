@@ -17,7 +17,7 @@ import yaml
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from clinic_agent.config import REPO_ROOT, RoutingPolicy, get_settings
+from clinic_agent.config import REPO_ROOT, RoutingPolicy, SpecialtyThresholds, get_settings
 from clinic_agent.db.engine import get_session_factory
 from clinic_agent.db.models import Specialty
 from clinic_agent.evaluation.cases import RoutingCase, load_split, primary_label
@@ -25,6 +25,8 @@ from clinic_agent.evaluation.report import save_report
 from clinic_agent.evaluation.routing import evaluate_routing
 from clinic_agent.matching.classifier import RouterModel, build_features
 from clinic_agent.matching.embeddings import Embedder, FastEmbedder, get_embedder
+from clinic_agent.matching.index import SpecialtyEntry
+from clinic_agent.matching.specialty import SpecialtyScore, choose_specialties, score_specialties
 from clinic_agent.training.augment import perturb
 from clinic_agent.training.dataset import CLASSES
 from clinic_agent.training.metrics import (
@@ -71,6 +73,65 @@ def classifier_probabilities(
         [build_features(embedder.embed_query(c.concern), c.age, model.age_scale) for c in cases]
     )
     return model.predict_proba(features)
+
+
+def similarity_entries(rows: list[dict[str, Any]], embedder: Embedder) -> list[SpecialtyEntry]:
+    """Specialty entries with example-phrase vectors, built without a database.
+
+    Args:
+        rows: The ``specialties`` list of ``config/specialties.yaml``.
+        embedder: The embedder (its ``embed_documents`` embeds the example phrases, as the index
+            does).
+
+    Returns:
+        One entry per specialty with its example-phrase vectors.
+    """
+    entries = entries_from_config(rows)
+    for entry, row in zip(entries, rows, strict=True):
+        entry.exemplars = np.asarray(embedder.embed_documents(row["exemplars"]), dtype=np.float32)
+    return entries
+
+
+def similarity_scores(
+    cases: list[RoutingCase],
+    entries: list[SpecialtyEntry],
+    embedder: Embedder,
+    thresholds: SpecialtyThresholds,
+) -> list[list[SpecialtyScore]]:
+    """Score every case against the specialties' example phrases (no database).
+
+    Args:
+        cases: The cases.
+        entries: Entries from :func:`similarity_entries`.
+        embedder: The embedder used for the query vectors.
+        thresholds: Scoring parameters (top-k and age boost).
+
+    Returns:
+        The specialty scores of each case.
+    """
+    return [
+        score_specialties(embedder.embed_query(case.concern), entries, case.age, thresholds)
+        for case in cases
+    ]
+
+
+def similarity_decisions_from_scores(
+    scores: list[list[SpecialtyScore]], thresholds: SpecialtyThresholds
+) -> list[tuple[str, str]]:
+    """Apply the similarity decision rule to precomputed scores.
+
+    Args:
+        scores: Output of :func:`similarity_scores`.
+        thresholds: The thresholds to apply.
+
+    Returns:
+        ``(chosen code, outcome)`` per case.
+    """
+    out = []
+    for case_scores in scores:
+        decision = choose_specialties(case_scores, thresholds)
+        out.append((decision.selected[0].entry.code, decision.outcome))
+    return out
 
 
 def similarity_decisions(db: Session, cases: list[RoutingCase]) -> list[tuple[str, str]]:
