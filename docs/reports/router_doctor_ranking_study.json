@@ -1,0 +1,57 @@
+{
+  "n_cases": 1938,
+  "doctors": [
+    "Dr. Anita Rao",
+    "Dr. Rahul Mehta",
+    "Dr. Priya Nair",
+    "Dr. Sameer Khan",
+    "Dr. Neha Kapoor",
+    "Dr. Arjun Singh"
+  ],
+  "general_medicine_pair": {
+    "cases": 464,
+    "small": {
+      "median_abs_cosine_gap": 0.0303,
+      "share_gap_below_0.01": 0.153,
+      "share_gap_below_0.02": 0.341,
+      "share_rao_first": 0.597,
+      "proxy_top1_accuracy": 0.818
+    },
+    "base": {
+      "median_abs_cosine_gap": 0.0341,
+      "share_gap_below_0.01": 0.125,
+      "share_gap_below_0.02": 0.28,
+      "share_rao_first": 0.737,
+      "proxy_top1_accuracy": 0.874
+    },
+    "top1_agreement_small_vs_base": 0.769,
+    "proxy_labeled_cases": 214
+  },
+  "decisions_reaching_the_ranking": {
+    "old: similarity, bge-small, v2 thresholds": {
+      "general_medicine_pool_2_doctors": 1006,
+      "single_specialist_1_doctor": 897,
+      "two_specialists_2_doctors": 35
+    },
+    "similarity, bge-base, re-tuned": {
+      "general_medicine_pool_2_doctors": 1281,
+      "single_specialist_1_doctor": 651,
+      "two_specialists_2_doctors": 6
+    },
+    "current: classifier, bge-base": {
+      "general_medicine_pool_2_doctors": 836,
+      "single_specialist_1_doctor": 1102,
+      "two_specialists_2_doctors": 0
+    }
+  },
+  "two_specialist_pool": {
+    "cases": 0,
+    "classifier_bge_base_top_doctor_is_top_specialty_doctor": null,
+    "old_similarity_bge_small_cases": 35,
+    "old_similarity_bge_small_top_doctor_is_top_specialty_doctor": 0.486
+  },
+  "top_doctor_old_vs_current_config": {
+    "same_top_doctor_share": 0.722,
+    "note": "differences come from the router and from the embedding together"
+  }
+}
