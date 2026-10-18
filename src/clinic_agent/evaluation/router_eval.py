@@ -9,6 +9,7 @@ training never sees, is the headline.
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -23,7 +24,7 @@ from clinic_agent.evaluation.cases import RoutingCase, load_split, primary_label
 from clinic_agent.evaluation.report import save_report
 from clinic_agent.evaluation.routing import evaluate_routing
 from clinic_agent.matching.classifier import RouterModel, build_features
-from clinic_agent.matching.embeddings import Embedder, get_embedder
+from clinic_agent.matching.embeddings import Embedder, FastEmbedder, get_embedder
 from clinic_agent.training.augment import perturb
 from clinic_agent.training.dataset import CLASSES
 from clinic_agent.training.metrics import (
@@ -180,63 +181,72 @@ def _print_table(title: str, block: dict[str, Any]) -> None:
 
 
 def run_router_comparison(args: argparse.Namespace) -> int:
-    """Compare the routers on the test split and write a report.
+    """Compare the routers on the test or held-out split and write a report.
 
     Args:
-        args: Parsed arguments (``router``, ``classifier_policy``).
+        args: Parsed arguments (``router``, ``classifier_policy``, ``split``, ``artifact``,
+            ``p_min``).
 
     Returns:
         ``0`` on success, ``1`` if the database or the classifier artifact is unavailable.
     """
     policy = load_policy(args.classifier_policy)
-    embedder = get_embedder()
+    if args.p_min is not None:
+        policy.router.p_min = args.p_min
+    artifact = args.artifact or policy.router.artifact
+    app_embedder = get_embedder()
     with (get_settings().config_dir / "specialties.yaml").open(encoding="utf-8") as handle:
         entries = entries_from_config(yaml.safe_load(handle)["specialties"])
     model = None
+    clf_embedder: Embedder = app_embedder
     if args.router in ("classifier", "both"):
-        model = RouterModel.load(REPO_ROOT / policy.router.artifact)
-        model.check_compatible(embedder.model_name, {e.code for e in entries})
-    session_factory = get_session_factory()
-    with session_factory() as db:
+        model = RouterModel.load(REPO_ROOT / artifact)
+        trained_with = model.metadata.get("embedding_model")
+        if trained_with != app_embedder.model_name:
+            clf_embedder = FastEmbedder(trained_with)
+        model.check_compatible(clf_embedder.model_name, {e.code for e in entries})
+    with get_session_factory()() as db:
         use_db = args.router in ("similarity", "both")
         if use_db and not db.scalar(select(func.count()).select_from(Specialty)):
             print("No specialties found. Run `clinic-agent seed` first.")
             return 1
         session = db if use_db else None
-        test = load_split("test")
-        handwritten = [c for c in test if c.id.startswith(HANDWRITTEN_IDS_PREFIXES)]
-        generated = [c for c in test if c not in handwritten]
+        cases = load_split(args.split)
         payload: dict[str, Any] = {
             "classifier_policy": policy.version,
+            "artifact": artifact,
             "p_min": policy.router.p_min,
+            "split": args.split,
             "labels_clinician_reviewed": False,
         }
-        blocks = {
-            "test": test,
-            "test_handwritten": handwritten,
-            "test_generated": generated,
-        }
-        for name, cases in blocks.items():
+        blocks = {args.split: cases}
+        if args.split == "test":
+            handwritten = [c for c in cases if c.id.startswith(HANDWRITTEN_IDS_PREFIXES)]
+            blocks["test_handwritten"] = handwritten
+            blocks["test_generated"] = [c for c in cases if c not in handwritten]
+        for name, subset in blocks.items():
             block = evaluate_both(
-                session, model, policy, cases, embedder, entries, detail=name == "test"
+                session, model, policy, subset, clf_embedder, entries, detail=name == args.split
             )
             payload[name] = block
             _print_table(
-                f"{name} ({len(cases)} cases)", {k: _headline(v) for k, v in block.items()}
+                f"{name} ({len(subset)} cases)", {k: _headline(v) for k, v in block.items()}
             )
         for kind in ("typos", "filler"):
             block = evaluate_both(
-                session, model, policy, perturb(test, kind), embedder, entries, detail=False
+                session, model, policy, perturb(cases, kind), clf_embedder, entries, detail=False
             )
-            payload[f"test_{kind}"] = block
+            payload[f"{args.split}_{kind}"] = block
             _print_table(
-                f"test with {kind} ({len(test)} cases)", {k: _headline(v) for k, v in block.items()}
+                f"{args.split} with {kind} ({len(cases)} cases)",
+                {k: _headline(v) for k, v in block.items()},
             )
         if model is not None:
             payload["training_metadata"] = {
                 k: model.metadata[k]
                 for k in (
                     "version",
+                    "embedding_model",
                     "trained_at",
                     "git_commit",
                     "hyperparameters",
@@ -246,6 +256,7 @@ def run_router_comparison(args: argparse.Namespace) -> int:
                 )
                 if k in model.metadata
             }
-    name = f"routing-compare-{policy.version}-{args.router}"
+    label = Path(artifact).name
+    name = f"routing-compare-{args.split}-{args.router}-{label}"
     print(f"\nReport saved to {save_report(name, payload)}")
     return 0

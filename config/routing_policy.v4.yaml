@@ -1,0 +1,34 @@
+# routing.v4: the trained classifier of routing.v3 retrained on about twice the data (1,520 cases
+# instead of 812, typo and chatty augmentation kept) with the same embedding model (bge-small).
+# Hyperparameters (C = 8, age weight 0.8, no calibration) and p_min = 0.81 come from family-grouped
+# cross-validation over train+val, see models/routing_classifier.v2.json. If the artifact is missing
+# or incompatible the similarity router runs with the v2 thresholds below. Labels need clinician
+# review. Experiment report: docs/reports/trained-specialty-router.md
+version: "routing.v4"
+router:
+  kind: classifier
+  artifact: "models/routing_classifier.v2"
+  p_min: 0.81
+  delta_include: 0.05
+specialty:
+  tau_high: 0.66
+  tau_low: 0.45
+  margin_over_default: 0.06
+  delta_include: 0.02
+  age_boost: 0.05
+  exemplar_top_k: 2
+doctor_weights:
+  spec: 0.35
+  focus: 0.25
+  early: 0.25
+  load: 0.10
+  lang: 0.05
+slots:
+  candidate_doctors: 4
+  preference_bonus: 0.2
+  earliness_bonus: 0.1
+rerank:
+  enabled: false
+  ambiguity_margin: 0.05
+  max_shortlist: 4
+  min_confidence: "high"

@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_cache_dir: Path = REPO_ROOT / ".cache" / "fastembed"
     prompts_dir: Path = REPO_ROOT / "prompts"
-    routing_policy_file: str = "routing_policy.v2.yaml"
+    routing_policy_file: str = "routing_policy.v4.yaml"
     log_level: str = "INFO"
 
     @property

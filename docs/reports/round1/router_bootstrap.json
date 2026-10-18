@@ -1,0 +1,55 @@
+{
+  "n_cases": 200,
+  "top1": {
+    "similarity": 0.955,
+    "classifier": 0.935,
+    "difference_classifier_minus_similarity": -0.02,
+    "ci95": [
+      -0.06,
+      0.02
+    ],
+    "similarity_count": 191,
+    "classifier_count": 187
+  },
+  "fallback": {
+    "similarity": 0.4,
+    "classifier": 0.43,
+    "difference_classifier_minus_similarity": 0.03,
+    "ci95": [
+      -0.02,
+      0.08
+    ],
+    "similarity_count": 80,
+    "classifier_count": 86
+  },
+  "wrong": {
+    "similarity": 0.01,
+    "classifier": 0.005,
+    "difference_classifier_minus_similarity": -0.005,
+    "ci95": [
+      -0.015,
+      0.0
+    ],
+    "similarity_count": 2,
+    "classifier_count": 1
+  },
+  "wrong_specialist_cases": {
+    "only_similarity": [
+      "te-oo-012"
+    ],
+    "only_classifier": [],
+    "both": [
+      "hd-02"
+    ]
+  },
+  "out_of_scope_cases": 26,
+  "out_of_scope_to_specialist": {
+    "similarity": 1,
+    "classifier": 0
+  },
+  "specialist_cases": 130,
+  "specialist_cases_sent_to_default": {
+    "similarity": 12,
+    "classifier": 17
+  }
+}
