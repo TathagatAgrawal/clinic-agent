@@ -446,6 +446,100 @@ def fig_scaling(meta2: dict, meta3: dict) -> None:
     savefig("fig2_scaling.png")
 
 
+def fig_similarity_configs(sim: dict, held: dict, held3: dict, dev: dict, dev3: dict) -> None:
+    """Similarity router with both embeddings and thresholds, next to the two classifiers."""
+    configs = [
+        ("Similarity\nbge-small\nv2 thresholds", "similarity", sim["bge-small"]["v2_thresholds"]),
+        ("Similarity\nbge-small\nre-tuned", "similarity", sim["bge-small"]["retuned_thresholds"]),
+        ("Similarity\nbge-base\nv2 thresholds", "similarity", sim["bge-base"]["v2_thresholds"]),
+        ("Similarity\nbge-base\nre-tuned", "similarity", sim["bge-base"]["retuned_thresholds"]),
+        ("Classifier\nbge-small", "v2", None),
+        ("Classifier\nbge-base", "v3", None),
+    ]
+    fig, axes = plt.subplots(2, 3, figsize=(13, 7))
+    for row, (split, small_rep, base_rep) in enumerate(
+        (("heldout", held, held3), ("dev_test", dev, dev3))
+    ):
+        for col, (key, title) in enumerate(
+            (
+                ("top1_accuracy", "Acceptable choice (higher is better)"),
+                ("fallback_rate", "Sent to General Medicine (lower is better)"),
+                ("wrong_specialist_rate", "Wrong specialist (lower is better)"),
+            )
+        ):
+            ax = axes[row, col]
+            vals = []
+            for _, _, block in configs[:4]:
+                vals.append(block[split][key] * 100)
+            report_key = "heldout" if split == "heldout" else "test"
+            vals.append(small_rep[report_key]["classifier"][key] * 100)
+            vals.append(base_rep[report_key]["classifier"][key] * 100)
+            colors = [COLORS["similarity"]] * 4 + [COLORS["v2"], COLORS["v3"]]
+            bars = ax.bar(range(6), vals, color=colors)
+            for bar, v in zip(bars, vals, strict=True):
+                ax.annotate(
+                    f"{v:.1f}",
+                    (bar.get_x() + bar.get_width() / 2, v),
+                    textcoords="offset points",
+                    xytext=(0, 2),
+                    ha="center",
+                    fontsize=7,
+                )
+            ax.set_xticks(range(6), [c[0] for c in configs], fontsize=6.5)
+            ax.set_title(f"{'Held-out' if split == 'heldout' else 'Dev test'}: {title}", fontsize=8)
+            ax.set_ylabel("%")
+    fig.suptitle(
+        "Figure 11. Similarity router, each embedding and threshold set, against the classifiers",
+        fontsize=10,
+    )
+    savefig("fig11_similarity_configs.png")
+
+
+def fig_frontier(sim: dict, held: dict, held3: dict) -> None:
+    """Best coverage versus mistakes of the similarity router, against the classifiers."""
+
+    def envelope(points: list[list[float]]) -> tuple[list[float], list[float]]:
+        """Lowest wrong rate achievable at each coverage or higher."""
+        pts = sorted((c * 100, w * 100) for c, w in points)
+        xs, ys = [], []
+        for i, (c, _) in enumerate(pts):
+            xs.append(c)
+            ys.append(min(w for cc, w in pts[i:]))
+        return xs, ys
+
+    fig, ax = plt.subplots(figsize=(7, 4.4))
+    for model, color, label in (
+        ("bge-small", "#d9a09f", "similarity, bge-small, best thresholds"),
+        ("bge-base", COLORS["similarity"], "similarity, bge-base, best thresholds"),
+    ):
+        xs, ys = envelope(sim[model]["frontier"]["heldout"])
+        ax.step(xs, ys, where="post", color=color, label=label)
+    for rep, key, label in (
+        (held, "v2", "classifier, bge-small, varying p_min"),
+        (held3, "v3", "classifier, bge-base, varying p_min"),
+    ):
+        curve = rep["heldout"]["classifier"]["coverage_curve"]
+        ax.plot(
+            [r["coverage"] * 100 for r in curve],
+            [r["wrong_specialist_rate"] * 100 for r in curve],
+            "o-",
+            color=COLORS[key],
+            label=label,
+        )
+    ax.axhline(1.0, ls=":", color=COLORS["grey"])
+    ax.set_xlabel("Coverage: % of patients sent to a specialist")
+    ax.set_ylabel("Wrong-specialist rate (%)")
+    ax.set_xlim(20, 65)
+    ax.set_ylim(-0.1, 4)
+    ax.legend(fontsize=7.5, loc="upper left")
+    ax.set_title(
+        "Figure 12. Held-out: the similarity router, even with the best possible\n"
+        "thresholds chosen on the test itself, against the classifiers",
+        fontsize=9,
+    )
+    savefig("fig12_frontier.png")
+
+
 def bootstrap() -> dict:
     """Paired bootstrap of router differences on the held-out and development test splits.
 
@@ -553,6 +647,7 @@ def main() -> None:
     dev = latest("routing-compare-test-both-routing_classifier.v2-*.json")
     dev3 = latest("routing-compare-test-classifier-routing_classifier.v3-*.json")
     sens = json.loads((REPORTS / "router_hparam_sensitivity.json").read_text())
+    sim = json.loads((REPORTS / "router_similarity_study.json").read_text())
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
     fig_dataset()
     fig_reliability(meta2, held)
@@ -574,6 +669,8 @@ def main() -> None:
     fig_sensitivity(sens, meta2)
     fig_confusion(held)
     fig_scaling(meta2, meta3)
+    fig_similarity_configs(sim, held, held3, dev, dev3)
+    fig_frontier(sim, held, held3)
     curves = training_curves(meta2)
     (REPORTS / "router_training_curves.json").write_text(json.dumps(curves, indent=2) + "\n")
     stats = bootstrap()
