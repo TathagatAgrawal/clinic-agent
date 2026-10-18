@@ -567,7 +567,7 @@ def main() -> None:
         dev,
         dev3,
         "test",
-        "Figure 10. The routers on the 200 development test cases (seen before), plus perturbed copies",
+        "Figure 10. The routers on the 200 development test cases (seen before)",
         "fig10_devtest.png",
     )
     fig_sensitivity(sens, meta2)
