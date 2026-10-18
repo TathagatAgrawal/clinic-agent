@@ -130,6 +130,132 @@ def decide(
     return decision.selected[0].entry.code, decision.outcome
 
 
+def summarize_decisions(
+    cases: Sequence[RoutingCase], decisions: Sequence[tuple[str, str]]
+) -> dict[str, Any]:
+    """Routing metrics for any router, from its ``(chosen code, outcome)`` decisions.
+
+    Args:
+        cases: The labeled cases.
+        decisions: ``(chosen specialty code, outcome)`` for each case; the outcome is
+            ``default_specialty`` when the router fell back to General Medicine.
+
+    Returns:
+        ``top1_accuracy``, ``fallback_rate`` and ``wrong_specialist_rate`` (as in the similarity
+        report), the share of out-of-scope concerns sent to a specialist, the share of specialist
+        concerns sent to the default, per-specialty precision and recall, and a confusion table.
+    """
+    n = max(len(cases), 1)
+    acceptable = wrong = fallback = 0
+    oos_total = oos_to_specialist = specialist_total = specialist_to_default = 0
+    confusion: Counter[str] = Counter()
+    predicted: Counter[str] = Counter()
+    correct: Counter[str] = Counter()
+    labeled: Counter[str] = Counter()
+    for case, (chosen, outcome) in zip(cases, decisions, strict=True):
+        label = primary_label(case)
+        is_ok = chosen in case.acceptable
+        acceptable += is_ok
+        fallback += outcome == "default_specialty"
+        wrong += outcome != "default_specialty" and not is_ok
+        confusion[f"{label} -> {chosen}"] += 1
+        predicted[chosen] += 1
+        correct[chosen] += is_ok
+        labeled[label] += 1
+        if label == "out_of_scope":
+            oos_total += 1
+            oos_to_specialist += outcome != "default_specialty"
+        elif label != DEFAULT_CODE:
+            specialist_total += 1
+            specialist_to_default += outcome == "default_specialty"
+    per_class = {}
+    for code in sorted(set(labeled) | set(predicted)):
+        if code in (DEFAULT_CODE, "out_of_scope"):
+            continue
+        hits = sum(
+            1
+            for case, (chosen, _) in zip(cases, decisions, strict=True)
+            if primary_label(case) == code and chosen == code
+        )
+        per_class[code] = {
+            "precision": correct[code] / predicted[code] if predicted[code] else None,
+            "recall": hits / labeled[code] if labeled[code] else None,
+            "cases": labeled[code],
+        }
+    return {
+        "cases": len(cases),
+        "top1_accuracy": acceptable / n,
+        "fallback_rate": fallback / n,
+        "wrong_specialist_rate": wrong / n,
+        "out_of_scope_to_specialist_rate": oos_to_specialist / max(oos_total, 1),
+        "specialist_cases_sent_to_default_rate": specialist_to_default / max(specialist_total, 1),
+        "per_specialist": per_class,
+        "confusion": dict(sorted(confusion.items())),
+    }
+
+
+def slice_metrics(
+    cases: Sequence[RoutingCase],
+    decisions: Sequence[tuple[str, str]],
+    *,
+    min_cases: int = 5,
+) -> dict[str, dict[str, Any]]:
+    """Headline metrics per tag (style, ``pediatric``, ...) and for adults versus children.
+
+    Args:
+        cases: The labeled cases.
+        decisions: ``(chosen code, outcome)`` per case.
+        min_cases: Slices with fewer cases are left out.
+
+    Returns:
+        Slice name to ``cases``, ``top1_accuracy``, ``fallback_rate`` and ``wrong_specialist_rate``.
+    """
+    groups: dict[str, list[int]] = {}
+    for i, case in enumerate(cases):
+        names = [f"tag:{tag}" for tag in case.tags]
+        names.append("age:child" if case.age < 18 else "age:adult")
+        for name in names:
+            groups.setdefault(name, []).append(i)
+    result = {}
+    for name, idx in sorted(groups.items()):
+        if len(idx) < min_cases:
+            continue
+        summary = summarize_decisions([cases[i] for i in idx], [decisions[i] for i in idx])
+        result[name] = {
+            key: summary[key]
+            for key in ("cases", "top1_accuracy", "fallback_rate", "wrong_specialist_rate")
+        }
+    return result
+
+
+def classifier_decisions(
+    cases: Sequence[RoutingCase],
+    probs: np.ndarray,
+    classes: Sequence[str],
+    entries: list[SpecialtyEntry],
+    *,
+    p_min: float,
+    delta_include: float,
+) -> list[tuple[str, str]]:
+    """Apply the classifier decision rule to every case.
+
+    Args:
+        cases: The labeled cases.
+        probs: ``(n, k)`` probabilities aligned with ``cases``.
+        classes: Class names.
+        entries: The clinic's specialties.
+        p_min: Minimum probability for a specialist.
+        delta_include: Probability gap for including a second specialist.
+
+    Returns:
+        ``(chosen code, outcome)`` per case.
+    """
+    return [
+        decide(row, classes, case.age, entries, p_min=p_min, delta_include=delta_include)
+        for case, row in zip(cases, probs, strict=True)
+    ]
+
+
 def decision_metrics(
     cases: Sequence[RoutingCase],
     probs: np.ndarray,
@@ -150,39 +276,12 @@ def decision_metrics(
         delta_include: Probability gap for including a second specialist.
 
     Returns:
-        Metrics with the same names as the similarity router report (``top1_accuracy``,
-        ``fallback_rate``, ``wrong_specialist_rate``), plus out-of-scope handling and per-class
-        precision and recall of the final decision.
+        See :func:`summarize_decisions`.
     """
-    n = max(len(cases), 1)
-    acceptable = wrong = fallback = 0
-    oos_total = oos_to_specialist = in_scope_total = in_scope_to_gm_by_oos = 0
-    confusion: Counter[str] = Counter()
-    for case, row in zip(cases, probs, strict=True):
-        chosen, outcome = decide(
-            row, classes, case.age, entries, p_min=p_min, delta_include=delta_include
-        )
-        label = primary_label(case)
-        is_ok = chosen in case.acceptable
-        acceptable += is_ok
-        fallback += outcome == "default_specialty"
-        wrong += outcome != "default_specialty" and not is_ok
-        confusion[f"{label} -> {chosen}"] += 1
-        if label == "out_of_scope":
-            oos_total += 1
-            oos_to_specialist += outcome != "default_specialty"
-        elif label != DEFAULT_CODE:
-            in_scope_total += 1
-            in_scope_to_gm_by_oos += outcome == "default_specialty"
-    return {
-        "cases": len(cases),
-        "top1_accuracy": acceptable / n,
-        "fallback_rate": fallback / n,
-        "wrong_specialist_rate": wrong / n,
-        "out_of_scope_to_specialist_rate": oos_to_specialist / max(oos_total, 1),
-        "specialist_cases_sent_to_default_rate": in_scope_to_gm_by_oos / max(in_scope_total, 1),
-        "confusion": dict(sorted(confusion.items())),
-    }
+    decisions = classifier_decisions(
+        cases, probs, classes, entries, p_min=p_min, delta_include=delta_include
+    )
+    return summarize_decisions(cases, decisions)
 
 
 def coverage_curve(
