@@ -3,11 +3,11 @@
 {% block content %}
 {% set a = detail.appointment %}
 <h1>Reschedule</h1>
-<p>{{ detail.patient.full_name }} · currently <strong>{{ a.start_at | localdt }}</strong> with {{ a.doctor.display_name }}.</p>
+<p>{{ detail.patient.full_name }} · currently <strong>{{ a.start_at | localdt }}</strong> with {{ doctor_label(a.doctor) }}.</p>
 <form method="get" action="/staff/appointments/{{ a.id }}/reschedule" class="filters">
   <label>Doctor
     <select name="doctor_id">
-      {% for d in doctors %}<option value="{{ d.id }}" {% if d.id == chosen_doctor_id %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+      {% for d in doctors %}<option value="{{ d.id }}" {% if d.id == chosen_doctor_id %}selected{% endif %}>{{ doctor_label(d) }}</option>{% endfor %}
     </select>
   </label>
   <button type="submit" class="secondary">Show times</button>

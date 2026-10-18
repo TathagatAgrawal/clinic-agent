@@ -11,6 +11,7 @@
   <li class="card">
     <div class="row"><strong>{{ v.offer.start_at | localdt }}</strong></div>
     <div>{{ v.doctor.display_name }}{% if v.doctor.title %}, {{ v.doctor.title }}{% endif %} · {{ v.specialties | join(", ") }}</div>
+    <div class="muted">{% if v.doctor.years_experience %}{{ v.doctor.years_experience }} years of experience · {% endif %}Speaks {{ v.doctor.languages | language_names }}</div>
     <div class="muted">{{ v.offer.reason_text }}</div>
     <a class="button" href="/book/{{ intake.id }}/offers/{{ v.offer.id }}">Choose this time</a>
   </li>

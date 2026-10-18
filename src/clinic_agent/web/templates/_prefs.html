@@ -29,7 +29,7 @@
 </label>
 <label>Preferred doctor (optional)
   <select name="doctor_id"><option value="">{{ doctor_blank }}</option>
-    {% for d in doctors %}<option value="{{ d.id }}" {% if values.get("doctor_id") == d.id | string %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+    {% for d in doctors %}<option value="{{ d.id }}" {% if values.get("doctor_id") == d.id | string %}selected{% endif %}>{{ doctor_label(d) }}</option>{% endfor %}
   </select>
 </label>
 <label>Preferred language (optional)

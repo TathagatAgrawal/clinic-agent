@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Our doctors · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Our doctors</h1>
+<p class="muted">To be matched with the right doctor for what you need, <a href="/book">describe your concern</a> and we will suggest times. You can also choose a doctor below.</p>
+{% if cards %}
+<ul class="cards">
+  {% for c in cards %}
+  {% set d = c.doctor %}
+  <li class="card">
+    <h2>{{ d.display_name }}{% if d.title %}, {{ d.title }}{% endif %}</h2>
+    <p><strong>{{ c.specialties | join(", ") }}</strong></p>
+    <p class="muted">{% if d.years_experience %}{{ d.years_experience }} years of experience · {% endif %}Speaks {{ d.languages | language_names }}</p>
+    {% if d.bio_text %}<p>{{ d.bio_text }}</p>{% endif %}
+    {% if actor and actor.is_patient %}<a class="button" href="/book?doctor_id={{ d.id }}">Book with {{ d.display_name }}</a>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No doctors are listed yet.</p>
+{% endif %}
+{% endblock %}

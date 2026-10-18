@@ -30,7 +30,7 @@
   <label>Doctor
     <select name="doctor_id" required>
       <option value="">Choose…</option>
-      {% for d in doctors %}<option value="{{ d.id }}" {% if doctor and d.id == doctor.id %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+      {% for d in doctors %}<option value="{{ d.id }}" {% if doctor and d.id == doctor.id %}selected{% endif %}>{{ doctor_label(d) }}</option>{% endfor %}
     </select>
   </label>
   <label>Type

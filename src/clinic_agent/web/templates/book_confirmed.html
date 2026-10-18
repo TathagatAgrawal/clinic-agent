@@ -2,7 +2,7 @@
 {% block title %}Request confirmed · {{ clinic_name }}{% endblock %}
 {% block content %}
 <h1>Thank you</h1>
-<p class="banner" role="status">Your request is confirmed. Suggested doctors and appointment times will appear here in an upcoming update.</p>
+<p class="banner" role="status">Your request is confirmed. We are still finding suitable times for you. <a href="/book/{{ intake.id }}">Refresh this page</a> in a moment, or <a href="/appointments">go to your appointments</a>.</p>
 <p><strong>Summary:</strong> {{ intake.concern_summary }}</p>
 <form method="post" action="/book/{{ intake.id }}/handoff"><button type="submit" class="secondary">Ask a receptionist to book this for me</button></form>
 {% endblock %}

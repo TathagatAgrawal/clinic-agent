@@ -12,7 +12,7 @@
   <label>To <input type="date" name="end" value="{{ filters.end }}"></label>
   <label>Doctor
     <select name="doctor"><option value="">All</option>
-      {% for d in doctors %}<option value="{{ d.id }}" {% if filters.doctor_id == d.id %}selected{% endif %}>{{ d.display_name }}</option>{% endfor %}
+      {% for d in doctors %}<option value="{{ d.id }}" {% if filters.doctor_id == d.id %}selected{% endif %}>{{ doctor_label(d) }}</option>{% endfor %}
     </select>
   </label>
   <label>Status
@@ -43,7 +43,7 @@
     <tr>
       <td>{{ a.start_at | localdt }}</td>
       <td>{{ a.patient.full_name }}</td>
-      <td>{{ a.doctor.display_name }}</td>
+      <td>{{ doctor_label(a.doctor) }}</td>
       <td>{{ a.appointment_type.name }}{% if a.parent_appointment_id %} · follow-up{% endif %}</td>
       <td><span class="chip chip-{{ a.status }}">{{ a.status | status_label }}</span>{% if a.checked_in_at %} <span class="chip">arrived</span>{% endif %}</td>
       <td><a href="/staff/appointments/{{ a.id }}">Open</a></td>

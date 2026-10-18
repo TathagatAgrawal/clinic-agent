@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_appointment_rows.html" import rows with context %}
+{% block title %}{{ overview.patient.full_name }} · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set p = overview.patient %}
+<h1>{{ p.full_name }}</h1>
+<dl class="facts">
+  <dt>Age</dt><dd>{{ overview.age }} (born {{ p.date_of_birth }})</dd>
+  <dt>Phone</dt><dd>{{ p.phone }}</dd>
+  <dt>Email</dt><dd>{{ overview.email }}</dd>
+  <dt>Registered</dt><dd>{{ p.created_at | localday }}</dd>
+  <dt>History</dt><dd>{{ overview.completed }} completed · {{ overview.no_shows }} no-show{{ "s" if overview.no_shows != 1 }} · {{ overview.cancelled }} cancelled</dd>
+</dl>
+<p class="actions"><a class="button" href="/staff/appointments/new?patient_id={{ p.id }}">Book an appointment</a> <a href="/staff/patients">Back to search</a></p>
+
+{% if overview.open_handoffs %}
+<h2>Open requests for help</h2>
+<ul class="cards">
+  {% for h in overview.open_handoffs %}
+  <li class="card">{{ reasons.get(h.reason, h.reason) }} · {{ h.created_at | localdt }} · <a href="/staff/handoffs/{{ h.id }}">Open</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2>Upcoming appointments</h2>
+{{ rows(overview.upcoming, "No upcoming appointments.", "/staff/appointments") }}
+<h2>Past appointments</h2>
+{{ rows(overview.past, "No past appointments.", "/staff/appointments") }}
+{% if overview.other %}
+<h2>Cancelled and moved</h2>
+{{ rows(overview.other, "", "/staff/appointments") }}
+{% endif %}
+{% endblock %}

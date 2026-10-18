@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from clinic_agent.clock import clinic_tz
 from clinic_agent.config import get_clinic_config, get_copy
+from clinic_agent.directory.service import doctor_labels, language_names
 from clinic_agent.web.csrf import inject_csrf
 
 WEB_DIR = Path(__file__).resolve().parent
@@ -77,8 +79,44 @@ def status_label(status: str) -> str:
 
 
 templates.env.filters.update(
-    localdt=localdt, localtime=localtime, localday=localday, status_label=status_label
+    localdt=localdt,
+    localtime=localtime,
+    localday=localday,
+    status_label=status_label,
+    language_names=language_names,
 )
+
+
+def _doctor_label_function(request: Request) -> Callable[[Any], str]:
+    """Build the ``doctor_label`` template function for a request.
+
+    The labels (name, title and specialties of every doctor) are loaded once, on first use, with
+    the request's own database session, so templates can label doctors without each route
+    having to pass them in.
+
+    Args:
+        request: The current request; ``request.state.db`` is set by the actor dependency.
+
+    Returns:
+        A function from a doctor to its picker label.
+    """
+    cache: dict[Any, str] = {}
+
+    def label(doctor: Any) -> str:
+        """Return the picker label of a doctor.
+
+        Args:
+            doctor: A doctor row.
+
+        Returns:
+            The label, or the plain name if labels are unavailable.
+        """
+        db = getattr(request.state, "db", None)
+        if not cache and db is not None:
+            cache.update(doctor_labels(db))
+        return str(cache.get(doctor.id) or doctor.display_name)
+
+    return label
 
 
 def render(
@@ -102,6 +140,8 @@ def render(
         "no_reminders_note": get_copy().messages["no_reminders_note"],
         "emergency_number": get_clinic_config().clinic.emergency_number,
         "request_id": getattr(request.state, "request_id", None),
+        "doctor_label": _doctor_label_function(request),
+        "clinic": get_clinic_config().clinic,
     }
     html = templates.get_template(template).render({**base, **context, "request": request})
     cookie_value = getattr(request.state, "csrf_cookie", None)

@@ -15,6 +15,7 @@
       {% if actor and actor.is_patient %}
         <a href="/book">Book a visit</a>
         <a href="/appointments">My appointments</a>
+        <a href="/doctors">Our doctors</a>
         <a href="/notices">Notices{% if unread_notices %} <span class="badge" aria-label="{{ unread_notices }} unread">{{ unread_notices }}</span>{% endif %}</a>
       {% elif actor and actor.is_staff %}
         <a href="/staff">Dashboard</a>
@@ -22,6 +23,7 @@
         <a href="/staff/appointments/new">New appointment</a>
         <a href="/staff/handoffs">Handoffs</a>
         <a href="/staff/patients">Patients</a>
+        <a href="/doctors">Doctors</a>
         {% if actor.role == "admin" %}<a href="/admin">Clinic setup</a>{% endif %}
       {% endif %}
       {% if actor %}

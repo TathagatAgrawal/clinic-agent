@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_appointment_rows.html" import rows %}
+{% from "_appointment_rows.html" import rows with context %}
 {% block title %}My appointments · {{ clinic_name }}{% endblock %}
 {% block content %}
 <h1>My appointments</h1>

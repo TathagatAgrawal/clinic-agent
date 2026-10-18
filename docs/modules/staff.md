@@ -31,6 +31,7 @@ flowchart TD
 | `POST .../cancel`, `.../status`, `.../reschedule` | The actions; each carries the appointment's `version` so a stale form is rejected |
 | `GET/POST /staff/appointments/new` | The booking wizard |
 | `GET /staff/patients?q=` | Search by name, phone or email |
+| `GET /staff/patients/{id}` | The patient page: age, contact details, counts of completed, no-show and cancelled visits, open requests for help, and upcoming, past, cancelled and moved appointments. Viewing is audited (`patient.viewed`). Symptom text is not shown here |
 
 ## Manual booking wizard
 

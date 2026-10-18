@@ -1,6 +1,23 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Welcome</h1>
-<p>You are signed in as a patient.</p>
-<p class="actions"><a class="button" href="/book">Book a visit</a> <a href="/appointments">My appointments</a> <a href="/notices">Notices</a></p>
+<p class="actions"><a class="button" href="/book">Book a visit</a> <a href="/appointments">My appointments</a> <a href="/doctors">Our doctors</a></p>
+{% if unread_notices %}<p class="banner"><a href="/notices">You have {{ unread_notices }} unread notice{{ "s" if unread_notices != 1 }}.</a></p>{% endif %}
+{% if next_appointment %}
+<h2>Your next appointment</h2>
+<div class="card">
+  <div class="row"><strong>{{ next_appointment.start_at | localdt }}</strong></div>
+  <div>{{ doctor_label(next_appointment.doctor) }}</div>
+  <a href="/appointments/{{ next_appointment.id }}">View details</a>
+</div>
+{% else %}
+<p class="muted">You have no upcoming appointments.</p>
+{% endif %}
+<h2>The clinic</h2>
+<dl class="facts">
+  {% if clinic.address %}<dt>Address</dt><dd>{{ clinic.address }}</dd>{% endif %}
+  {% if clinic.phone %}<dt>Phone</dt><dd>{{ clinic.phone }}</dd>{% endif %}
+  {% if clinic.opening_hours %}<dt>Hours</dt><dd>{{ clinic.opening_hours }}</dd>{% endif %}
+  <dt>Emergencies</dt><dd>Call {{ emergency_number }} or go to the nearest emergency department.</dd>
+</dl>
 {% endblock %}
