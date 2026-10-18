@@ -15,8 +15,8 @@
   "metadata": {
     "version": "v1",
     "embedding_model": "BAAI/bge-small-en-v1.5",
-    "trained_at": "2026-10-18T09:35:45+00:00",
-    "git_commit": "00698f0f2c883e6bea60c31b467d26cc05a5ed3b",
+    "trained_at": "2026-10-18T09:37:26+00:00",
+    "git_commit": "39cba1600def86043b50054c6cc44f47a800ce7c",
     "seed": 0,
     "training_data": {
       "routing_train.yaml": "7d856d29cd505e925f574fe97fe1d852f51110b0ebd2307f0bf6d383137c1a0d",
@@ -342,7 +342,29 @@
       "fallback_rate": 0.5184729064039408,
       "wrong_specialist_rate": 0.009852216748768473,
       "out_of_scope_to_specialist_rate": 0.03546099290780142,
-      "specialist_cases_sent_to_default_rate": 0.189873417721519
+      "specialist_cases_sent_to_default_rate": 0.189873417721519,
+      "per_specialist": {
+        "dermatology": {
+          "precision": 0.9886363636363636,
+          "recall": 0.7435897435897436,
+          "cases": 117
+        },
+        "ent": {
+          "precision": 0.9876543209876543,
+          "recall": 0.6896551724137931,
+          "cases": 116
+        },
+        "orthopedics": {
+          "precision": 0.94,
+          "recall": 0.7899159663865546,
+          "cases": 119
+        },
+        "pediatrics": {
+          "precision": 1.0,
+          "recall": 0.9836065573770492,
+          "cases": 122
+        }
+      }
     },
     "cv_reliability": [
       {
@@ -807,6 +829,28 @@
       "wrong_specialist_rate": 0.009569377990430622,
       "out_of_scope_to_specialist_rate": 0.05714285714285714,
       "specialist_cases_sent_to_default_rate": 0.1487603305785124,
+      "per_specialist": {
+        "dermatology": {
+          "precision": 1.0,
+          "recall": 0.8620689655172413,
+          "cases": 29
+        },
+        "ent": {
+          "precision": 1.0,
+          "recall": 0.6551724137931034,
+          "cases": 29
+        },
+        "orthopedics": {
+          "precision": 0.9333333333333333,
+          "recall": 0.875,
+          "cases": 32
+        },
+        "pediatrics": {
+          "precision": 1.0,
+          "recall": 0.967741935483871,
+          "cases": 31
+        }
+      },
       "ece": 0.05478157024634516
     }
   }

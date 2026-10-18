@@ -192,6 +192,17 @@ def _configure_eval_routing(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--sweep", action="store_true", help="Try a grid of threshold values")
     parser.add_argument("--rpm", type=int, default=None, help="Live LLM calls per minute")
     parser.add_argument("--model", default=None, help="Model override for --rerank")
+    parser.add_argument(
+        "--router",
+        choices=["similarity", "classifier", "both"],
+        default="similarity",
+        help="Compare the similarity router and the trained classifier on the test split",
+    )
+    parser.add_argument(
+        "--classifier-policy",
+        default="routing_policy.v3.yaml",
+        help="Routing policy file giving the classifier artifact and p_min (with --router)",
+    )
 
 
 def _eval_routing(args: argparse.Namespace) -> int:
@@ -206,6 +217,10 @@ def _eval_routing(args: argparse.Namespace) -> int:
     from clinic_agent.config import get_settings
     from clinic_agent.evaluation.runner import run_routing_eval
 
+    if args.router != "similarity":
+        from clinic_agent.evaluation.router_eval import run_router_comparison
+
+        return run_router_comparison(args)
     args.rpm = args.rpm or get_settings().llm_rpm_limit
     return run_routing_eval(args)
 
