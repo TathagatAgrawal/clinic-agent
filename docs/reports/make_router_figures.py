@@ -130,8 +130,8 @@ def fig_reliability(meta: dict, held: dict) -> None:
         ax.set_ylim(0.0, 1.02)
     axes[0].set_ylabel("Observed accuracy")
     axes[0].legend(fontsize=8, loc="upper left")
-    fig.suptitle("Figure 2. Reliability: dot area is proportional to cases in the bin", fontsize=10)
-    savefig("fig2_reliability.png")
+    fig.suptitle("Figure 7. Reliability: dot area is proportional to cases in the bin", fontsize=10)
+    savefig("fig7_reliability.png")
 
 
 def fig_coverage(meta: dict, held: dict, held3: dict) -> None:
@@ -180,12 +180,13 @@ def fig_coverage(meta: dict, held: dict, held3: dict) -> None:
     )
     axes[1].axhline(1.0, ls=":", color=COLORS["grey"])
     axes[1].set_title("Held-out test (218 cases), varying p_min", fontsize=9)
-    axes[1].legend(fontsize=8)
+    axes[1].set_ylim(-0.1, 4.2)
+    axes[1].legend(fontsize=8, loc="center left")
     for ax in axes:
         ax.set_xlabel("Coverage: % of patients sent to a specialist")
         ax.set_ylabel("Wrong-specialist rate (%)")
-    fig.suptitle("Figure 3. Trade-off between coverage and mistakes", fontsize=10)
-    savefig("fig3_coverage.png")
+    fig.suptitle("Figure 8. Trade-off between coverage and mistakes", fontsize=10)
+    savefig("fig8_coverage.png")
 
 
 def fig_comparison(report: dict, report3: dict, split: str, title: str, name: str) -> None:
@@ -326,10 +327,10 @@ def training_curves(meta: dict) -> dict:
         ax.set_xlabel("Optimizer iterations (L-BFGS)")
         ax.axvline(converged_at, ls=":", color="black", alpha=0.5)
     fig.suptitle(
-        f"Figure 4. Training curves (train split only; converged after {converged_at} iterations)",
+        f"Figure 3. Training curves (train split only; converged after {converged_at} iterations)",
         fontsize=10,
     )
-    savefig("fig4_training_curves.png")
+    savefig("fig3_training_curves.png")
 
     fig, ax = plt.subplots(figsize=(6.2, 3.8))
     ax.plot(
@@ -348,9 +349,9 @@ def training_curves(meta: dict) -> dict:
     )
     ax.set_xlabel("Original training cases used (each trained with 2 perturbed copies)")
     ax.set_ylabel("Cross-entropy loss")
-    ax.set_title("Figure 5. Learning curve", fontsize=10)
+    ax.set_title("Figure 4. Learning curve", fontsize=10)
     ax.legend(fontsize=8)
-    savefig("fig5_learning_curve.png")
+    savefig("fig4_learning_curve.png")
     return {"converged_iterations": converged_at, "optimization": rows, "learning": learning}
 
 
@@ -393,10 +394,10 @@ def fig_sensitivity(sens: dict, meta: dict) -> None:
     emb = {k: v for k, v in sens["embedding_model"].items()}
     bars(axes[1, 1], emb, "(d) Embedding model", "(384, used)")
     fig.suptitle(
-        "Figure 6. Hyperparameter sensitivity (grouped 5-fold cross-validation, 1,520 cases)",
+        "Figure 5. Hyperparameter sensitivity (grouped 5-fold cross-validation, 1,520 cases)",
         fontsize=10,
     )
-    savefig("fig6_sensitivity.png")
+    savefig("fig5_sensitivity.png")
 
 
 def fig_confusion(held: dict) -> None:
@@ -416,8 +417,8 @@ def fig_confusion(held: dict) -> None:
     ax.set_yticks(range(len(CLASSES)), [SHORT[c] for c in CLASSES], fontsize=8)
     ax.set_xlabel("Routed to")
     ax.set_ylabel("True class")
-    ax.set_title("Figure 7. Where held-out cases were routed (bge-small classifier)", fontsize=10)
-    savefig("fig7_confusion.png")
+    ax.set_title("Figure 9. Where held-out cases were routed (bge-small classifier)", fontsize=10)
+    savefig("fig9_confusion.png")
 
 
 def fig_scaling(meta2: dict, meta3: dict) -> None:
@@ -441,8 +442,8 @@ def fig_scaling(meta2: dict, meta3: dict) -> None:
         ax.tick_params(axis="x", labelsize=8)
     axes[0].set_ylim(0, 0.6)
     axes[1].set_ylim(70, 95)
-    fig.suptitle("Figure 8. Effect of more data and a larger embedding model", fontsize=10)
-    savefig("fig8_scaling.png")
+    fig.suptitle("Figure 2. Effect of more data and a larger embedding model", fontsize=10)
+    savefig("fig2_scaling.png")
 
 
 def bootstrap() -> dict:
@@ -560,8 +561,8 @@ def main() -> None:
         held,
         held3,
         "heldout",
-        "Figure 9. The routers on the 218 held-out test cases and two perturbed copies",
-        "fig9_heldout.png",
+        "Figure 6. The routers on the 218 held-out test cases and two perturbed copies",
+        "fig6_heldout.png",
     )
     fig_comparison(
         dev,
