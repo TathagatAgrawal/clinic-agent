@@ -4,7 +4,7 @@ This page follows the main journeys through the code so you can see how the modu
 
 ## 1. A new patient books a visit
 
-In plain English: the patient fills in a short form. The system first checks the words for emergencies, then (if the AI is on) asks it for a neutral summary and, only if the text is too vague, a single clarifying question. The patient reviews and confirms the summary. The system works out which department and doctor fit best, finds real free times that also don't clash with the patient's own calendar, and shows up to three. The patient picks one, reviews the details and cancellation policy, and confirms. The booking is checked one last time and then saved.
+In plain English: the patient fills in a short form. The system first checks the words for emergencies, then (if the AI is on) asks it for a neutral summary and, only if the text is too vague, a single clarifying question. The patient reviews and confirms the summary. The system works out which department and doctor fit best (a small trained model chooses the department and states how confident it is; when unsure it picks General Medicine), finds real free times that also don't clash with the patient's own calendar, and shows up to three. The patient picks one, reviews the details and cancellation policy, and confirms. The booking is checked one last time and then saved.
 
 ```mermaid
 sequenceDiagram

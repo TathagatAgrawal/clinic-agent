@@ -116,7 +116,7 @@ Two conventions matter everywhere. First, one request is one database transactio
 | safety | Deterministic detection of emergency wording | [safety](modules/safety.md) |
 | intake | The request workflow from the form to a confirmed summary | [intake](modules/intake.md) |
 | llm | The optional AI model: client, prompts, guards | [llm](modules/llm.md) |
-| matching | Choosing a department and doctor and offering real times | [matching](modules/matching.md) |
+| matching | Choosing a department (with a trained classifier, falling back to example-phrase similarity) and a doctor, and offering real times | [matching](modules/matching.md) |
 | handoff | The staff queue for cases that need a person | [handoff](modules/handoff.md) |
 | portal | The patient's own appointments and notices | [portal](modules/portal.md) |
 | staff | The reception dashboard, schedule and manual booking | [staff](modules/staff.md) |
@@ -143,6 +143,9 @@ If you are new to the project, read [flows](flows.md) first, then [intake](modul
 | Handoff | A case passed to reception because automation should not handle it |
 | Outbox | A table of messages written in the same transaction as the change that caused them |
 | Idempotency key | A token that makes a repeated request return the original result instead of repeating the action |
-| Exemplar | A short example phrase ("ear pain") used to describe what a specialty treats |
+| Exemplar | A short example phrase ("ear pain") used to describe what a specialty treats. The similarity router compares a concern with them; the trained classifier is the default and learns from labeled concerns instead |
+| Classifier router | The small trained model that chooses a department from a concern's embedding and the patient's age band, with a probability for each department; it falls back to the similarity router if it cannot be used |
+| Out of scope | A training class for concerns whose specialty this clinic does not have; such a concern goes to General Medicine |
+| Calibration | Whether a model's stated confidence matches how often it is right; the classifier's probabilities are checked for it |
 | Raw path | Using the patient's own words when the AI is off or fails |
-| Policy version | The numbered file of thresholds used for routing; changing values means a new version |
+| Policy version | The numbered file that selects the routing method and its thresholds (the default, `routing_policy.v5.yaml`, uses the classifier); changing values means a new version |

@@ -61,11 +61,11 @@ jobs:
       - name: Released prompts unchanged
         run: uv run clinic-agent prompts-check
 
-      - name: Cache the local embedding model
+      - name: Cache the local embedding models
         uses: actions/cache@v6
         with:
           path: .cache/fastembed
-          key: fastembed-bge-small-en-v1.5
+          key: fastembed-bge-base-and-small-en-v1.5
 
       - name: Tests
         run: uv run pytest

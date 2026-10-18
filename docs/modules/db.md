@@ -102,7 +102,7 @@ erDiagram
 | Clinic directory | `specialty`, `specialty_exemplar`, `doctor`, `doctor_specialty`, `appointment_type` | Doctors carry a short `focus_text` that is embedded for matching, and a display-only `bio_text` that is never used for ranking |
 | Availability | `availability_rule`, `availability_exception` | Rules are weekly hours in local clinic time; exceptions (leave, blocked time) are UTC ranges |
 | Appointments | `appointment` | The only appointment table. A follow-up points at its parent; a reschedule links old and new rows |
-| Requests | `intake`, `routing_decision`, `slot_offer` | The intake row is the whole workflow state. A routing decision records why a doctor was chosen. An offer is a saved proposal |
+| Requests | `intake`, `routing_decision`, `slot_offer` | The intake row is the whole workflow state. A routing decision records why a doctor was chosen (policy version, embedding model, per-specialty scores or classifier probabilities, doctor score components and reason codes, never symptom text). An offer is a saved proposal |
 | Operations | `handoff_request`, `notification`, `audit_event` | The staff queue, the message outbox, and the append-only log |
 
 ## Guarantees enforced by the database

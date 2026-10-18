@@ -1,6 +1,6 @@
 # AI Clinic Scheduler
 
-A clinic appointment scheduler for a general clinic. Signed-in patients describe why they want a visit in a short form, get up to three real appointment options with a suitable doctor, and book one; reception staff manage the schedule from a dashboard. AI assists with intake and routing (summaries, an optional clarification question, semantic matching of the concern to a specialty) but never diagnoses, never chooses a clinical outcome, and never writes to the database: deterministic code owns safety checks, availability and booking. The whole flow works with the LLM switched off.
+A clinic appointment scheduler for a general clinic. Signed-in patients describe why they want a visit in a short form, get up to three real appointment options with a suitable doctor, and book one; reception staff manage the schedule from a dashboard. AI assists with intake and routing (summaries, an optional clarification question, and a small trained classifier that suggests a department from the concern, with example-phrase similarity as a fallback) but never diagnoses, never chooses a clinical outcome, and never writes to the database: deterministic code owns safety checks, availability and booking. The whole flow works with the LLM switched off.
 
 How the code works, module by module (each with a plain-English summary and diagrams), is explained in [docs/](docs/README.md). The design lives in [design/](design/): the [project spec](design/2026-10-17-clinic-agent-project-spec.md) (requirements), the [high-level design](design/2026-10-17-clinic-agent-hld.md), the [low-level design](design/2026-10-17-clinic-agent-lld.md) (schemas, algorithms, interfaces) and the [task list](design/2026-10-17-clinic-agent-v1-tasks.md).
 
@@ -9,6 +9,7 @@ How the code works, module by module (each with a plain-English summary and diag
 - Python 3.12 and [uv](https://docs.astral.sh/uv/) (uv installs the right Python and manages the virtual environment).
 - PostgreSQL 16, with the extensions `btree_gist`, `citext` and `pgcrypto` (all ship with PostgreSQL).
 - Optional: a free Gemini API key from Google AI Studio to enable the LLM features.
+- Internet access on the first start, to download the local embedding model (`BAAI/bge-base-en-v1.5`, cached under `.cache/fastembed`). Patient text is embedded locally and never sent to an API for matching.
 
 ## Quick start
 
@@ -58,7 +59,7 @@ The startup log line `app.started` shows `llm_available=True` when it is on. Def
 ## Tests and checks
 
 ```bash
-uv run pytest                  # 135 tests, about 10 seconds; needs the clinic_agent_test database
+uv run pytest                  # 169 tests, about 20 seconds; needs the clinic_agent_test database
 uv run pytest -m live          # optional: real Gemini call (needs LIVE_GEMINI_API_KEY)
 uv run ruff check . && uv run ruff format --check .
 uv run pyright
@@ -69,6 +70,10 @@ The tests create the schema in `clinic_agent_test` through the real Alembic migr
 ## Evaluation
 
 `eval/routing_cases.yaml` and `eval/enrichment_cases.yaml` hold labeled cases; reports are written to `eval/reports/` and committed. The labels were drafted by the developer and must be reviewed by a clinician before the numbers are treated as ground truth. Prompt files in `prompts/` are immutable once released: to change a prompt add a new version file, evaluate it with `eval-prompts`, and only then point `config/prompts.yaml` at it. Routing thresholds live in versioned files (`config/routing_policy.v*.yaml`, selected by `ROUTING_POLICY_FILE`). Since policy v5 the default router is a trained, calibrated classifier on the bge-base embedding (`models/routing_classifier.v3.*`); if its model file is missing or incompatible, a similarity router with thresholds re-tuned for bge-base runs automatically. `EMBEDDING_MODEL=BAAI/bge-small-en-v1.5` with `ROUTING_POLICY_FILE=routing_policy.v2.yaml` restores the original behavior. The first start downloads the bge-base model. See [the experiment report](docs/reports/trained-specialty-router.md) and `eval/ROUTER_DATASET.md`.
+
+## Specialty routing
+
+A small trained classifier chooses the department: it reads the concern's embedding and the patient's age band and gives a probability for each department and for "out of scope" (a specialty this clinic does not have). A specialist is offered only when it is the most probable class and its probability clears a threshold chosen by cross-validation; otherwise the patient is offered General Medicine. The model is trained on synthetic, clinician-unreviewed cases in `eval/` with `uv run clinic-agent train-router` and stored under `models/`. How it works is explained in [docs/modules/matching.md](docs/modules/matching.md); how it was built and compared with the older similarity method, including the datasets, training curves and hyperparameter study, is in [docs/reports/trained-specialty-router.md](docs/reports/trained-specialty-router.md).
 
 ## Configuration
 
@@ -98,13 +103,14 @@ src/clinic_agent/
   safety/             deterministic red-flag rules (never uses the LLM)
   intake/             the request workflow: form, clarification, summary, escalation
   llm/                provider-agnostic client, Gemini, prompts, scrubber, budget
-  matching/           embeddings, specialty and doctor scoring, offer selection, optional re-rank
+  matching/           embeddings, the trained department classifier, similarity fallback, doctor scoring, offer selection, optional re-rank
+  training/           dataset checks, augmentation, training and metrics for the department classifier
   handoff/            the staff queue for cases that need a person
   portal/ staff/      patient and staff pages
   admin/              administrator screens (doctors, hours, time off, appointment types)
   evaluation/         routing and prompt evaluation harnesses
   web/                templates, middleware, CSRF, rate limiting, error pages
-config/ prompts/ eval/ alembic/ tests/ design/
+config/ prompts/ eval/ models/ alembic/ tests/ design/ docs/
 ```
 
 ## Security and privacy notes

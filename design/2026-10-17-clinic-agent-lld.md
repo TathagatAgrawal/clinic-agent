@@ -2,6 +2,8 @@
 
 Status: draft for review (revision 2: form-first intake). Read the [HLD](2026-10-17-clinic-agent-hld.md) first; this document assumes its decisions (D1 to D11) and fills in schemas, algorithms, interfaces and tests. Snippets (DDL, YAML, signatures, pseudocode) are design illustrations, not implementation.
 
+> **Amendment (18 October 2026, issue #39).** Department routing is now chosen by a trained, calibrated classifier on the bge-base embedding (routing policy `routing.v5`, `models/routing_classifier.v3`); the example-phrase similarity scoring and thresholds described below are kept as an automatic fallback (with thresholds re-tuned for bge-base) and as the original v1 behavior. The embedding model default is `BAAI/bge-base-en-v1.5` (768 numbers per text) instead of `bge-small-en-v1.5` (384), and the default `ROUTING_POLICY_FILE` is `routing_policy.v5.yaml`. Statements below about bge-small, 384-number vectors and the v1/v2 thresholds describe the original design. See [matching](../docs/modules/matching.md) and the [experiment report](../docs/reports/trained-specialty-router.md).
+
 ## 1. Conventions
 
 - Python 3.12, managed with uv. Package `clinic_agent` in `src/`. Tooling: ruff (lint and format), pytest, pyright or mypy in basic mode.
@@ -89,8 +91,8 @@ HTMX is vendored as a static file so the page needs no third-party CDN.
 | `LLM_MODEL` / `LLM_FALLBACK_MODEL` | Model names | `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` (pinned names, re-check when Google retires models) |
 | `LLM_RPM_LIMIT` / `LLM_RPD_LIMIT` | In-process budget guard values | set below the provider's current free limits |
 | `LLM_TIMEOUT_SECONDS` | Per-call timeout | 15 |
-| `EMBEDDING_MODEL` | fastembed model id | `BAAI/bge-small-en-v1.5` |
-| `ROUTING_POLICY_FILE` | Active routing policy file in `config/` (policies are versioned, never edited in place) | `routing_policy.v2.yaml` |
+| `EMBEDDING_MODEL` | fastembed model id | `BAAI/bge-base-en-v1.5` (originally `BAAI/bge-small-en-v1.5`) |
+| `ROUTING_POLICY_FILE` | Active routing policy file in `config/` (policies are versioned, never edited in place) | `routing_policy.v5.yaml` (originally `routing_policy.v2.yaml`) |
 
 ### 4.2 `config/clinic.yaml` (policies)
 
@@ -297,7 +299,7 @@ audit_event
 
 ### 5.6 Embedding storage
 
-Embeddings are `real[]` (384 floats). On startup (and after `seed` or any profile change) the `EmbeddingIndex` loads specialty exemplars and doctor focus vectors into NumPy arrays, recomputing any whose `text_hash` or `embedding_model` no longer matches. Vectors are L2-normalized, so similarity is a dot product. If the table sizes ever outgrow memory (they will not in a single clinic), swap to `pgvector` behind the same index interface.
+Embeddings are `real[]` (384 floats with bge-small, 768 with the default bge-base). On startup (and after `seed` or any profile change) the `EmbeddingIndex` loads specialty exemplars and doctor focus vectors into NumPy arrays, recomputing any whose `text_hash` or `embedding_model` no longer matches. Vectors are L2-normalized, so similarity is a dot product. If the table sizes ever outgrow memory (they will not in a single clinic), swap to `pgvector` behind the same index interface.
 
 ## 6. Scheduling
 
