@@ -108,19 +108,19 @@ Thresholds, weights, bonuses and the re-rank switch are in `config/routing_polic
 `test_booking_flow_smoke.py` (an orthopedic concern routes to the orthopedic surgeon; booking; a slot lost to a rival; different times), `test_followup_smoke.py`, `test_patient_conflicts_smoke.py`, `test_evaluation_smoke.py` (the routing quality floor and the re-rank rules), and the 90-case routing evaluation described in [evaluation](evaluation.md).
 
 
-## The trained classifier router (optional, routing policy v3)
+## The trained classifier router (default since routing policy v4)
 
-Files: `matching/classifier.py`, `training/` (dataset checks, augmentation, training, metrics), `models/routing_classifier.v1.{npz,json}`, `config/routing_policy.v3.yaml`.
+Files: `matching/classifier.py`, `training/` (dataset checks, augmentation, training, metrics), `models/routing_classifier.v{1,2,3}.{npz,json}`, `config/routing_policy.v{3,4}.yaml`.
 
 ### In plain English
 
-Besides comparing the patient's words with example phrases, the clinic can let a small trained model choose the department. The model reads the same text embedding plus the patient's age band and outputs a probability for each of six classes: the five departments and "out of scope" (a concern whose specialty this clinic does not have). A specialist is chosen only if it is the most probable class, the patient is old enough or young enough for it, and its probability is at least `p_min`. Everything else goes to General Medicine, with the reason recorded. If the model file is missing or does not match the configuration, the system quietly uses the example-phrase router instead and adds the reason code `CLASSIFIER_UNAVAILABLE`.
+Instead of only comparing the patient's words with example phrases, the default router lets a small trained model choose the department. The model reads the same text embedding plus the patient's age band and outputs a probability for each of six classes: the five departments and "out of scope" (a concern whose specialty this clinic does not have). A specialist is chosen only if it is the most probable class, the patient is old enough or young enough for it, and its probability is at least `p_min`. Everything else goes to General Medicine, with the reason recorded. If the model file is missing or does not match the configuration, the system quietly uses the example-phrase router instead and adds the reason code `CLASSIFIER_UNAVAILABLE`.
 
-The router is selected by the routing policy file: `routing_policy.v2.yaml` (the default) uses example phrases and thresholds; `routing_policy.v3.yaml` (set `ROUTING_POLICY_FILE`) uses the classifier. The experiment that compared them, and why v2 is still the default, is in [docs/reports/trained-specialty-router.md](../reports/trained-specialty-router.md).
+The router is selected by the routing policy file (`ROUTING_POLICY_FILE`): `routing_policy.v4.yaml` (the default) uses the classifier `models/routing_classifier.v2`; `routing_policy.v3.yaml` uses the first, smaller classifier `v1`; `routing_policy.v2.yaml` uses example phrases and hand-set thresholds. The experiments that compared them, and why v4 became the default, are in [docs/reports/trained-specialty-router.md](../reports/trained-specialty-router.md).
 
 ### Details
 
 - Model: multinomial logistic regression on the 384-number query embedding plus five age-band features (389 inputs, six outputs). Weights are stored as numpy arrays and a JSON file with the embedding model name, class list, data hashes, calibration, metrics and recommended policy values; loading never runs code.
 - `choose_specialties_classifier` returns the same `SpecialtyDecision` as the similarity router. Reason codes: `MATCHES_SPECIALTY`, `GENERALIST_PREFERRED`, `LOW_CONFIDENCE_DEFAULT`, `OUT_OF_SCOPE`.
 - The routing decision record stores the per-class probabilities (including `out_of_scope`) and never the symptom text. The LLM re-rank stage does not run with the classifier.
-- Train with `uv run clinic-agent train-router`; compare with `uv run clinic-agent eval-routing --router both`. The dataset is described in `eval/ROUTER_DATASET.md`.
+- Training uses typo and chatty-text copies of every case (three rows per case). Train with `uv run clinic-agent train-router --out models/routing_classifier.v2`; compare with `uv run clinic-agent eval-routing --router both --split heldout --classifier-policy routing_policy.v4.yaml`. The dataset is described in `eval/ROUTER_DATASET.md`.

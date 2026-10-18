@@ -51,8 +51,8 @@ The startup log line `app.started` shows `llm_available=True` when it is on. Def
 | `uv run clinic-agent add-leave --doctor rao --from 2026-10-26 --to 2026-10-27` | Block a doctor's time and list conflicting appointments |
 | `uv run clinic-agent purge` | Close idle intakes, expire stale offers, delete dead sessions (run it periodically) |
 | `uv run clinic-agent prompts-check [--record-new]` | Validate prompt files against their recorded hashes |
-| `uv run clinic-agent eval-routing [--sweep] [--rerank] [--router similarity\|classifier\|both]` | Evaluate specialty routing on the labeled cases; `--router` compares the trained classifier on the test split |
-| `uv run clinic-agent train-router` | Train and calibrate the optional specialty classifier (`models/routing_classifier.v1.*`) |
+| `uv run clinic-agent eval-routing [--sweep] [--rerank] [--router similarity\|classifier\|both] [--split test\|heldout]` | Evaluate specialty routing on the labeled cases; `--router` compares the trained classifier with the similarity router on the chosen split |
+| `uv run clinic-agent train-router [--out PATH] [--embedding-model ID]` | Train and calibrate the specialty classifier (default artifact `models/routing_classifier.v1.*`; the active one is `v2`) |
 | `uv run clinic-agent eval-prompts --versions v1,v2` | Compare prompt versions on the labeled cases (live LLM, cached and throttled) |
 
 ## Tests and checks
@@ -68,7 +68,7 @@ The tests create the schema in `clinic_agent_test` through the real Alembic migr
 
 ## Evaluation
 
-`eval/routing_cases.yaml` and `eval/enrichment_cases.yaml` hold labeled cases; reports are written to `eval/reports/` and committed. The labels were drafted by the developer and must be reviewed by a clinician before the numbers are treated as ground truth. Prompt files in `prompts/` are immutable once released: to change a prompt add a new version file, evaluate it with `eval-prompts`, and only then point `config/prompts.yaml` at it. Routing thresholds live in versioned files (`config/routing_policy.v*.yaml`, selected by `ROUTING_POLICY_FILE`). Policy v3 swaps the thresholds for a trained classifier; it is opt-in, and v2 stays the default (see [the experiment report](docs/reports/trained-specialty-router.md) and `eval/ROUTER_DATASET.md`).
+`eval/routing_cases.yaml` and `eval/enrichment_cases.yaml` hold labeled cases; reports are written to `eval/reports/` and committed. The labels were drafted by the developer and must be reviewed by a clinician before the numbers are treated as ground truth. Prompt files in `prompts/` are immutable once released: to change a prompt add a new version file, evaluate it with `eval-prompts`, and only then point `config/prompts.yaml` at it. Routing thresholds live in versioned files (`config/routing_policy.v*.yaml`, selected by `ROUTING_POLICY_FILE`). Since policy v4 the default router is a trained, calibrated classifier (`models/routing_classifier.v2.*`); if its model file is missing or incompatible the hand-tuned similarity thresholds of v2 run automatically, and `ROUTING_POLICY_FILE=routing_policy.v2.yaml` restores the old behavior. See [the experiment report](docs/reports/trained-specialty-router.md) and `eval/ROUTER_DATASET.md`.
 
 ## Configuration
 
@@ -84,7 +84,7 @@ Environment variables (or `.env`):
 | `LLM_MODEL`, `LLM_FALLBACK_MODEL` | Pinned model names | `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` |
 | `LLM_RPM_LIMIT`, `LLM_RPD_LIMIT`, `LLM_TIMEOUT_SECONDS` | Request budget and timeout | 8, 200, 15 |
 | `EMBEDDING_MODEL` | Local embedding model for matching | `BAAI/bge-small-en-v1.5` |
-| `ROUTING_POLICY_FILE` | Active routing policy in `config/` | `routing_policy.v2.yaml` |
+| `ROUTING_POLICY_FILE` | Active routing policy in `config/` (`routing_policy.v4.yaml` uses the trained classifier; `routing_policy.v2.yaml` the hand-tuned similarity thresholds) | `routing_policy.v4.yaml` |
 
 Clinic data and policies are YAML files in `config/`: `clinic.yaml` (scheduling rules, booking and cancellation policy, appointment types), `specialties.yaml` and `doctors.seed.yaml` (synthetic reference data), `red_flags.v1.yaml` (emergency rules and guidance wording), `copy.yaml` and `prompts.yaml`. The emergency number, time zone, specialties and wording are placeholders to be confirmed with the clinic.
 
