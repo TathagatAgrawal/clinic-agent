@@ -40,8 +40,10 @@ WEIGHTS = DoctorWeights(spec=0.35, focus=0.25, early=0.25, load=0.10, lang=0.05)
 NOW = datetime(2026, 10, 19, 9, 0, tzinfo=UTC)
 # A weak, self-made proxy for "which general-medicine doctor's focus fits": keywords taken from
 # the two doctors' focus texts. Cases matching only one list get a proxy label.
-RAO_WORDS = ("cough", "cold", "fever", "flu", "blood pressure", "bp ", "diabet", "sugar", "tired",
-             "fatigue", "exhaust", "energy", "thyroid", "temperature", "chills", "sore throat")  # fmt: skip
+RAO_WORDS = (
+    "cough", "cold", "fever", "flu", "blood pressure", "bp ", "diabet", "sugar", "tired",
+    "fatigue", "exhaust", "energy", "thyroid", "temperature", "chills", "sore throat",
+)  # fmt: skip
 MEHTA_WORDS = ("stomach", "tummy", "digest", "nausea", "vomit", "diarrh", "constipat", "reflux",
                "heartburn", "headache", "bloat", "check-up", "check up", "health check", "cut ",
                "burn", "cramp", "bowel", "indigestion", "piles")  # fmt: skip
@@ -231,7 +233,7 @@ def main() -> None:
 
     # --- D. top doctor under old and current configuration (neutral availability)
     same = total = 0
-    for i, case in enumerate(cases):
+    for i in range(len(cases)):
         old_sel = configs["old: similarity, bge-small, v2 thresholds"][i]
         new_sel, probs = clf_selected[i]
         spec_old = {s.entry.code: s.boosted for s in sim_small_scores[i]}
