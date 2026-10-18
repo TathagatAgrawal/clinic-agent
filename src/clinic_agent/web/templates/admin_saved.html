@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>{{ intro }}</p>
+{% if conflicts %}
+<h2>{{ conflicts | length }} appointment(s) need attention</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>When</th><th></th></tr></thead>
+  <tbody>
+  {% for a in conflicts %}
+    <tr><td>{{ a.start_at | localdt }}</td><td><a href="/staff/appointments/{{ a.id }}">Open</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<p class="muted">No confirmed appointments are affected.</p>
+{% endif %}
+<p><a href="/admin/doctors/{{ doctor_id }}">Back to the doctor</a></p>
+{% endblock %}

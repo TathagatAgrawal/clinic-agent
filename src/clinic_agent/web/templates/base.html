@@ -22,6 +22,7 @@
         <a href="/staff/appointments/new">New appointment</a>
         <a href="/staff/handoffs">Handoffs</a>
         <a href="/staff/patients">Patients</a>
+        {% if actor.role == "admin" %}<a href="/admin">Clinic setup</a>{% endif %}
       {% endif %}
       {% if actor %}
         <span class="who">{{ actor.email }}</span>

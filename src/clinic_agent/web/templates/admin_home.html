@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Clinic setup · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Clinic setup</h1>
+<h2>Doctors</h2>
+<p class="actions"><a class="button" href="/admin/doctors/new">Add a doctor</a></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>Languages</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for d in doctors %}
+    <tr>
+      <td>{{ d.display_name }}</td>
+      <td>{{ d.languages | join(", ") }}</td>
+      <td>{% if d.is_active %}Active{% else %}<span class="chip chip-cancelled">Inactive</span>{% endif %}</td>
+      <td><a href="/admin/doctors/{{ d.id }}">Edit</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<h2>Appointment types</h2>
+<p class="muted">Changes apply to new bookings only; existing appointments keep their times.</p>
+{% for t in types %}
+<form method="post" action="/admin/appointment-types/{{ t.id }}" class="stack card">
+  <label>Name <input type="text" name="name" value="{{ t.name }}" maxlength="80" required></label>
+  <label>Length (minutes) <input type="number" name="duration_minutes" value="{{ t.duration_minutes }}" min="5" max="240" step="5" required></label>
+  <label>Gap after the visit (minutes) <input type="number" name="buffer_minutes" value="{{ t.buffer_minutes }}" min="0" max="60" required></label>
+  <p><button type="submit">Save {{ t.code }}</button></p>
+</form>
+{% endfor %}
+<p class="muted">Booking rules (how far ahead patients can book, the cancellation cut-off) and routing thresholds are still edited in the files under <code>config/</code>.</p>
+{% endblock %}

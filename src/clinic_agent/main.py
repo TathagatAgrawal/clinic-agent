@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from clinic_agent import __version__
+from clinic_agent.admin import routes as admin_routes
 from clinic_agent.auth import routes as auth_routes
 from clinic_agent.config import get_settings, validate_for_environment
 from clinic_agent.handoff import routes as handoff_routes
@@ -31,6 +32,7 @@ ROUTERS = [
     intake_routes.router,
     handoff_routes.router,
     staff_routes.router,
+    admin_routes.router,
 ]
 
 
