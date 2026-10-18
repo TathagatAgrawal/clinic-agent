@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Add a doctor · {{ clinic_name }}{% endblock %}
+{% block content %}
+<h1>Add a doctor</h1>
+<p class="muted">After saving you can set weekly hours; until hours exist no times are offered for this doctor.</p>
+<form method="post" action="/admin/doctors" class="stack card">
+  {% set doctor = none %}{% set selected = [] %}{% set primary = none %}
+  {% include "_admin_profile_fields.html" %}
+  <p><button type="submit">Add doctor</button> <a href="/admin">Cancel</a></p>
+</form>
+{% endblock %}

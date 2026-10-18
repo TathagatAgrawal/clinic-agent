@@ -1,0 +1,22 @@
+<label>Name <input type="text" name="display_name" value="{{ doctor.display_name if doctor else '' }}" maxlength="120" required></label>
+<label>Title <input type="text" name="title" value="{{ (doctor.title or '') if doctor else '' }}" maxlength="40"></label>
+<label>What this doctor treats <span class="muted">(used to match patients; plain language, one or two sentences)</span>
+  <textarea name="focus_text" rows="4" required>{{ doctor.focus_text if doctor else '' }}</textarea></label>
+<label>Biography <span class="muted">(shown to patients; not used for matching)</span>
+  <textarea name="bio_text" rows="3">{{ (doctor.bio_text or '') if doctor else '' }}</textarea></label>
+<label>Years of experience <input type="number" name="years_experience" min="0" max="70" value="{{ (doctor.years_experience if doctor and doctor.years_experience is not none else '') }}"></label>
+<label>Languages <span class="muted">(codes separated by commas, for example en, hi)</span>
+  <input type="text" name="languages" value="{{ doctor.languages | join(', ') if doctor else 'en' }}" required></label>
+<fieldset>
+  <legend>Departments</legend>
+  {% for s in specialties %}
+  <label><input type="checkbox" name="specialty_ids" value="{{ s.id }}" {% if s.id in selected %}checked{% endif %}> {{ s.name }}</label>
+  {% endfor %}
+</fieldset>
+<label>Primary department
+  <select name="primary_specialty_id" required>
+    <option value="">Choose…</option>
+    {% for s in specialties %}<option value="{{ s.id }}" {% if s.id == primary %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>
+</label>
+<label><input type="checkbox" name="is_active" value="1" {% if (not doctor) or doctor.is_active %}checked{% endif %}> Active (patients can be matched and booked)</label>

@@ -37,7 +37,7 @@ def audience(path: str) -> str:
         path: The route path template.
 
     Returns:
-        ``public``, ``any`` (any signed-in user), ``staff`` or ``patient``.
+        ``public``, ``any`` (any signed-in user), ``staff``, ``admin`` or ``patient``.
 
     Raises:
         AssertionError: If the route has not been classified, so new routes cannot slip in
@@ -47,6 +47,8 @@ def audience(path: str) -> str:
         return "public"
     if path == "/":
         return "any"
+    if path == "/admin" or path.startswith("/admin/"):
+        return "admin"
     if path == "/staff" or path.startswith("/staff/"):
         return "staff"
     if path.startswith(("/book", "/appointments", "/notices")):
@@ -73,12 +75,14 @@ def test_every_route_enforces_its_audience(db: Session) -> None:
     """Anonymous, patient and staff users can reach exactly the routes meant for them."""
     make_patient(db)
     make_staff(db)
-    anonymous, patient, staff = new_client(), new_client(), new_client()
+    make_staff(db, "boss@example.com", role="admin")
+    anonymous, patient, staff, admin = new_client(), new_client(), new_client(), new_client()
     login(patient, "pat@example.com")
     login(staff, "desk@example.com")
+    login(admin, "boss@example.com")
 
     routes = [r for router in ROUTERS for r in router.routes if isinstance(r, APIRoute)]
-    assert len(routes) >= 35
+    assert len(routes) >= 43
     checked = 0
     for route in routes:
         if route.path == "/logout":  # always redirects to the login page; covered in test_security
@@ -88,18 +92,24 @@ def test_every_route_enforces_its_audience(db: Session) -> None:
         for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
             outcome = {
                 name: is_blocked(client.request(method, path, data={}))
-                for name, client in (("anon", anonymous), ("patient", patient), ("staff", staff))
+                for name, client in (
+                    ("anon", anonymous),
+                    ("patient", patient),
+                    ("staff", staff),
+                    ("admin", admin),
+                )
             }
             label = f"{method} {route.path}"
             expected = {
-                "public": {"anon": False, "patient": False, "staff": False},
-                "any": {"anon": True, "patient": False, "staff": False},
-                "staff": {"anon": True, "patient": True, "staff": False},
-                "patient": {"anon": True, "patient": False, "staff": True},
+                "public": {"anon": False, "patient": False, "staff": False, "admin": False},
+                "any": {"anon": True, "patient": False, "staff": False, "admin": False},
+                "staff": {"anon": True, "patient": True, "staff": False, "admin": False},
+                "admin": {"anon": True, "patient": True, "staff": True, "admin": False},
+                "patient": {"anon": True, "patient": False, "staff": True, "admin": True},
             }[who]
             assert outcome == expected, f"{label}: expected blocked={expected}, got {outcome}"
             checked += 1
-    assert checked >= 34
+    assert checked >= 42
 
 
 def test_patients_cannot_touch_each_others_records(db: Session) -> None:

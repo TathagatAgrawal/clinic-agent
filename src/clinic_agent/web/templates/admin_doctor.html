@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ detail.doctor.display_name }} · {{ clinic_name }}{% endblock %}
+{% block content %}
+{% set doctor = detail.doctor %}{% set selected = detail.specialty_ids %}{% set primary = detail.primary_specialty_id %}
+<h1>{{ doctor.display_name }}</h1>
+<p class="muted">{{ detail.future_appointments }} confirmed appointment(s) from now on. Deactivating a doctor or changing hours never cancels them.</p>
+
+<h2>Profile</h2>
+<form method="post" action="/admin/doctors/{{ doctor.id }}" class="stack card">
+  {% include "_admin_profile_fields.html" %}
+  <p><button type="submit">Save profile</button></p>
+</form>
+
+<h2>Weekly hours</h2>
+<p class="muted">In clinic time. Use the form <code>09:00-12:00, 14:00-17:00</code>; leave a day blank if the doctor does not work.</p>
+<form method="post" action="/admin/doctors/{{ doctor.id }}/hours" class="stack card">
+  {% for name in weekdays %}
+  <label>{{ name }} <input type="text" name="hours_{{ loop.index0 }}" value="{{ detail.hours_by_weekday.get(loop.index0, '') }}"></label>
+  {% endfor %}
+  <p><button type="submit">Save hours</button></p>
+</form>
+
+<h2>Leave and blocked time</h2>
+{% if detail.time_off %}
+<div class="table-wrap"><table>
+  <thead><tr><th>From</th><th>Until</th><th>Kind</th><th>Note</th><th></th></tr></thead>
+  <tbody>
+  {% for e in detail.time_off %}
+    <tr>
+      <td>{{ e.start_at | localdt }}</td><td>{{ e.end_at | localdt }}</td><td>{{ e.kind }}</td><td>{{ e.note or "" }}</td>
+      <td><form method="post" action="/admin/time-off/{{ e.id }}/delete" class="inline"><button type="submit" class="link">Remove</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="muted">None planned.</p>{% endif %}
+<form method="post" action="/admin/doctors/{{ doctor.id }}/time-off" class="stack card">
+  <label>First day <input type="date" name="first_day" required></label>
+  <label>Last day <input type="date" name="last_day" required></label>
+  <label>Kind
+    <select name="kind"><option value="leave">Leave</option><option value="blocked">Blocked time</option></select>
+  </label>
+  <label>Note <span class="muted">(no patient details)</span> <input type="text" name="note" maxlength="200"></label>
+  <p><button type="submit">Add</button></p>
+</form>
+<p><a href="/admin">Back to clinic setup</a></p>
+{% endblock %}

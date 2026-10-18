@@ -48,6 +48,8 @@ Key properties:
 - **Seeded leave** is expressed relative to the seeding day (`starts_in_days`, `days`), so a demo doctor always has an upcoming holiday. Seeded leave notes start with `seed:`, which is how a re-seed knows which exceptions it owns and may replace; leave you add with `add-leave` is never touched.
 - **Demo accounts** (`demo-patient@example.com`, `demo-staff@example.com`, password `demo-password-1`) exist only when `ENVIRONMENT=dev`. Never seed demo accounts against a real database.
 
+Seeding is for first-time setup. Once the clinic maintains doctors in the admin screens (see [admin](admin.md)), do not re-run `seed` against that database: it matches doctors by name and overwrites their profile, specialties and weekly hours with the file's values.
+
 The seed data is synthetic and must be replaced with the real clinic's doctors and specialty descriptions, reviewed by a clinician, before real use.
 
 ## Housekeeping (`maintenance.py`)

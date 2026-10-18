@@ -100,6 +100,7 @@ src/clinic_agent/
   matching/           embeddings, specialty and doctor scoring, offer selection, optional re-rank
   handoff/            the staff queue for cases that need a person
   portal/ staff/      patient and staff pages
+  admin/              administrator screens (doctors, hours, time off, appointment types)
   evaluation/         routing and prompt evaluation harnesses
   web/                templates, middleware, CSRF, rate limiting, error pages
 config/ prompts/ eval/ alembic/ tests/ design/
