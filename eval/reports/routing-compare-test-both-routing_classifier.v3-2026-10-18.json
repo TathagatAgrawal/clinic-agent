@@ -1,0 +1,814 @@
+{
+  "artifact": "models/routing_classifier.v3",
+  "classifier_policy": "routing.v5",
+  "labels_clinician_reviewed": false,
+  "p_min": 0.76,
+  "split": "test",
+  "test": {
+    "classifier": {
+      "cases": 200,
+      "class_accuracy": 0.95,
+      "confusion": {
+        "dermatology -> dermatology": 31,
+        "dermatology -> general_medicine": 2,
+        "ent -> ent": 26,
+        "ent -> general_medicine": 5,
+        "general_medicine -> ent": 1,
+        "general_medicine -> general_medicine": 43,
+        "orthopedics -> general_medicine": 1,
+        "orthopedics -> orthopedics": 32,
+        "out_of_scope -> general_medicine": 26,
+        "pediatrics -> pediatrics": 33
+      },
+      "coverage_curve": [
+        {
+          "coverage": 0.655,
+          "fallback_rate": 0.345,
+          "p_min": 0.3,
+          "wrong_specialist_rate": 0.01
+        },
+        {
+          "coverage": 0.655,
+          "fallback_rate": 0.345,
+          "p_min": 0.35,
+          "wrong_specialist_rate": 0.01
+        },
+        {
+          "coverage": 0.655,
+          "fallback_rate": 0.345,
+          "p_min": 0.4,
+          "wrong_specialist_rate": 0.01
+        },
+        {
+          "coverage": 0.655,
+          "fallback_rate": 0.345,
+          "p_min": 0.45,
+          "wrong_specialist_rate": 0.01
+        },
+        {
+          "coverage": 0.645,
+          "fallback_rate": 0.355,
+          "p_min": 0.5,
+          "wrong_specialist_rate": 0.005
+        },
+        {
+          "coverage": 0.635,
+          "fallback_rate": 0.365,
+          "p_min": 0.55,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.625,
+          "fallback_rate": 0.375,
+          "p_min": 0.6,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.62,
+          "fallback_rate": 0.38,
+          "p_min": 0.65,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.62,
+          "fallback_rate": 0.38,
+          "p_min": 0.7,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.615,
+          "fallback_rate": 0.385,
+          "p_min": 0.75,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.605,
+          "fallback_rate": 0.395,
+          "p_min": 0.8,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.555,
+          "fallback_rate": 0.445,
+          "p_min": 0.85,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.555,
+          "fallback_rate": 0.445,
+          "p_min": 0.9,
+          "wrong_specialist_rate": 0.0
+        },
+        {
+          "coverage": 0.495,
+          "fallback_rate": 0.505,
+          "p_min": 0.95,
+          "wrong_specialist_rate": 0.0
+        }
+      ],
+      "ece": 0.034345754683017725,
+      "fallback_rate": 0.385,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9393939393939394
+        },
+        "ent": {
+          "cases": 31,
+          "precision": 1.0,
+          "recall": 0.8387096774193549
+        },
+        "orthopedics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9696969696969697
+        },
+        "pediatrics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "reliability": [
+        {
+          "accuracy": 0.6667,
+          "confidence": 0.451,
+          "count": 3,
+          "high": 0.5,
+          "low": 0.4
+        },
+        {
+          "accuracy": 0.5,
+          "confidence": 0.5608,
+          "count": 8,
+          "high": 0.6,
+          "low": 0.5
+        },
+        {
+          "accuracy": 1.0,
+          "confidence": 0.6337,
+          "count": 4,
+          "high": 0.7,
+          "low": 0.6
+        },
+        {
+          "accuracy": 0.8182,
+          "confidence": 0.7541,
+          "count": 11,
+          "high": 0.8,
+          "low": 0.7
+        },
+        {
+          "accuracy": 0.95,
+          "confidence": 0.8347,
+          "count": 20,
+          "high": 0.9,
+          "low": 0.8
+        },
+        {
+          "accuracy": 0.987,
+          "confidence": 0.9788,
+          "count": 154,
+          "high": 1.0,
+          "low": 0.9
+        }
+      ],
+      "slices": {
+        "age:adult": {
+          "cases": 161,
+          "fallback_rate": 0.4782608695652174,
+          "top1_accuracy": 0.9565217391304348,
+          "wrong_specialist_rate": 0.0
+        },
+        "age:child": {
+          "cases": 39,
+          "fallback_rate": 0.0,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:clear": {
+          "cases": 30,
+          "fallback_rate": 0.16666666666666666,
+          "top1_accuracy": 0.9666666666666667,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:generalist": {
+          "cases": 17,
+          "fallback_rate": 0.9411764705882353,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:hard": {
+          "cases": 22,
+          "fallback_rate": 0.5,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:hard_negative": {
+          "cases": 6,
+          "fallback_rate": 0.3333333333333333,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:indirect": {
+          "cases": 17,
+          "fallback_rate": 0.23529411764705882,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:multi": {
+          "cases": 6,
+          "fallback_rate": 0.3333333333333333,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:nonclinical": {
+          "cases": 16,
+          "fallback_rate": 0.875,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:parent": {
+          "cases": 15,
+          "fallback_rate": 0.0,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:pediatric": {
+          "cases": 39,
+          "fallback_rate": 0.0,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:plain": {
+          "cases": 71,
+          "fallback_rate": 0.36619718309859156,
+          "top1_accuracy": 0.9154929577464789,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:unsupported": {
+          "cases": 26,
+          "fallback_rate": 1.0,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.06153846153846154,
+      "top1_accuracy": 0.965,
+      "wrong_specialist_rate": 0.0
+    },
+    "similarity": {
+      "cases": 200,
+      "confusion": {
+        "dermatology -> dermatology": 26,
+        "dermatology -> general_medicine": 6,
+        "dermatology -> pediatrics": 1,
+        "ent -> ent": 16,
+        "ent -> general_medicine": 15,
+        "general_medicine -> general_medicine": 44,
+        "orthopedics -> general_medicine": 10,
+        "orthopedics -> orthopedics": 23,
+        "out_of_scope -> general_medicine": 26,
+        "pediatrics -> general_medicine": 2,
+        "pediatrics -> pediatrics": 31
+      },
+      "fallback_rate": 0.515,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.7878787878787878
+        },
+        "ent": {
+          "cases": 31,
+          "precision": 1.0,
+          "recall": 0.5161290322580645
+        },
+        "orthopedics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.696969696969697
+        },
+        "pediatrics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9393939393939394
+        }
+      },
+      "slices": {
+        "age:adult": {
+          "cases": 161,
+          "fallback_rate": 0.6086956521739131,
+          "top1_accuracy": 0.8819875776397516,
+          "wrong_specialist_rate": 0.0
+        },
+        "age:child": {
+          "cases": 39,
+          "fallback_rate": 0.1282051282051282,
+          "top1_accuracy": 0.8717948717948718,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:clear": {
+          "cases": 30,
+          "fallback_rate": 0.16666666666666666,
+          "top1_accuracy": 0.9666666666666667,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:generalist": {
+          "cases": 17,
+          "fallback_rate": 0.9411764705882353,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:hard": {
+          "cases": 22,
+          "fallback_rate": 0.7727272727272727,
+          "top1_accuracy": 0.8636363636363636,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:hard_negative": {
+          "cases": 6,
+          "fallback_rate": 0.8333333333333334,
+          "top1_accuracy": 0.8333333333333334,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:indirect": {
+          "cases": 17,
+          "fallback_rate": 0.4117647058823529,
+          "top1_accuracy": 0.8823529411764706,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:multi": {
+          "cases": 6,
+          "fallback_rate": 0.8333333333333334,
+          "top1_accuracy": 0.8333333333333334,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:nonclinical": {
+          "cases": 16,
+          "fallback_rate": 0.875,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:parent": {
+          "cases": 15,
+          "fallback_rate": 0.06666666666666667,
+          "top1_accuracy": 0.9333333333333333,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:pediatric": {
+          "cases": 39,
+          "fallback_rate": 0.1282051282051282,
+          "top1_accuracy": 0.8717948717948718,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:plain": {
+          "cases": 71,
+          "fallback_rate": 0.5211267605633803,
+          "top1_accuracy": 0.7887323943661971,
+          "wrong_specialist_rate": 0.0
+        },
+        "tag:unsupported": {
+          "cases": 26,
+          "fallback_rate": 1.0,
+          "top1_accuracy": 1.0,
+          "wrong_specialist_rate": 0.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.25384615384615383,
+      "top1_accuracy": 0.88,
+      "wrong_specialist_rate": 0.0
+    }
+  },
+  "test_filler": {
+    "classifier": {
+      "cases": 200,
+      "confusion": {
+        "dermatology -> dermatology": 30,
+        "dermatology -> general_medicine": 3,
+        "ent -> ent": 23,
+        "ent -> general_medicine": 8,
+        "general_medicine -> general_medicine": 44,
+        "orthopedics -> general_medicine": 2,
+        "orthopedics -> orthopedics": 31,
+        "out_of_scope -> general_medicine": 26,
+        "pediatrics -> pediatrics": 33
+      },
+      "fallback_rate": 0.415,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9090909090909091
+        },
+        "ent": {
+          "cases": 31,
+          "precision": 1.0,
+          "recall": 0.7419354838709677
+        },
+        "orthopedics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9393939393939394
+        },
+        "pediatrics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.1,
+      "top1_accuracy": 0.95,
+      "wrong_specialist_rate": 0.0
+    },
+    "similarity": {
+      "cases": 200,
+      "confusion": {
+        "dermatology -> dermatology": 24,
+        "dermatology -> general_medicine": 9,
+        "ent -> ent": 16,
+        "ent -> general_medicine": 15,
+        "general_medicine -> general_medicine": 44,
+        "orthopedics -> general_medicine": 12,
+        "orthopedics -> orthopedics": 21,
+        "out_of_scope -> general_medicine": 26,
+        "pediatrics -> general_medicine": 2,
+        "pediatrics -> pediatrics": 31
+      },
+      "fallback_rate": 0.54,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.7272727272727273
+        },
+        "ent": {
+          "cases": 31,
+          "precision": 1.0,
+          "recall": 0.5161290322580645
+        },
+        "orthopedics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.6363636363636364
+        },
+        "pediatrics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9393939393939394
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.2923076923076923,
+      "top1_accuracy": 0.865,
+      "wrong_specialist_rate": 0.0
+    }
+  },
+  "test_generated": {
+    "classifier": {
+      "cases": 110,
+      "confusion": {
+        "dermatology -> dermatology": 17,
+        "dermatology -> general_medicine": 1,
+        "ent -> ent": 14,
+        "ent -> general_medicine": 4,
+        "general_medicine -> general_medicine": 18,
+        "orthopedics -> general_medicine": 1,
+        "orthopedics -> orthopedics": 17,
+        "out_of_scope -> general_medicine": 20,
+        "pediatrics -> pediatrics": 18
+      },
+      "fallback_rate": 0.4,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 0.9444444444444444
+        },
+        "ent": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 0.7777777777777778
+        },
+        "orthopedics": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 0.9444444444444444
+        },
+        "pediatrics": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.08333333333333333,
+      "top1_accuracy": 0.9454545454545454,
+      "wrong_specialist_rate": 0.0
+    },
+    "similarity": {
+      "cases": 110,
+      "confusion": {
+        "dermatology -> dermatology": 16,
+        "dermatology -> general_medicine": 2,
+        "ent -> ent": 7,
+        "ent -> general_medicine": 11,
+        "general_medicine -> general_medicine": 18,
+        "orthopedics -> general_medicine": 6,
+        "orthopedics -> orthopedics": 12,
+        "out_of_scope -> general_medicine": 20,
+        "pediatrics -> general_medicine": 2,
+        "pediatrics -> pediatrics": 16
+      },
+      "fallback_rate": 0.5363636363636364,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 0.8888888888888888
+        },
+        "ent": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 0.3888888888888889
+        },
+        "orthopedics": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 0.6666666666666666
+        },
+        "pediatrics": {
+          "cases": 18,
+          "precision": 1.0,
+          "recall": 0.8888888888888888
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.2916666666666667,
+      "top1_accuracy": 0.8454545454545455,
+      "wrong_specialist_rate": 0.0
+    }
+  },
+  "test_handwritten": {
+    "classifier": {
+      "cases": 90,
+      "confusion": {
+        "dermatology -> dermatology": 14,
+        "dermatology -> general_medicine": 1,
+        "ent -> ent": 12,
+        "ent -> general_medicine": 1,
+        "general_medicine -> ent": 1,
+        "general_medicine -> general_medicine": 25,
+        "orthopedics -> orthopedics": 15,
+        "out_of_scope -> general_medicine": 6,
+        "pediatrics -> pediatrics": 15
+      },
+      "fallback_rate": 0.36666666666666664,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 15,
+          "precision": 1.0,
+          "recall": 0.9333333333333333
+        },
+        "ent": {
+          "cases": 13,
+          "precision": 1.0,
+          "recall": 0.9230769230769231
+        },
+        "orthopedics": {
+          "cases": 15,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "pediatrics": {
+          "cases": 15,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.034482758620689655,
+      "top1_accuracy": 0.9888888888888889,
+      "wrong_specialist_rate": 0.0
+    },
+    "similarity": {
+      "cases": 90,
+      "confusion": {
+        "dermatology -> dermatology": 10,
+        "dermatology -> general_medicine": 4,
+        "dermatology -> pediatrics": 1,
+        "ent -> ent": 9,
+        "ent -> general_medicine": 4,
+        "general_medicine -> general_medicine": 26,
+        "orthopedics -> general_medicine": 4,
+        "orthopedics -> orthopedics": 11,
+        "out_of_scope -> general_medicine": 6,
+        "pediatrics -> pediatrics": 15
+      },
+      "fallback_rate": 0.4888888888888889,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 15,
+          "precision": 1.0,
+          "recall": 0.6666666666666666
+        },
+        "ent": {
+          "cases": 13,
+          "precision": 1.0,
+          "recall": 0.6923076923076923
+        },
+        "orthopedics": {
+          "cases": 15,
+          "precision": 1.0,
+          "recall": 0.7333333333333333
+        },
+        "pediatrics": {
+          "cases": 15,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.20689655172413793,
+      "top1_accuracy": 0.9222222222222223,
+      "wrong_specialist_rate": 0.0
+    }
+  },
+  "test_typos": {
+    "classifier": {
+      "cases": 200,
+      "confusion": {
+        "dermatology -> dermatology": 29,
+        "dermatology -> general_medicine": 4,
+        "ent -> ent": 26,
+        "ent -> general_medicine": 5,
+        "general_medicine -> ent": 1,
+        "general_medicine -> general_medicine": 43,
+        "orthopedics -> general_medicine": 3,
+        "orthopedics -> orthopedics": 30,
+        "out_of_scope -> general_medicine": 26,
+        "pediatrics -> pediatrics": 33
+      },
+      "fallback_rate": 0.405,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.8787878787878788
+        },
+        "ent": {
+          "cases": 31,
+          "precision": 1.0,
+          "recall": 0.8387096774193549
+        },
+        "orthopedics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9090909090909091
+        },
+        "pediatrics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.09230769230769231,
+      "top1_accuracy": 0.95,
+      "wrong_specialist_rate": 0.0
+    },
+    "similarity": {
+      "cases": 200,
+      "confusion": {
+        "dermatology -> dermatology": 20,
+        "dermatology -> general_medicine": 12,
+        "dermatology -> pediatrics": 1,
+        "ent -> ent": 14,
+        "ent -> general_medicine": 17,
+        "general_medicine -> general_medicine": 44,
+        "orthopedics -> general_medicine": 13,
+        "orthopedics -> orthopedics": 20,
+        "out_of_scope -> general_medicine": 26,
+        "pediatrics -> general_medicine": 2,
+        "pediatrics -> pediatrics": 31
+      },
+      "fallback_rate": 0.57,
+      "out_of_scope_to_specialist_rate": 0.0,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.6060606060606061
+        },
+        "ent": {
+          "cases": 31,
+          "precision": 1.0,
+          "recall": 0.45161290322580644
+        },
+        "orthopedics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.6060606060606061
+        },
+        "pediatrics": {
+          "cases": 33,
+          "precision": 1.0,
+          "recall": 0.9393939393939394
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.3384615384615385,
+      "top1_accuracy": 0.84,
+      "wrong_specialist_rate": 0.0
+    }
+  },
+  "training_metadata": {
+    "calibration_cv": {
+      "isotonic": {
+        "ece": 0.01853380776700646,
+        "log_loss": 0.31592091105483644
+      },
+      "none": {
+        "ece": 0.015543558389246178,
+        "log_loss": 0.29077502696033
+      },
+      "temperature": {
+        "ece": 0.014344024903912948,
+        "log_loss": 0.2911945033333637
+      }
+    },
+    "cv_decision_metrics": {
+      "cases": 1520,
+      "fallback_rate": 0.4769736842105263,
+      "out_of_scope_to_specialist_rate": 0.03802281368821293,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 220,
+          "precision": 0.9732620320855615,
+          "recall": 0.8272727272727273
+        },
+        "ent": {
+          "cases": 220,
+          "precision": 0.9838709677419355,
+          "recall": 0.8318181818181818
+        },
+        "orthopedics": {
+          "cases": 208,
+          "precision": 0.9611111111111111,
+          "recall": 0.8317307692307693
+        },
+        "pediatrics": {
+          "cases": 243,
+          "precision": 1.0,
+          "recall": 0.9753086419753086
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.12794612794612795,
+      "top1_accuracy": 0.9236842105263158,
+      "wrong_specialist_rate": 0.009868421052631578
+    },
+    "embedding_model": "BAAI/bge-base-en-v1.5",
+    "git_commit": "cf0bf1359ba5dff2640b8d0bdc47f5ce0ac9ab83",
+    "hyperparameters": {
+      "C": 8.0,
+      "age_features": 5,
+      "age_scale": 1.5
+    },
+    "trained_at": "2026-10-18T10:11:59+00:00",
+    "val_holdout_train_only_model": {
+      "cases": 324,
+      "ece": 0.022926299108399283,
+      "fallback_rate": 0.4506172839506173,
+      "out_of_scope_to_specialist_rate": 0.01818181818181818,
+      "per_specialist": {
+        "dermatology": {
+          "cases": 47,
+          "precision": 1.0,
+          "recall": 0.9361702127659575
+        },
+        "ent": {
+          "cases": 44,
+          "precision": 1.0,
+          "recall": 0.9090909090909091
+        },
+        "orthopedics": {
+          "cases": 46,
+          "precision": 0.975609756097561,
+          "recall": 0.8695652173913043
+        },
+        "pediatrics": {
+          "cases": 51,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "specialist_cases_sent_to_default_rate": 0.05851063829787234,
+      "top1_accuracy": 0.9753086419753086,
+      "wrong_specialist_rate": 0.0030864197530864196
+    },
+    "version": "v3"
+  }
+}

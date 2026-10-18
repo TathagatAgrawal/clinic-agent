@@ -1,0 +1,40 @@
+# routing.v5: the trained classifier on the bge-base embedding for the whole application.
+# The classifier is models/routing_classifier.v3 (multinomial logistic regression on the bge-base
+# query embedding plus an age band, typo and chatty augmentation, C = 8, no calibration), with
+# p_min = 0.76 chosen by family-grouped cross-validation over the 1,520 training and validation
+# cases (see models/routing_classifier.v3.json). It requires EMBEDDING_MODEL=BAAI/bge-base-en-v1.5,
+# the default since this policy. If the artifact is missing or incompatible, the similarity router
+# runs as a fallback with the thresholds below, re-tuned for bge-base (the v2 thresholds were
+# tuned for bge-small and do not transfer: with bge-base they send 84% of held-out patients to
+# General Medicine). tau_high and margin_over_default were chosen on the training and validation
+# cases as the smallest fallback rate with at most 1% wrong specialists; the other values are
+# unchanged from v2 (tau_low only affects the recorded reason code). Labels need clinician review.
+# Experiment report: docs/reports/trained-specialty-router.md
+version: "routing.v5"
+router:
+  kind: classifier
+  artifact: "models/routing_classifier.v3"
+  p_min: 0.76
+  delta_include: 0.05
+specialty:
+  tau_high: 0.57
+  tau_low: 0.36
+  margin_over_default: 0.12
+  delta_include: 0.02
+  age_boost: 0.05
+  exemplar_top_k: 2
+doctor_weights:
+  spec: 0.35
+  focus: 0.25
+  early: 0.25
+  load: 0.10
+  lang: 0.05
+slots:
+  candidate_doctors: 4
+  preference_bonus: 0.2
+  earliness_bonus: 0.1
+rerank:
+  enabled: false
+  ambiguity_margin: 0.05
+  max_shortlist: 4
+  min_confidence: "high"

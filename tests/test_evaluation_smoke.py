@@ -12,12 +12,14 @@ from clinic_agent.config import RerankPolicy, get_routing_policy
 from clinic_agent.evaluation.cache import CachingClient
 from clinic_agent.evaluation.cases import load_enrichment_cases, load_routing_cases
 from clinic_agent.evaluation.prompts import CaseRun, enrichment_metrics, promotion_check
+from clinic_agent.evaluation.router_eval import load_policy
 from clinic_agent.evaluation.routing import evaluate_routing
 from clinic_agent.llm.base import LLMUnavailable
 from clinic_agent.llm.fake import FakeLLMClient, default_enrich
 from clinic_agent.llm.prompts import get_registry
 from clinic_agent.llm.schemas import EnrichRequest, EnrichResult, RerankResult
-from clinic_agent.matching.index import SpecialtyEntry
+from clinic_agent.matching.embeddings import FastEmbedder, set_embedder
+from clinic_agent.matching.index import SpecialtyEntry, invalidate_index
 from clinic_agent.matching.rerank import is_ambiguous, maybe_rerank
 from clinic_agent.matching.specialty import SpecialtyScore, choose_specialties
 from clinic_agent.seed import seed_all
@@ -51,10 +53,32 @@ def _score(code: str, value: float, *, default: bool = False) -> SpecialtyScore:
 
 
 def test_routing_quality_floor(db: Session) -> None:
-    """The embedding-only baseline must not regress below the agreed floor on the labeled cases."""
+    """The similarity fallback (active embedding and re-tuned thresholds) must not regress.
+
+    It is deliberately more conservative than the original hand-tuned router: its thresholds were
+    chosen for at most 1% wrong specialists on a harder set, so it sends more patients to General
+    Medicine.
+    """
     seed_all(db, today=today_local(), demo_users=False)
     db.flush()
     report = evaluate_routing(db, load_routing_cases())
+    assert report.metrics["top1_accuracy"] >= 0.88
+    assert report.metrics["wrong_specialist_rate"] <= 0.03
+    assert report.metrics["fallback_rate"] <= 0.60
+
+
+def test_legacy_routing_quality_floor(db: Session) -> None:
+    """The original router (bge-small, hand-tuned v2 thresholds) keeps its agreed floor."""
+    seed_all(db, today=today_local(), demo_users=False)
+    db.flush()
+    set_embedder(FastEmbedder("BAAI/bge-small-en-v1.5"))
+    invalidate_index()
+    try:
+        thresholds = load_policy("routing_policy.v2.yaml").specialty
+        report = evaluate_routing(db, load_routing_cases(), thresholds=thresholds)
+    finally:
+        set_embedder(None)
+        invalidate_index()
     assert report.metrics["top1_accuracy"] >= 0.95
     assert report.metrics["wrong_specialist_rate"] <= 0.03
     assert report.metrics["fallback_rate"] <= 0.50
