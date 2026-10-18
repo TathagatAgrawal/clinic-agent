@@ -14,9 +14,13 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import warnings
+
 import matplotlib.pyplot as plt
 import numpy as np
 import yaml
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import LogisticRegression
 
 from clinic_agent.config import REPO_ROOT, get_settings
 from clinic_agent.db.engine import get_session_factory
@@ -28,8 +32,10 @@ from clinic_agent.evaluation.router_eval import (
 )
 from clinic_agent.matching.classifier import RouterModel
 from clinic_agent.matching.embeddings import get_embedder
+from clinic_agent.training.augment import KINDS, perturb
 from clinic_agent.training.dataset import CLASSES
 from clinic_agent.training.metrics import classifier_decisions, entries_from_config
+from clinic_agent.training.train import _features, _label_indices, embed_cases
 
 OUT = REPO_ROOT / "docs" / "reports" / "figures"
 REPORT = sorted((REPO_ROOT / "eval" / "reports").glob("routing-compare-routing.v3-both-*.json"))[-1]
@@ -343,6 +349,151 @@ def bootstrap(report_path: Path) -> dict:
     return result
 
 
+def _cross_entropy(logits: np.ndarray, y: np.ndarray) -> float:
+    """Mean cross-entropy (log loss) of softmax(logits) against the true classes.
+
+    Args:
+        logits: ``(n, k)`` scores.
+        y: Class indices.
+
+    Returns:
+        The mean negative log-likelihood.
+    """
+    shifted = logits - logits.max(axis=1, keepdims=True)
+    log_probs = shifted - np.log(np.exp(shifted).sum(axis=1, keepdims=True))
+    return float(-log_probs[np.arange(len(y)), y].mean())
+
+
+def training_curves(meta: dict) -> dict:
+    """Optimization, learning and regularization curves of the final configuration.
+
+    The model is fitted on the training split only (with the same augmentation and settings as the
+    released model) and scored on the validation split, so the validation curve is held-out.
+
+    Args:
+        meta: Metadata of the released artifact (hyperparameters and the C grid).
+
+    Returns:
+        The curve data, also drawn to ``fig7``, ``fig8`` and ``fig9``.
+    """
+    embedder = get_embedder()
+    c = meta["hyperparameters"]["C"]
+    scale = meta["hyperparameters"]["age_scale"]
+    train, val = load_split("train"), load_split("val")
+    y_tr, y_va = _label_indices(train), _label_indices(val)
+    aug = [perturb(train, kind, seed=1) for kind in KINDS]
+    x_tr = _features(embed_cases(train, embedder), train, scale)
+    x_aug = [_features(embed_cases(a, embedder), a, scale) for a in aug]
+    x_va = _features(embed_cases(val, embedder), val, scale)
+    x_fit = np.concatenate([x_tr, *x_aug])
+    y_fit = np.tile(y_tr, 1 + len(x_aug))
+    # Fit on the original (unperturbed) validation cases and on augmented training rows.
+    iterations = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 70, 100, 150, 200, 300]
+    rows = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        for k in iterations:
+            model = LogisticRegression(C=c, max_iter=k).fit(x_fit, y_fit)
+            logits_tr = model.decision_function(x_fit)
+            logits_va = model.decision_function(x_va)
+            penalty = float((model.coef_**2).sum()) / (2 * c * len(y_fit))
+            rows.append(
+                {
+                    "iteration": k,
+                    "train_ce": _cross_entropy(logits_tr, y_fit),
+                    "objective": _cross_entropy(logits_tr, y_fit) + penalty,
+                    "val_ce": _cross_entropy(logits_va, y_va),
+                    "train_acc": float((logits_tr.argmax(axis=1) == y_fit).mean()),
+                    "val_acc": float((logits_va.argmax(axis=1) == y_va).mean()),
+                }
+            )
+        final = LogisticRegression(C=c, max_iter=3000).fit(x_fit, y_fit)
+        converged_at = int(np.max(final.n_iter_))
+
+        # Learning curve: grow the training set by whole scenario families.
+        families = np.array([case.family for case in train])
+        order = np.unique(families)
+        np.random.default_rng(0).shuffle(order)
+        learning = []
+        for frac in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+            keep = np.isin(families, order[: max(2, int(round(frac * len(order))))])
+            xs = np.concatenate([x_tr[keep], *(a[keep] for a in x_aug)])
+            ys = np.tile(y_tr[keep], 1 + len(x_aug))
+            model = LogisticRegression(C=c, max_iter=3000).fit(xs, ys)
+            learning.append(
+                {
+                    "cases": int(keep.sum()),
+                    "train_ce": _cross_entropy(model.decision_function(xs), ys),
+                    "val_ce": _cross_entropy(model.decision_function(x_va), y_va),
+                }
+            )
+
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
+    its = [r["iteration"] for r in rows]
+    axes[0].plot(its, [r["train_ce"] for r in rows], color=COLORS["classifier"], label="training")
+    axes[0].plot(its, [r["val_ce"] for r in rows], color=COLORS["similarity"], label="validation")
+    axes[0].plot(
+        its, [r["objective"] for r in rows], ":", color=COLORS["grey"], label="training + penalty"
+    )
+    axes[0].set_xscale("log")
+    axes[0].set_xlabel("Optimizer iterations (L-BFGS)")
+    axes[0].set_ylabel("Cross-entropy loss")
+    axes[0].legend(fontsize=8)
+    axes[1].plot(its, [r["train_acc"] * 100 for r in rows], color=COLORS["classifier"])
+    axes[1].plot(its, [r["val_acc"] * 100 for r in rows], color=COLORS["similarity"])
+    axes[1].set_xscale("log")
+    axes[1].set_xlabel("Optimizer iterations (L-BFGS)")
+    axes[1].set_ylabel("Accuracy over the six classes (%)")
+    for ax in axes:
+        ax.axvline(converged_at, ls=":", color="black", alpha=0.5)
+    fig.suptitle(
+        f"Figure 7. Training curves (model fitted on the training split; converged after "
+        f"{converged_at} iterations)",
+        fontsize=10,
+    )
+    savefig("fig7_training_curves.png")
+
+    fig, ax = plt.subplots(figsize=(6, 3.8))
+    ax.plot(
+        [r["cases"] for r in learning],
+        [r["train_ce"] for r in learning],
+        "o-",
+        color=COLORS["classifier"],
+        label="training",
+    )
+    ax.plot(
+        [r["cases"] for r in learning],
+        [r["val_ce"] for r in learning],
+        "o-",
+        color=COLORS["similarity"],
+        label="validation",
+    )
+    ax.set_xlabel("Original training cases used (each also used with 2 perturbed copies)")
+    ax.set_ylabel("Cross-entropy loss")
+    ax.set_title("Figure 8. Learning curve", fontsize=10)
+    ax.legend(fontsize=8)
+    savefig("fig8_learning_curve.png")
+
+    grid = meta["grid"]
+    fig, ax = plt.subplots(figsize=(6, 3.8))
+    for scale_value in sorted({g["age_scale"] for g in grid}):
+        pts = sorted((g["C"], g["log_loss"]) for g in grid if g["age_scale"] == scale_value)
+        ax.plot(
+            *zip(*pts, strict=True),
+            "o-",
+            label=f"age weight {scale_value}",
+            alpha=1.0 if scale_value == scale else 0.45,
+        )
+    ax.axvline(c, ls=":", color="black", alpha=0.6)
+    ax.set_xscale("log")
+    ax.set_xlabel("C (larger = weaker regularization)")
+    ax.set_ylabel("Cross-validated log loss")
+    ax.set_title("Figure 9. Regularization curve (grouped 5-fold CV)", fontsize=10)
+    ax.legend(fontsize=7)
+    savefig("fig9_regularization.png")
+    return {"converged_iterations": converged_at, "optimization": rows, "learning": learning}
+
+
 def main() -> None:
     """Generate every figure and write the bootstrap summary."""
     meta = json.loads((REPO_ROOT / "models" / "routing_classifier.v1.json").read_text())["metadata"]
@@ -354,6 +505,10 @@ def main() -> None:
     fig_robustness(report)
     fig_ablation()
     fig_confusion(report)
+    curves = training_curves(meta)
+    (REPO_ROOT / "docs" / "reports" / "router_training_curves.json").write_text(
+        json.dumps(curves, indent=2) + "\n"
+    )
     stats = bootstrap(REPORT)
     (REPO_ROOT / "docs" / "reports" / "router_bootstrap.json").write_text(
         json.dumps(stats, indent=2) + "\n"

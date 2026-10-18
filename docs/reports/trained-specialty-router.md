@@ -51,10 +51,10 @@ No real patient text was used. All new cases were written by Claude (the AI mode
 The classifier is deliberately small. It is a *multinomial logistic regression*, which is the simplest neural network there is: a single layer with no hidden units. Figure 2 summarizes the data flow.
 
 1. **Text to numbers.** The patient's words are turned into a 384-number vector by a small pre-trained language model, BAAI/bge-small-en-v1.5, run locally through the fastembed library. This is the same embedding the similarity router already used, so adding the classifier needs no new model download and no new service. The vector has unit length.
-2. **Age.** The patient's age is placed in one of five bands (under 2, 2 to 11, 12 to 17, 18 to 64, 65 and over) and encoded as five extra numbers, one of which is set to 1.5 and the rest to 0. The model can therefore learn that, for example, a rash in a three-year-old is more likely to be a Pediatrics case. The value 1.5 was chosen by cross-validation (Section 3.3). Age *eligibility* remains a hard rule outside the model: an adult can never be routed to Pediatrics, however probable the model finds it.
+2. **Age.** The patient's age is placed in one of five bands (under 2, 2 to 11, 12 to 17, 18 to 64, 65 and over) and encoded as five extra numbers, one of which is set to 1.5 and the rest to 0. The model can therefore learn that, for example, a rash in a three-year-old is more likely to be a Pediatrics case. The value 1.5 was chosen by cross-validation (Section 3.4). Age *eligibility* remains a hard rule outside the model: an adult can never be routed to Pediatrics, however probable the model finds it.
 3. **One linear layer.** The 389 input numbers (384 + 5) are multiplied by a 6 x 389 weight matrix and a bias is added, giving one score per class. In total the model has 2,340 adjustable numbers.
 4. **Softmax.** The six scores are converted to probabilities that add up to one. The probability of the winning class is the model's *confidence*.
-5. **Calibration.** We tested three ways of correcting over- or under-confidence (none, temperature scaling, isotonic regression). The simplest was chosen (Section 4.2).
+5. **Calibration.** We tested three ways of correcting over- or under-confidence (none, temperature scaling, isotonic regression). The simplest was chosen (Section 4.3).
 6. **Decision rule.** A specialist is chosen only if (a) it is eligible for the patient's age, (b) it is the single most probable of all six classes, and (c) its probability is at least a threshold `p_min`. Otherwise the patient goes to General Medicine, and the reason is recorded ("out of scope", "General Medicine preferred", or "low confidence"). If the next-best specialist is within 0.05 of the winner, it is offered as a second option.
 
 The model is trained offline. Its weights are saved as a plain numeric file and a small JSON description, so the server only needs numpy (no machine-learning library) and loading a model file cannot run code. If the file is missing or does not match the configured embedding model or specialties, the system logs a warning and uses the similarity router instead.
@@ -62,23 +62,37 @@ The model is trained offline. Its weights are saved as a plain numeric file and 
 ### 3.2 Why this model
 
 - **Little data.** We have 812 distinct labeled cases for fitting. A model with a few thousand parameters, strongly regularized, fits that without memorizing it. A deeper network would need much more data.
-- **Probabilities we can check.** Logistic regression is trained by minimizing log loss, which directly rewards honest probabilities. Our measurements confirm that its raw output is already well calibrated (Section 4.2), so we need no extra correction machinery at runtime.
+- **Probabilities we can check.** Logistic regression is trained by minimizing log loss, which directly rewards honest probabilities. Our measurements confirm that its raw output is already well calibrated (Section 4.3), so we need no extra correction machinery at runtime.
 - **Reuse.** It sits on top of the embedding the system already computes, and runs in microseconds on a CPU.
 - **Inspectable and safe to ship.** Weights are a small table of numbers; there is no hidden state and no pickled code.
-- **It held up against alternatives.** We compared it with a small neural network with a hidden layer, with extra features describing similarity to the example phrases, and with character-level word-shape features (Section 4.5). None reduced the cross-validated fallback rate meaningfully, so the extra complexity was not justified.
+- **It held up against alternatives.** We compared it with a small neural network with a hidden layer, with extra features describing similarity to the example phrases, and with character-level word-shape features (Section 4.6). None reduced the cross-validated fallback rate meaningfully, so the extra complexity was not justified.
 
-### 3.3 Training and model selection
+### 3.3 Loss function and optimization
+
+**What the model is trying to do.** Training adjusts the 2,340 numbers so that the model gives a high probability to the correct class of each training case. The score for one case is the *cross-entropy* (also called log loss): the negative natural logarithm of the probability the model gave to the true class. If the model gave the right class probability 0.9, the loss is 0.11; at 0.5 it is 0.69; at 0.1 it is 2.30; as the probability approaches zero the loss grows without limit. The loss is averaged over all training cases, so confident wrong answers are punished much harder than hesitant ones. This is exactly why the trained probabilities tend to be honest: a model that claims 95% certainty and is right only 70% of the time is penalized heavily.
+
+Written as a formula, with `x_i` the 389 input numbers of case `i`, `y_i` its true class, `W` the weight matrix and `b` the biases:
+
+`Loss(W, b) = -(1/N) * sum over cases i of ln( softmax(W x_i + b)[y_i] )  +  (1 / (2 C N)) * sum of all squared weights in W`
+
+The first term is the cross-entropy. The second is an *L2 penalty* that discourages large weights: it keeps the model from memorizing quirks of 600-odd cases. The constant `C` sets the balance: a small `C` means a strong penalty (a simple model that may underfit), a large `C` a weak one (a flexible model that may overfit). We chose `C = 4` by cross-validation (Figure 9). The biases are not penalized. All cases count equally (no class weighting), and training copies with typos or chat-like wrapping count as separate cases (Section 3.4).
+
+**Optimizer.** The loss is convex, so there is one best set of weights and no risk of getting stuck in a poor local solution. We minimize it with L-BFGS (a standard quasi-Newton method) using the whole training set at every step, starting from all-zero weights, so the starting prediction is a uniform guess among the six classes (a loss of ln 6 = 1.79). The optimizer stops when the gradient is essentially zero (scikit-learn's default tolerance of 0.0001), or after 3,000 iterations at most. The released model converged after about 109 iterations. There is no random initialization, no learning rate and no batch ordering to tune, so training is deterministic; the only randomness in the whole procedure is how cases are shuffled into cross-validation folds (seed 0).
+
+The same cross-entropy is used elsewhere: it is the score that picks `C` and the age weight, the score the temperature-scaling calibrator minimizes, and one of the two numbers (with ECE) by which calibration methods were compared.
+
+### 3.4 Training and model selection
 
 Training used the 812 training and validation cases together, so that every choice was based on as much data as possible, with two safeguards against over-optimism.
 
 - **Grouped cross-validation.** Cases were divided into five folds so that all cases of a scenario family sit in the same fold. Each case is then scored by a model that never saw any of its family. We used these *out-of-fold* predictions to choose the regularization strength (C = 4), the age weight (1.5), the calibration method, and the threshold `p_min`. The training and validation splits were also used as a sanity check: a model trained on training alone was scored on validation.
-- **Augmentation.** For every training case we also trained on two perturbed copies with the same label: one with a few letters swapped inside longer words, and one wrapped in chat-like text ("hi, ... - can you help?", lower-cased). A first version without this augmentation was fragile to chatty text (Section 4.4).
+- **Augmentation.** For every training case we also trained on two perturbed copies with the same label: one with a few letters swapped inside longer words, and one wrapped in chat-like text ("hi, ... - can you help?", lower-cased). A first version without this augmentation was fragile to chatty text (Section 4.5).
 
 **Choosing `p_min`.** For each candidate threshold we measured the wrong-specialist rate on the out-of-fold predictions, and chose the smallest threshold for which it was at most 1%. That gave `p_min = 0.73`. In plain terms: the threshold is the least confident the model may be while still keeping mistakes among cross-validated cases at about one in a hundred.
 
 The test split was never used for any of these choices, with one disclosed exception (Section 5).
 
-### 3.4 Metrics
+### 3.5 Metrics
 
 - **Acceptable choice.** The router's choice is in the list of departments a clinician would accept for that case.
 - **Wrong-specialist rate.** A specialist was chosen and it is not acceptable. This is the main safety metric.
@@ -98,13 +112,29 @@ Precision (when it picks a specialist, how often is that right) was high everywh
 
 Trained on the training split only, the model scored on the validation split: 90.9% acceptable choices, 51.2% fallback, 0.5% wrong specialist (1 of 209), out-of-scope leakage 2.9%.
 
-### 4.2 Calibration
+### 4.2 Training curves, learning curve and regularization
+
+Three views of how training behaved. The first two fit the model on the training split alone (with the same augmentation and settings as the released model) and score it on the validation split, so the validation line is genuinely held out.
+
+**Optimization curve (Figure 7).** Training loss falls from 1.61 after the first step to about 0.25 after 30 iterations and flattens by about 50; the optimizer stops at about 109. The final cross-entropy is 0.20 on the training cases and 0.37 on validation cases; the L2 penalty adds about 0.15 to the training objective (dotted line, 0.35 in total). Accuracy over the six classes reaches 98% on training cases and 87% on validation cases. Validation accuracy peaks at 88% around iteration 30 and settles at 87%, a small drop, but the validation *loss* never turns upward. That is the classic sign of overfitting not yet being a problem: the penalty keeps the weights modest, so no early stopping was needed and we train to convergence.
+
+![Training curves](figures/fig7_training_curves.png)
+
+**Learning curve (Figure 8).** Here the training set grows (by whole scenario families) from 55 to 603 original cases. Training loss stays at about 0.20 throughout, while validation loss falls steadily from 1.10 to 0.37 and is *still falling* at the right edge (0.39 at 538 cases, 0.37 at 603). The gap between the two lines (about 0.16) is the part of the error that more data should remove. In plain words, the model is limited by how much data we have, not by its capacity, which agrees with the finding that a bigger model did not help (Section 4.6). The most useful next step for accuracy is more, independently written, clinician-reviewed cases.
+
+![Learning curve](figures/fig8_learning_curve.png)
+
+**Regularization curve (Figure 9).** Cross-validated log loss against `C` has the expected U shape. Too much regularization (`C = 0.5`) underfits (0.62) and too little (`C = 64`) overfits (0.63); the minimum, 0.48, is at `C = 4` to 8. The curves for different age weights show that age helps: with no age information the best loss is 0.55, with the chosen age weight it is 0.48. Weights from 0.8 to 3.0 are almost indistinguishable, so the exact value of 1.5 matters little.
+
+![Regularization curve](figures/fig9_regularization.png)
+
+### 4.3 Calibration
 
 Without any correction the model's confidence differed from its accuracy by 3.0 percentage points on average (ECE 0.030). Temperature scaling improved this to 0.027 and isotonic regression to 0.026, but isotonic regression increased log loss from 0.482 to 0.540 (it overfits on this much data). Our first run picked isotonic regression because its ECE was lower by 0.0007, which is noise, so we adopted a rule (added after that run): use a more complex correction only if it lowers ECE by at least 0.005. None does, so the raw output is used. Figure 2 shows the reliability diagram: dots near the dashed diagonal mean "the model's stated confidence matches how often it is right". On the test split ECE was 0.053, a larger gap, but with 200 cases and several bins holding fewer than ten cases that value is noisy; the dots are on both sides of the diagonal rather than consistently over-confident.
 
 ![Reliability diagrams](figures/fig2_reliability.png)
 
-### 4.3 Test split: classifier versus hand-tuned thresholds
+### 4.4 Test split: classifier versus hand-tuned thresholds
 
 Both routers decided the same 200 test cases (Figure 4, left group; Table 1).
 
@@ -124,7 +154,7 @@ The hand-written 90 cases give a similar picture (97.8% versus 96.7% acceptable,
 
 ![Comparison](figures/fig4_comparison.png)
 
-### 4.4 Robustness to messy text
+### 4.5 Robustness to messy text
 
 We made two perturbed copies of the test cases (letters swapped in some words; text wrapped in "hi, ... - can you help?" and lower-cased) and measured both routers again (Figure 4, middle and right groups).
 
@@ -137,7 +167,7 @@ We made two perturbed copies of the test cases (letters swapped in some words; t
 
 The first version of the classifier, trained without the perturbed copies, dropped to 85.5% acceptable and sent 53.0% of patients to General Medicine on the chatty text (Figure 5's baseline shows the same weakness in cross-validation). Training on perturbed copies removed the gap. Both routers lose a few points on messy text, so neither is immune.
 
-### 4.5 Alternatives we tried
+### 4.6 Alternatives we tried
 
 All variants below were compared by grouped cross-validation on the 812 cases, measuring the fallback rate at the smallest threshold that keeps wrong-specialist at or under 1% (Figure 5; the vertical axis starts at 45%).
 
@@ -145,7 +175,7 @@ All variants below were compared by grouped cross-validation on the 812 cases, m
 
 Differences between variants were small (51 to 54% on clean text). Adding the perturbed copies mainly helped on chatty text (54.1% to 52.5%), adding similarity-to-example-phrase features or character n-gram features changed little, and a small neural network with one hidden layer was slightly worse. We therefore kept the simplest model plus augmentation. The limit appears to be the embedding and the genuinely ambiguous cases in the data, not the classifier family.
 
-### 4.6 Coverage versus error, and where the errors are
+### 4.7 Coverage versus error, and where the errors are
 
 Figure 3 shows how the wrong-specialist rate rises as more patients are sent to a specialist. In cross-validation the curve is flat and low up to about 45% coverage and then climbs steeply: sending the last 10% of patients to specialists costs several percentage points of errors. On the test split the classifier's curve passes close to the hand-tuned router's single operating point, so the two are effectively on the same trade-off curve. The classifier's advantage is that this curve exists and can be read, so the threshold can be moved deliberately.
 
@@ -185,7 +215,8 @@ uv run pytest tests/test_router_classifier.py
 |---|---|
 | Embedding model | BAAI/bge-small-en-v1.5 (384 dimensions), via fastembed |
 | Model | Multinomial logistic regression, 389 inputs, 6 outputs, 2,340 parameters |
-| Regularization | L2, C = 4 (chosen by cross-validation from 0.5 to 64) |
+| Loss | Cross-entropy (log loss) plus an L2 penalty on the weights, C = 4 (chosen by cross-validation from 0.5 to 64) |
+| Optimizer | L-BFGS, full batch, zero initialization, tolerance 0.0001; converged after about 109 iterations (limit 3,000) |
 | Age weight | 1.5 (chosen from 0, 0.2, 0.4, 0.8, 1.5, 3.0) |
 | Augmentation | Original + typo copy + chatty copy of each training case |
 | Calibration | None (raw softmax); temperature and isotonic compared |
@@ -193,4 +224,4 @@ uv run pytest tests/test_router_classifier.py
 | Second-option margin | 0.05 |
 | Cross-validation | 5 folds, grouped by scenario family and stratified by class, seed 0 |
 | Data | `eval/routing_train.yaml`, `eval/routing_val.yaml`, `eval/routing_cases.yaml` + `eval/routing_test.yaml`; see `eval/ROUTER_DATASET.md` |
-| Raw outputs | `models/routing_classifier.v1.json`, `eval/reports/routing-compare-routing.v3-both-*.json`, `docs/reports/router_bootstrap.json` |
+| Raw outputs | `models/routing_classifier.v1.json`, `eval/reports/routing-compare-routing.v3-both-*.json`, `docs/reports/router_bootstrap.json`, `docs/reports/router_training_curves.json` |
