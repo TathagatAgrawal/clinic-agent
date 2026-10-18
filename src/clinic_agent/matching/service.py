@@ -23,6 +23,7 @@ from clinic_agent.audit.service import AuditService
 from clinic_agent.auth.actor import Actor
 from clinic_agent.clock import age_years, utcnow
 from clinic_agent.config import (
+    REPO_ROOT,
     ClinicConfig,
     RoutingPolicy,
     get_clinic_config,
@@ -41,6 +42,12 @@ from clinic_agent.db.models import (
 )
 from clinic_agent.handoff.service import create_handoff
 from clinic_agent.llm import get_llm_client
+from clinic_agent.matching.classifier import (
+    OUT_OF_SCOPE,
+    choose_specialties_classifier,
+    get_router_model,
+    score_specialties_classifier,
+)
 from clinic_agent.matching.embeddings import Embedder, get_embedder
 from clinic_agent.matching.index import SpecialtyEntry, get_index
 from clinic_agent.matching.ranker import DoctorCandidate, ScoredDoctor, rank_doctors
@@ -163,6 +170,44 @@ class MatchingService:
                 for entry in entries
             ]
             return scores, False
+
+    def _classify_specialty(
+        self, db: Session, query_text: str, age: float
+    ) -> tuple[list[SpecialtyScore], SpecialtyDecision, float] | None:
+        """Choose the specialty with the trained classifier, if the policy selects it.
+
+        Args:
+            db: Database session.
+            query_text: The concern text to embed.
+            age: The patient's age in years.
+
+        Returns:
+            ``(scores, decision, out_of_scope probability)``, or None when the policy uses the
+            similarity router or the classifier cannot be used (then the caller falls back).
+        """
+        router = self.policy.router
+        if router.kind != "classifier":
+            return None
+        try:
+            index = get_index(db, self.embedder)
+            model = get_router_model(
+                router.artifact,
+                self.embedder.model_name,
+                {entry.code for entry in index.specialties},
+                REPO_ROOT,
+            )
+            if model is None:
+                return None
+            probabilities = model.probabilities(self.embedder.embed_query(query_text), age)
+        except Exception:  # the classifier is an enhancement; matching must still work
+            log.exception("matching.classifier_unavailable")
+            return None
+        scores = score_specialties_classifier(probabilities, index.specialties, age)
+        out_of_scope = probabilities.get(OUT_OF_SCOPE, 0.0)
+        decision = choose_specialties_classifier(
+            scores, out_of_scope, p_min=router.p_min, delta_include=router.delta_include
+        )
+        return scores, decision, out_of_scope
 
     def _doctor_focus(self, db: Session, query_text: str) -> dict[uuid.UUID, float]:
         """Compute cosine similarity between the concern and every doctor's focus profile.
@@ -303,10 +348,16 @@ class MatchingService:
         query_text = build_query_text(intake.concern_summary, list(intake.symptoms))
         prefs = intake.time_preferences or {}
 
-        scores, semantic_ok = self._specialty_scores(db, query_text, age)
-        decision = choose_specialties(scores, self.policy.specialty)
+        classified = self._classify_specialty(db, query_text, age)
+        if classified is not None:
+            scores, decision, out_of_scope = classified
+            semantic_ok = True
+        else:
+            scores, semantic_ok = self._specialty_scores(db, query_text, age)
+            decision = choose_specialties(scores, self.policy.specialty)
+            out_of_scope = None
         rerank_info: RerankInfo | None = None
-        if intake.kind != "followup" and semantic_ok:
+        if classified is None and intake.kind != "followup" and semantic_ok:
             decision, rerank_info = maybe_rerank(
                 scores,
                 decision,
@@ -317,6 +368,8 @@ class MatchingService:
                 client=get_llm_client(),
             )
         reason_codes = list(decision.reason_codes)
+        if self.policy.router.kind == "classifier" and classified is None:
+            reason_codes.append("CLASSIFIER_UNAVAILABLE")
         if not semantic_ok:
             reason_codes.append("MATCHING_UNAVAILABLE")
 
@@ -426,12 +479,19 @@ class MatchingService:
             outcome=outcome,
             reason_codes=reason_codes,
             specialty_scores={
-                score.entry.code: {
-                    "raw": round(score.raw, 4),
-                    "boosted": round(score.boosted, 4),
-                    "eligible": score.eligible,
-                }
-                for score in scores
+                **{
+                    score.entry.code: {
+                        "raw": round(score.raw, 4),
+                        "boosted": round(score.boosted, 4),
+                        "eligible": score.eligible,
+                    }
+                    for score in scores
+                },
+                **(
+                    {OUT_OF_SCOPE: {"raw": round(out_of_scope, 4), "eligible": True}}
+                    if out_of_scope is not None
+                    else {}
+                ),
             },
             doctor_scores={
                 str(s.candidate.doctor.id): {k: round(v, 4) for k, v in s.components.items()}

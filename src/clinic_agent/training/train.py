@@ -365,8 +365,8 @@ def train_router(
     }
     model = RouterModel(
         classes=list(CLASSES),
-        coef=final.coef_.astype(np.float32),
-        intercept=final.intercept_.astype(np.float32),
+        coef=np.asarray(final.coef_, dtype=np.float32),
+        intercept=np.asarray(final.intercept_, dtype=np.float32),
         age_scale=float(age_scale),
         calibration=calibration,
         metadata=metadata,

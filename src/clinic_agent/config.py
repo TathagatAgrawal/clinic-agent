@@ -213,10 +213,28 @@ class RerankPolicy(BaseModel):
     min_confidence: Literal["low", "medium", "high"]
 
 
+class RouterPolicy(BaseModel):
+    """Which specialty router runs and the parameters of the trained classifier.
+
+    Attributes:
+        kind: ``similarity`` (example-phrase scoring with thresholds) or ``classifier`` (trained,
+            calibrated model; falls back to ``similarity`` if its artifact is unusable).
+        artifact: Classifier artifact path without extension, relative to the repository root.
+        p_min: Minimum calibrated probability for choosing a specialist.
+        delta_include: A second specialist is included when within this probability of the first.
+    """
+
+    kind: Literal["similarity", "classifier"] = "similarity"
+    artifact: str = "models/routing_classifier.v1"
+    p_min: float = 0.7
+    delta_include: float = 0.05
+
+
 class RoutingPolicy(BaseModel):
     """Contents of ``config/routing_policy.v1.yaml``; changing values means a new version file."""
 
     version: str
+    router: RouterPolicy = RouterPolicy()
     specialty: SpecialtyThresholds
     doctor_weights: DoctorWeights
     slots: SlotSelectionPolicy
