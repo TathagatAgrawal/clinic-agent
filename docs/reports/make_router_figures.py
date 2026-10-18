@@ -1,6 +1,7 @@
 """Regenerate the figures and bootstrap numbers of the trained-router report.
 
-Run from the repository root with ``uv run --with matplotlib python docs/reports/make_router_figures.py``.
+Run from the repository root:
+``uv run --with matplotlib python docs/reports/make_router_figures.py``.
 It reads ``models/routing_classifier.v1.json``, the committed comparison report in ``eval/reports``
 and recomputes the per-case decisions of both routers on the test split for a paired bootstrap.
 """
@@ -27,7 +28,6 @@ from clinic_agent.evaluation.router_eval import (
 )
 from clinic_agent.matching.classifier import RouterModel
 from clinic_agent.matching.embeddings import get_embedder
-from clinic_agent.training.augment import perturb
 from clinic_agent.training.dataset import CLASSES
 from clinic_agent.training.metrics import classifier_decisions, entries_from_config
 
@@ -80,7 +80,7 @@ def fig_dataset() -> None:
         vals = np.array([counts[s][cls] for s in counts])
         ax.barh(list(counts), vals, left=left, color=color, label=SHORT[cls].replace("\n", " "))
         left += vals
-    for i, s in enumerate(counts):
+    for i in range(len(counts)):
         ax.text(left[i] + 6, i, str(int(left[i])), va="center")
     ax.invert_yaxis()
     ax.set_xlabel("Number of cases")
