@@ -12,7 +12,7 @@ version: "routing.v3"
 router:
   kind: classifier
   artifact: "models/routing_classifier.v1"
-  p_min: 0.74
+  p_min: 0.73
   delta_include: 0.05
 specialty:
   tau_high: 0.66
