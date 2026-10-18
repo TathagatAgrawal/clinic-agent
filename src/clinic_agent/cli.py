@@ -210,6 +210,30 @@ def _eval_routing(args: argparse.Namespace) -> int:
     return run_routing_eval(args)
 
 
+def _configure_train_router(parser: argparse.ArgumentParser) -> None:
+    """Add the arguments of ``train-router``.
+
+    Args:
+        parser: The subparser to extend.
+    """
+    parser.add_argument("--out", default=None, help="Artifact path without extension")
+    parser.add_argument("--seed", type=int, default=0, help="Seed of the cross-validation folds")
+
+
+def _train_router(args: argparse.Namespace) -> int:
+    """Train the specialty router classifier and write its artifact.
+
+    Args:
+        args: Parsed arguments (``out``, ``seed``).
+
+    Returns:
+        The process exit code.
+    """
+    from clinic_agent.training.train import run_train_router
+
+    return run_train_router(args)
+
+
 def _configure_eval_prompts(parser: argparse.ArgumentParser) -> None:
     """Add the arguments of ``eval-prompts``.
 
@@ -294,6 +318,12 @@ COMMANDS: list[Command] = [
         "Evaluate specialty routing on the labeled cases",
         _eval_routing,
         _configure_eval_routing,
+    ),
+    Command(
+        "train-router",
+        "Train and calibrate the specialty router classifier",
+        _train_router,
+        _configure_train_router,
     ),
     Command(
         "eval-prompts",
