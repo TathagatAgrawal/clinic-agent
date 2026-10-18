@@ -58,8 +58,8 @@ flowchart LR
 | `gemini_api_key`, `llm_enabled` | Whether AI features are available (`llm_available` is true only if enabled and a key is set) | off |
 | `llm_model`, `llm_fallback_model` | Pinned Gemini model names | `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` |
 | `llm_rpm_limit`, `llm_rpd_limit`, `llm_timeout_seconds` | Request budget and timeout | 8, 200, 15 |
-| `embedding_model`, `embedding_cache_dir` | Local model used for matching and where it is cached | `BAAI/bge-small-en-v1.5`, `.cache/fastembed` |
-| `config_dir`, `prompts_dir`, `routing_policy_file` | Where clinic YAML, prompts and the active routing policy live | `config/`, `prompts/`, `routing_policy.v2.yaml` |
+| `embedding_model`, `embedding_cache_dir` | Local model used for matching (the department classifier, the similarity fallback and the doctor ranking all use it) and where it is cached | `BAAI/bge-base-en-v1.5`, `.cache/fastembed` |
+| `config_dir`, `prompts_dir`, `routing_policy_file` | Where clinic YAML, prompts and the active routing policy live | `config/`, `prompts/`, `routing_policy.v5.yaml` |
 
 `validate_for_environment(settings)` is the production safety check: with `environment=prod` the application refuses to start if the session secret is the development default or shorter than 32 characters.
 
@@ -70,7 +70,7 @@ Each file is loaded once into a typed Pydantic model, so a typo or a missing fie
 | File | Model | What it controls |
 |------|-------|------------------|
 | `clinic.yaml` | `ClinicConfig` | Clinic name, emergency number, arrival text; slot grid (15 minutes), minimum lead time (2 hours), booking horizon (30 days), offer lifetime (30 minutes), number of offers (3); patient change cutoff (12 hours), upcoming appointment limit (5), follow-up window (90 days); intake limits and the "too vague" test; AI notice version; the appointment types (consultation 30 minutes, follow-up 15 minutes) |
-| `routing_policy.v2.yaml` | `RoutingPolicy` | Specialty thresholds, doctor ranking weights, offer selection bonuses, and the re-rank switch. Versioned: change values by adding a new file, never by editing an old one |
+| `routing_policy.v5.yaml` (active; `v1` to `v4` are kept for the record and for going back) | `RoutingPolicy` | Which router chooses the department (`router.kind`: the trained classifier, with its model file and probability threshold, or the example-phrase similarity router), the similarity thresholds used as fallback, doctor ranking weights, offer selection bonuses, and the re-rank switch. Versioned: change values by adding a new file, never by editing an old one. A classifier policy only works with the embedding model its classifier was trained with |
 | `red_flags.v1.yaml` | read by the safety engine | Emergency rules and the clinic-approved guidance wording |
 | `copy.yaml` | `CopyConfig` | Patient-facing text that is not clinical guidance: the AI notice, the fixed clarification question, the "no reminders yet" note |
 | `prompts.yaml` | read by the prompt registry | Which version of each prompt is active |

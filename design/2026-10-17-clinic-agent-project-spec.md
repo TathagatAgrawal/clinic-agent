@@ -2,6 +2,8 @@
 
 Revision 2. This is the requirements document; the [high-level design](2026-10-17-clinic-agent-hld.md) and [low-level design](2026-10-17-clinic-agent-lld.md) describe how it is built. The first release is called v1 throughout; requirements marked "later" are intentionally not part of v1.
 
+> **Amendment (18 October 2026, issue #39).** Department routing is now chosen by a trained, calibrated classifier on the bge-base embedding (routing policy `routing.v5`, `models/routing_classifier.v3`); the example-phrase similarity scoring and thresholds described below are kept as an automatic fallback (with thresholds re-tuned for bge-base) and as the original v1 behavior. The embedding model default is `BAAI/bge-base-en-v1.5` (768 numbers per text) instead of `bge-small-en-v1.5` (384), and the default `ROUTING_POLICY_FILE` is `routing_policy.v5.yaml`. Statements below about bge-small, 384-number vectors and the v1/v2 thresholds describe the original design. See [matching](../docs/modules/matching.md) and the [experiment report](../docs/reports/trained-specialty-router.md).
+
 ## 1. Purpose and scope
 
 Build a clinic scheduling platform where signed-in patients describe their needs in a short intake form, receive appropriate appointment options, book a slot, and manage follow-ups. Clinic staff use an admin dashboard to manage the schedule and contact patients.

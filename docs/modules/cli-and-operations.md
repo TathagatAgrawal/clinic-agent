@@ -18,7 +18,8 @@ The two jobs worth understanding are **seeding** (setting up reference data safe
 | `add-leave --doctor NAME --from DATE --to DATE [--note] [--kind]` | Blocks a doctor's time (whole days, in clinic time) and prints any appointments that now conflict |
 | `purge` | Closes idle requests, expires old offers and deletes dead sessions |
 | `prompts-check [--record-new]` | Validates prompt files against their recorded hashes |
-| `eval-routing`, `eval-prompts` | Run the evaluation harnesses (see [evaluation](evaluation.md)) |
+| `train-router [--out PATH] [--embedding-model ID] [--seed N]` | Trains and packages the department classifier from the labeled cases in `eval/` (see [matching](matching.md)); writes the model files under `models/` |
+| `eval-routing [--router similarity\|classifier\|both] [--split test\|heldout] ...`, `eval-prompts` | Run the evaluation harnesses, including the comparison of the classifier with the similarity router (see [evaluation](evaluation.md)) |
 
 `cli.py` is a small registry: each command is a `Command(name, help, handler, configure)` record, `build_parser()` turns the list into argparse sub-commands, and `main()` dispatches to the handler, which returns the process exit code. Handlers open their own database session, bind `request_id="cli"` into the log context so audit events made by commands are recognisable, and commit once at the end.
 

@@ -110,6 +110,16 @@ Companion to the [HLD](2026-10-17-clinic-agent-hld.md) and [LLD](2026-10-17-clin
 - [x] Error pages with request ids, retry on serialization failures, graceful messages for each failure mode in LLD §14.
 - [x] README with setup, run, seed, evaluation and test instructions; update the design docs where the implementation differs.
 
+## Post-v1: trained department classifier (issue #39)
+
+- [x] Router dataset: 1,938 labeled synthetic cases in four splits (train, val, development test, held-out), a validator for leakage and near-duplicates, and `eval/ROUTER_DATASET.md`.
+- [x] `training/` package and `clinic-agent train-router`: grouped cross-validation, typo and chatty-text augmentation, calibration check, versioned model artifacts under `models/`.
+- [x] `matching/classifier.py` and routing policies v3 to v5 with automatic fallback to the similarity router; `CLASSIFIER_UNAVAILABLE` reason code; per-class probabilities in the routing decision.
+- [x] `eval-routing --router both --split test|heldout`, hyperparameter, similarity-embedding and doctor-ranking studies in `docs/reports/`.
+- [x] Default switched to the bge-base classifier (policy v5); experiment report in `docs/reports/trained-specialty-router.md`.
+- [ ] Clinician review of the router labels and of the red-flag rules (still required before real patient use).
+- [ ] Independently authored, de-identified cases to repeat the comparison; clinician-labeled concern-to-doctor matches to validate the doctor-ranking weights.
+
 ## Definition of done for v1
 
 All acceptance criteria in the [project spec](2026-10-17-clinic-agent-project-spec.md) §13 hold, the LLM-off and LLM-on flows both pass, the evaluation reports are committed, and a fresh clone can be set up from the README.
