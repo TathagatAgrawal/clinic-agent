@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import warnings
-from pathlib import Path
 
 import matplotlib
 
@@ -481,7 +480,7 @@ def bootstrap() -> dict:
             delta_include=0.05,
         )
 
-        def per_case(decisions: list[tuple[str, str]]) -> dict[str, np.ndarray]:
+        def per_case(decisions: list[tuple[str, str]], cases=cases) -> dict[str, np.ndarray]:
             """Per-case indicators for each metric."""
             ok = np.array(
                 [c in case.acceptable for case, (c, _) in zip(cases, decisions, strict=True)]
@@ -568,7 +567,7 @@ def main() -> None:
         dev,
         dev3,
         "test",
-        "Figure 10. The routers on the 200 development test cases (seen before) and two perturbed copies",
+        "Figure 10. The routers on the 200 development test cases (seen before), plus perturbed copies",
         "fig10_devtest.png",
     )
     fig_sensitivity(sens, meta2)
