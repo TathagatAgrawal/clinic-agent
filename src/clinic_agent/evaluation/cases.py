@@ -13,13 +13,41 @@ EVAL_DIR = REPO_ROOT / "eval"
 
 
 class RoutingCase(BaseModel):
-    """A routing case: a concern, an age and the specialties a clinician would accept."""
+    """A routing case: a concern, an age and the specialties a clinician would accept.
+
+    Attributes:
+        id: Case id.
+        concern: The patient's words.
+        age: Patient age in years.
+        acceptable: Specialty codes a clinician would accept as a first stop.
+        tags: Free-form tags (the first tag of generated cases is the writing style).
+        label: Training class for the trained router (``out_of_scope`` is a training label only);
+            None for the original hand-written cases, see :func:`primary_label`.
+        family: Scenario id of generated cases; a family never spans dataset splits.
+    """
 
     id: str
     concern: str
     age: float
     acceptable: list[str]
     tags: list[str] = Field(default_factory=list)
+    label: str | None = None
+    family: str | None = None
+
+
+def primary_label(case: RoutingCase) -> str:
+    """Return the training class of a case.
+
+    Args:
+        case: The case.
+
+    Returns:
+        The explicit ``label``; for the original hand-written cases ``out_of_scope`` when tagged
+        ``unsupported``, otherwise the first acceptable specialty.
+    """
+    if case.label is not None:
+        return case.label
+    return "out_of_scope" if "unsupported" in case.tags else case.acceptable[0]
 
 
 class EnrichmentCase(BaseModel):
@@ -44,6 +72,31 @@ class EnrichmentCase(BaseModel):
     needs_clarification: bool | None = None
     must_not_contain: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+
+
+SPLITS = ("train", "val", "test")
+
+
+def load_split(split: str) -> list[RoutingCase]:
+    """Load one split of the router dataset.
+
+    The ``test`` split is the original hand-written ``routing_cases.yaml`` followed by the
+    generated ``routing_test.yaml``.
+
+    Args:
+        split: ``train``, ``val`` or ``test``.
+
+    Returns:
+        The cases of that split.
+
+    Raises:
+        ValueError: If the split name is unknown.
+    """
+    if split not in SPLITS:
+        raise ValueError(f"Unknown split {split!r}; expected one of {SPLITS}")
+    if split == "test":
+        return load_routing_cases() + load_routing_cases(EVAL_DIR / "routing_test.yaml")
+    return load_routing_cases(EVAL_DIR / f"routing_{split}.yaml")
 
 
 def load_routing_cases(path: Path | None = None) -> list[RoutingCase]:
